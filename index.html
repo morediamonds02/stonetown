@@ -6,32 +6,46 @@
 <title>Stone Town</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#17263f;color:#fff;text-align:center;margin:0;padding:20px}
-h1{color:#f5c542;margin:5px}
-.box{background:#24365e;border-radius:16px;padding:18px;margin:14px auto;max-width:420px}
-button{background:#f5c542;border:0;border-radius:14px;padding:16px 20px;font-size:19px;font-weight:bold;width:100%;margin:7px 0;color:#222}
-button:active{transform:scale(.97)}
-.res{font-size:20px;line-height:1.7}
+body{font-family:Arial,sans-serif;background:linear-gradient(#1b2f52,#0f1c33);color:#fff;text-align:center;margin:0;padding:16px}
+h1{color:#f5c542;margin:4px;font-size:34px;letter-spacing:1px}
+.sub{opacity:.9;margin:2px 0 12px}
+.city{background:linear-gradient(#87ceeb,#dff3ff 55%,#7ec850 56%);border-radius:20px;padding:18px 8px 12px;max-width:440px;margin:0 auto;font-size:42px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.wall{font-size:26px;letter-spacing:2px;min-height:32px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:14px auto}
+.card{background:#24365e;border-radius:16px;padding:12px;font-size:18px}
+.card b{font-size:26px;color:#f5c542}
+.box{background:#24365e;border-radius:18px;padding:16px;margin:12px auto;max-width:440px}
+.barbg{background:#101c30;border-radius:99px;height:22px;overflow:hidden;margin:8px 0}
+.bar{background:linear-gradient(90deg,#37d67a,#b6f09c);height:100%;width:100%;transition:width .3s}
+button{background:linear-gradient(#ffd95e,#f5b921);border:0;border-radius:16px;padding:17px 14px;font-size:19px;font-weight:bold;width:100%;margin:7px 0;color:#222;box-shadow:0 4px 0 #a97b0d}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a97b0d}
 .small{opacity:.85;font-size:14px}
+#msg{min-height:24px;font-size:18px;color:#b6f09c;font-weight:bold}
 </style>
 </head>
 <body>
 <h1>🏰 STONE TOWN</h1>
-<p>Buduj miasto i broń muru przed goblinami!</p>
-<div class="box res">
-🪨 Kamień: <b id="rStone">0</b><br>
-🪵 Drewno: <b id="rWood">0</b><br>
-🌾 Zboże: <b id="rFood">0</b><br>
-⚡ Energia: <b id="rEnergy">100</b>/100<br>
-🧱 Mur: poziom <b id="rWall">0</b>
+<p class="sub">Buduj miasto i broń muru przed goblinami!</p>
+<div class="city">
+<div>🌲 🏠 🏰 🏠 🌲</div>
+<div>🌳 🏡 ⛏️ 🌾 🌳</div>
+<div class="wall" id="cityWall">🧱</div>
+</div>
+<div class="grid">
+<div class="card">🪨 Kamień<br><b id="rStone">0</b></div>
+<div class="card">🪵 Drewno<br><b id="rWood">0</b></div>
+<div class="card">🌾 Zboże<br><b id="rFood">0</b></div>
+<div class="card">🧱 Mur<br><b id="rWall">0</b></div>
 </div>
 <div class="box">
+⚡ Energia: <b id="rEnergy">100</b>/100
+<div class="barbg"><div class="bar" id="energyBar"></div></div>
 <button id="bStone">⛏️ Klikaj KAMIEŃ</button>
 <button id="bWood">🪓 Rąb DREWNO</button>
 <button id="bFood">🌾 Zbieraj ZBOŻE</button>
 <button id="bWall">🧱 Buduj MUR (10 kamienia + 10 drewna)</button>
 <p id="msg"></p>
-<p class="small">Energia wraca sama: +1 co 3 sekundy. Wersja 2</p>
+<p class="small">Energia wraca sama: +1 co 3 sekundy. Wersja 3</p>
 </div>
 <script>
 var s={stone:0,wood:0,food:0,energy:100,wall:0};
@@ -49,6 +63,10 @@ function draw(){
  el("rFood").textContent=s.food;
  el("rEnergy").textContent=s.energy;
  el("rWall").textContent=s.wall;
+ el("energyBar").style.width=s.energy+"%";
+ var w="",i;
+ for(i=0;i<Math.min(s.wall,10);i++){w=w+"🧱";}
+ el("cityWall").textContent=w||"· · ·";
 }
 function mine(kind){
  if(s.energy<1){el("msg").textContent="Brak energii, poczekaj chwilę.";return;}
