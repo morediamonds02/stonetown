@@ -40,7 +40,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .rankRow span{flex:1}
 .rankRow button{width:auto;margin:0;padding:8px 10px;font-size:13px;background:#6d1f1f;flex:none}
 .rankRow button:disabled{background:#333;color:#999}
-#world{position:absolute;inset:0;z-index:8;background:#1a2b22;display:none}
+#world{position:absolute;inset:0;z-index:8;background:#0a2a4a;display:none}
 #world canvas{width:100%;height:100%;display:block;touch-action:none}
 #worldInfo{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,20,30,.94);border:1px solid #ffd968;border-radius:16px;padding:12px;font-size:15px}
 #worldInfo button{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
@@ -101,7 +101,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 17<br><span id="atkInfo"></span>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 18<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -134,6 +134,9 @@ function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.45,drag=null,moved=0,tick=0;
+var mapImg=new Image();
+mapImg.src="received_29553630474257565.jpeg";
+mapImg.onload=function(){if(el("world").style.display=="block")drawWorld();};
 var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
 var bonusTxt=["+1🪵 za klik","+1🪨 za klik","+1🌾 za klik","obcy zamek"];
 var defense={"10,3":8,"3,11":12,"12,2":16,"11,12":20};
@@ -337,20 +340,20 @@ function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
 function drawWorld(){
  var cv=el("cv"),r=el("world").getBoundingClientRect();
  cv.width=r.width;cv.height=r.height;
- var c=cv.getContext("2d");c.fillStyle="#1a2b22";c.fillRect(0,0,cv.width,cv.height);
- var colors=["#3f7a42","#7d858a","#a8944f","#6f9a52"];
+ var c=cv.getContext("2d");c.fillStyle="#0a2a4a";c.fillRect(0,0,cv.width,cv.height);
+ var tw=tileW(),th=tileH();
+ if(mapImg.complete&&mapImg.naturalWidth){
+  c.drawImage(mapImg,offX-7.5*tw,offY-th/2,15*tw,15*th);
+ }
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
-  var p=center(x,y),cx=p[0],cy=p[1],tw=tileW(),th=tileH();
+  var p=center(x,y),cx=p[0],cy=p[1];
   c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();
-  c.fillStyle=isOwned(x,y)?s.color:colors[terrain[y][x]];c.fill();
-  c.strokeStyle="#22382a";c.stroke();
-  if(zoom>0.55){c.font=(15*zoom+6)+"px Arial";c.textAlign="center";
-   if(terrain[y][x]==0)c.fillText("🌲",cx,cy+5);
-   if(terrain[y][x]==1)c.fillText("⛰️",cx,cy+5);
-   if(terrain[y][x]==3)c.fillText("🏰",cx,cy+5);}
-  else if(terrain[y][x]==3){c.font="14px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+5);}
+  if(isOwned(x,y)){c.globalAlpha=0.45;c.fillStyle=s.color;c.fill();c.globalAlpha=1;}
+  c.strokeStyle="rgba(255,255,255,0.25)";c.stroke();
+  if(terrain[y][x]==3){c.font=(zoom>0.55?20:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+6);}
   if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
  }
+ c.fillStyle="rgba(10,16,26,0.75)";c.fillRect(0,0,cv.width,82);
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
  c.font="14px Arial";
@@ -364,7 +367,7 @@ el("bWorld").addEventListener("click",function(){
  offX=r.width/2;offY=95;drawWorld();
 });
 el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
-el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.4,zoom*1.3);drawWorld();});
+el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.6,zoom*1.3);drawWorld();});
 el("zoomOut").addEventListener("click",function(){zoom=Math.max(0.3,zoom/1.3);drawWorld();});
 var cv=el("cv");
 cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
