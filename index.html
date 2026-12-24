@@ -75,7 +75,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰. Twoja armia jest na górze mapy.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 9
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 10
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -96,7 +96,7 @@ function cost(l){return l*15;}
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.45,drag=null,moved=0;
 var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
 var bonusTxt=["+1🪵 za klik","+1🪨 za klik","+1🌾 za klik","obcy zamek"];
-var defense={"3,10":8,"11,3":12,"2,12":16,"12,11":20};
+var defense={"10,3":8,"3,11":12,"12,2":16,"11,12":20};
 for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){
  var h=(x*73+y*149+x*y*31)%100,t=2;
  if(h<30)t=0;
@@ -146,7 +146,7 @@ el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-
 el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
-setInterval(function(){if(s.energy<50){s.energy++;save();draw();}},5000);
+setInterval(function(){if(s.energy<50){s.energy++;if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";save();draw();}},5000);
 function tileW(){return 64*zoom;}
 function tileH(){return 32*zoom;}
 function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
