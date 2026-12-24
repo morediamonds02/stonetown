@@ -16,12 +16,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
 .tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,24,34,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4}
 .tag:active{background:#ffd968;color:#222}
-#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:22px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none}
+#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
 .energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(20,26,38,.9);border-radius:14px;padding:7px 10px;font-size:14px}
 .barbg{background:#0d1119;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
 .bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
+#atkInfo{color:#ff9d9d;font-weight:bold}
 .bottom{height:96px;background:#1b2231;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 7px}
 .bottom button{background:linear-gradient(#3d4a63,#2a3448);color:#fff;border:1px solid #55637f;border-radius:16px;font-size:13px;font-weight:bold}
 .bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
@@ -93,7 +94,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰. Twoja armia jest na górze mapy.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 12
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 13<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -104,7 +105,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 </div>
 <script>
-var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#c9a227"};
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#c9a227",nextAtk:0,atkPower:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned)s.owned=["7,7"];
 if(s.army===undefined)s.army=0;
@@ -132,6 +133,38 @@ function yieldStone(){return s.mine+bonus(1);}
 function yieldWood(){return s.mill+bonus(0);}
 function yieldFood(){return s.farm+bonus(2);}
 function myScore(){return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm)*30;}
+function myDefense(){return s.army+s.wall*3;}
+function scheduleAttack(delayMs){
+ s.nextAtk=Date.now()+delayMs;
+ s.atkPower=6+s.owned.length+Math.floor(Math.random()*5);
+}
+if(!s.nextAtk||s.nextAtk<Date.now()-60000)scheduleAttack(60000);
+function enemyAttack(){
+ var atk=s.atkPower,def=myDefense(),text;
+ if(def>=atk){
+  var lost=Math.min(s.army,Math.ceil(atk/4));
+  s.army-=lost;s.food+=20;
+  text="🛡️ ODPARŁEŚ ATAK siły "+atk+"! Straty "+lost+"⚔️, łup +20🌾";
+ }else{
+  var lost2=Math.ceil(s.army/2);s.army-=lost2;
+  var stolenS=Math.floor(s.stone*0.2),stolenW=Math.floor(s.wood*0.2),stolenF=Math.floor(s.food*0.2);
+  s.stone-=stolenS;s.wood-=stolenW;s.food-=stolenF;
+  var lostTile="";
+  var candidates=s.owned.filter(function(key){
+   var p=key.split(",");return key!="7,7"&&terrain[+p[1]][+p[0]]!=3;
+  });
+  if(candidates.length){
+   var gone=candidates[Math.floor(Math.random()*candidates.length)];
+   s.owned.splice(s.owned.indexOf(gone),1);lostTile=", straciłeś pole "+gone;
+  }
+  text="💥 WRÓG SIŁY "+atk+" PRZEBIŁ OBRONĘ "+def+"! Straty "+lost2+"⚔️, ukradziono "+stolenS+"🪨 "+stolenW+"🪵 "+stolenF+"🌾"+lostTile;
+ }
+ el("msg").textContent=text;
+ el("tileInfo").textContent=text;
+ scheduleAttack(5*60*1000);
+ save();draw();
+ if(el("world").style.display=="block")drawWorld();
+}
 function drawRanking(){
  var bots=[["xX_Dragon_Xx",950],["Kuba_PL",820],["MajaQueen",760],["NoScopePL",640],["Wojtek07",520],["Lena_16",410]];
  var daySeed=new Date().getDate()*37+new Date().getMonth()*101;
@@ -159,6 +192,9 @@ function draw(){
  el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
  el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
  el("rEnergy").textContent=s.energy;el("energyBar").style.width=(s.energy*2)+"%";
+ var left=Math.max(0,Math.round((s.nextAtk-Date.now())/1000));
+ var mm=Math.floor(left/60),ss=left%60;
+ el("atkInfo").textContent="⚔️ Atak wroga za "+mm+":"+(ss<10?"0":"")+ss+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
  el("nickBtn").textContent="👑 "+s.nick+" · kliknij, aby zmienić nick";
  questBtn("q1",0,s.qStone,30,"⛏️ Wyklikaj 30 kamienia","+20⚡");
  questBtn("q2",1,s.qTiles,1,"🏴 Zajmij pole lub zamek","+30🪵 +30🪨");
@@ -169,7 +205,7 @@ function draw(){
  el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · teraz +"+yieldStone()+" za klik · koszt "+cost(s.mine)+" 🪵";
  el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · teraz +"+yieldWood()+" za klik · koszt "+cost(s.mill)+" 🪨";
  el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · teraz +"+yieldFood()+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
- el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵";
+ el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵 · obrona +3";
 }
 el("nickBtn").addEventListener("click",function(){
  var n=prompt("Wpisz nick królestwa:",s.nick);
@@ -186,7 +222,8 @@ el("q3").addEventListener("click",function(){if(!s.qDone[2]&&s.qArmy>=5){s.qDone
 function floatText(txt,x,y){var d=document.createElement("div");d.className="float";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);setTimeout(function(){d.remove();},900);}
 function mine(kind,label,amount,ev){
  if(s.energy<1){el("msg").textContent="Brak energii, poczekaj";return;}
- s.energy--;s[kind]+=amount;el("msg").textContent="";
+ s.energy--;s[kind]+=amount;
+ if(el("msg").textContent.indexOf("ATAK")<0&&el("msg").textContent.indexOf("WRÓG")<0)el("msg").textContent="";
  if(kind=="stone")s.qStone+=amount;
  if(ev){var r=el("map").getBoundingClientRect();floatText("+"+amount+" "+label,ev.clientX-r.left-20,ev.clientY-r.top-30);}
  save();draw();
@@ -207,8 +244,13 @@ el("uArmy5").addEventListener("click",function(){if(s.food>=45){s.food-=45;s.arm
 el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}else el("msg").textContent="Brakuje drewna 🪵";save();draw();});
 el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
-el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
-setInterval(function(){if(s.energy<50){s.energy++;if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";save();draw();}},5000);
+el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
+setInterval(function(){
+ if(Date.now()>=s.nextAtk){enemyAttack();return;}
+ if(s.energy<50)s.energy++;
+ if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
+ save();draw();
+},1000);
 function tileW(){return 64*zoom;}
 function tileH(){return 32*zoom;}
 function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
@@ -232,7 +274,7 @@ function drawWorld(){
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
  c.font="14px Arial";
- c.fillText(s.nick+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️",14,52);
+ c.fillText(s.nick+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Obrona: "+myDefense(),14,52);
  c.fillText("Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,72);
 }
 el("bWorld").addEventListener("click",function(){
