@@ -14,19 +14,26 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .lvl{position:absolute;left:-4px;bottom:-8px;background:#222;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px}
 .pill{flex:1;background:rgba(35,35,45,.78);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
-.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(45,45,55,.72);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap}
-#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(45,45,55,.78);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4}
+.tag:active{background:#ffd968;color:#222}
+#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:24px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none}
+.float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up 0.9s forwards}
+@keyframes up{to{transform:translateY(-55px);opacity:0}}
 .energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(30,35,48,.88);border-radius:14px;padding:7px 10px;font-size:14px}
 .barbg{background:#151a24;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
-.bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%;width:100%}
+.bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
 .bottom{height:96px;background:#252d3f;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 8px}
 .bottom button{background:linear-gradient(#55617a,#3c465e);color:#fff;border:1px solid #6d7a96;border-radius:16px;font-size:14px;font-weight:bold}
 .bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
 .bottom .i{display:block;font-size:29px}
+.panel{position:absolute;left:12px;right:12px;top:110px;z-index:9;background:rgba(28,34,48,.96);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none}
+.panel h3{margin:0 0 10px;text-align:center}
+.panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#3c465e;color:#fff;font-size:16px;font-weight:bold;text-align:left}
+.panel button:active{background:#ffd968;color:#222}
 </style>
 </head>
 <body>
-<div class="map">
+<div class="map" id="map">
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
 <div class="res">
@@ -37,46 +44,82 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 </div>
 <p id="msg"></p>
-<span class="tag" style="left:50%;top:34%"><b id="castleLvl">1</b> Zamek</span>
-<span class="tag" style="left:20%;top:50%">1 Kopalnia</span>
-<span class="tag" style="left:79%;top:54%">1 Tartak</span>
-<span class="tag" style="left:21%;top:68%">1 Farma</span>
-<span class="tag" style="left:79%;top:72%">1 Domy</span>
-<span class="tag" style="left:50%;top:87%"><b id="wallLvl">0</b> Mur</span>
-<div class="energy">⚡ Energia <b id="rEnergy">100</b>/100 · Wersja 5
+<button class="tag" id="tCastle" style="left:50%;top:34%"><b id="castleLvl">1</b> 🏰 Zamek</button>
+<button class="tag" id="tMine" style="left:20%;top:50%"><b id="mineLvl">1</b> ⛏️ Kopalnia</button>
+<button class="tag" id="tMill" style="left:79%;top:54%"><b id="millLvl">1</b> 🪓 Tartak</button>
+<button class="tag" id="tFarm" style="left:21%;top:68%"><b id="farmLvl">1</b> 🌾 Farma</button>
+<button class="tag" id="tWall" style="left:50%;top:87%"><b id="wallLvl">0</b> 🧱 Mur</button>
+<div class="panel" id="panel">
+<h3>🏰 Ulepszenia</h3>
+<button id="uMine"></button>
+<button id="uMill"></button>
+<button id="uFarm"></button>
+<button id="uWall"></button>
+<button id="closePanel">❌ Zamknij</button>
+</div>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 6
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
 <button id="bStone"><span class="i">⛏️</span>Kamień</button>
 <button id="bWood"><span class="i">🪓</span>Drewno</button>
 <button id="bFood"><span class="i">🌾</span>Zboże</button>
-<button id="bWall"><span class="i">🧱</span>Mur 10+10</button>
+<button id="bCastle"><span class="i">🏰</span>Ulepsz</button>
 </div>
 <script>
-var s={stone:0,wood:0,food:0,energy:100,wall:0};
-try{var old=localStorage.getItem("stonetown2");if(old){s=JSON.parse(old);}}catch(e){}
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1};
+try{var old=localStorage.getItem("stonetown3");if(old){s=JSON.parse(old);}}catch(e){}
 function el(id){return document.getElementById(id);}
-function save(){try{localStorage.setItem("stonetown2",JSON.stringify(s));}catch(e){}}
+function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
+function cost(l){return l*15;}
 function draw(){
  el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
  el("rFood").textContent=s.food;el("rWall").textContent=s.wall;
- el("wallLvl").textContent=s.wall;el("castleLvl").textContent=s.wall+1;
- el("rLevel").textContent=s.wall+1;el("rEnergy").textContent=s.energy;
- el("energyBar").style.width=s.energy+"%";
+ el("wallLvl").textContent=s.wall;el("mineLvl").textContent=s.mine;
+ el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
+ el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
+ el("rEnergy").textContent=s.energy;el("energyBar").style.width=(s.energy*2)+"%";
+ el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · +"+(s.mine+1)+" za klik · koszt "+cost(s.mine)+" 🪵";
+ el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · +"+(s.mill+1)+" za klik · koszt "+cost(s.mill)+" 🪨";
+ el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · +"+(s.farm+1)+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
+ el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵";
 }
-function mine(kind,label){
- if(s.energy<1){el("msg").textContent="Brak energii";return;}
- s.energy--;s[kind]++;el("msg").textContent="+1 "+label;save();draw();
+function floatText(txt,x,y){
+ var d=document.createElement("div");d.className="float";d.textContent=txt;
+ d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);
+ setTimeout(function(){d.remove();},900);
 }
-el("bStone").addEventListener("click",function(){mine("stone","Kamień");});
-el("bWood").addEventListener("click",function(){mine("wood","Drewno");});
-el("bFood").addEventListener("click",function(){mine("food","Zboże");});
-el("bWall").addEventListener("click",function(){
- if(s.stone>=10&&s.wood>=10){s.stone-=10;s.wood-=10;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}
- else{el("msg").textContent="Potrzeba 10 kamienia i 10 drewna";}
+function mine(kind,label,amount,ev){
+ if(s.energy<1){el("msg").textContent="Brak energii, poczekaj";return;}
+ s.energy--;s[kind]+=amount;el("msg").textContent="";
+ if(ev){var r=el("map").getBoundingClientRect();floatText("+"+amount+" "+label,ev.clientX-r.left-20,ev.clientY-r.top-30);}
  save();draw();
-});
-setInterval(function(){if(s.energy<100){s.energy++;save();draw();}},3000);
+}
+el("tMine").addEventListener("click",function(e){mine("stone","🪨",s.mine,e);});
+el("tMill").addEventListener("click",function(e){mine("wood","🪵",s.mill,e);});
+el("tFarm").addEventListener("click",function(e){mine("food","🌾",s.farm,e);});
+el("bStone").addEventListener("click",function(e){mine("stone","🪨",s.mine,e);});
+el("bWood").addEventListener("click",function(e){mine("wood","🪵",s.mill,e);});
+el("bFood").addEventListener("click",function(e){mine("food","🌾",s.farm,e);});
+function openPanel(){el("panel").style.display="block";}
+el("tCastle").addEventListener("click",openPanel);
+el("tWall").addEventListener("click",openPanel);
+el("bCastle").addEventListener("click",openPanel);
+el("closePanel").addEventListener("click",function(){el("panel").style.display="none";});
+el("uMine").addEventListener("click",function(){
+ if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}
+ else{el("msg").textContent="Brakuje drewna 🪵";} save();draw();});
+el("uMill").addEventListener("click",function(){
+ if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}
+ else{el("msg").textContent="Brakuje kamienia 🪨";} save();draw();});
+el("uFarm").addEventListener("click",function(){
+ if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}
+ else{el("msg").textContent="Brakuje drewna lub kamienia";} save();draw();});
+el("uWall").addEventListener("click",function(){
+ var c=10+s.wall*10;
+ if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}
+ else{el("msg").textContent="Brakuje surowców na mur";} save();draw();});
+setInterval(function(){if(s.energy<50){s.energy++;save();draw();}},5000);
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 draw();
 </script>
