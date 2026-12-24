@@ -6,90 +6,82 @@
 <title>Stone Town</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:linear-gradient(#1b2f52,#0f1c33);color:#fff;text-align:center;margin:0;padding:16px}
-h1{color:#f5c542;margin:4px;font-size:34px;letter-spacing:1px}
-.sub{opacity:.9;margin:2px 0 12px}
-.city{background:linear-gradient(#87ceeb,#dff3ff 55%,#7ec850 56%);border-radius:20px;padding:18px 8px 12px;max-width:440px;margin:0 auto;font-size:42px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.wall{font-size:26px;letter-spacing:2px;min-height:32px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:14px auto}
-.card{background:#24365e;border-radius:16px;padding:12px;font-size:18px}
-.card b{font-size:26px;color:#f5c542}
-.box{background:#24365e;border-radius:18px;padding:16px;margin:12px auto;max-width:440px}
-.barbg{background:#101c30;border-radius:99px;height:22px;overflow:hidden;margin:8px 0}
-.bar{background:linear-gradient(90deg,#37d67a,#b6f09c);height:100%;width:100%;transition:width .3s}
-button{background:linear-gradient(#ffd95e,#f5b921);border:0;border-radius:16px;padding:17px 14px;font-size:19px;font-weight:bold;width:100%;margin:7px 0;color:#222;box-shadow:0 4px 0 #a97b0d}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #a97b0d}
-.small{opacity:.85;font-size:14px}
-#msg{min-height:24px;font-size:18px;color:#b6f09c;font-weight:bold}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#e8eef2}
+.map{position:relative;height:calc(100dvh - 92px);background:radial-gradient(circle at 15% 20%,#fff 0 3px,transparent 4px),radial-gradient(circle at 80% 35%,#fff 0 3px,transparent 4px),radial-gradient(circle at 35% 65%,#fff 0 3px,transparent 4px),radial-gradient(circle at 65% 80%,#fff 0 3px,transparent 4px),linear-gradient(#f7d9b0 0,#eef3f5 22%,#dfe9ec 60%,#cfdde2)}
+.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;z-index:5}
+.avatar{background:#4c7a3f;border:3px solid #ffe9a8;border-radius:16px;width:58px;height:58px;font-size:36px;text-align:center;position:relative}
+.lvl{position:absolute;left:-4px;bottom:-8px;background:#333;border-radius:8px;font-size:13px;padding:1px 6px}
+.res{flex:1;display:flex;gap:5px}
+.pill{flex:1;background:rgba(90,75,60,.82);border-radius:99px;padding:7px 2px;text-align:center;font-weight:bold;font-size:15px}
+.b{position:absolute;text-align:center;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
+.b .ico{font-size:64px;line-height:1}
+.b.big .ico{font-size:96px}
+.tag{display:inline-block;background:rgba(70,70,70,.78);border-radius:8px;padding:2px 8px;font-size:14px;margin-top:2px}
+.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(50,55,65,.85);border-radius:14px;padding:7px 10px;font-size:14px}
+.barbg{background:#222;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
+.bar{background:linear-gradient(90deg,#37d67a,#b6f09c);height:100%;width:100%}
+.bottom{height:92px;background:#343b4d;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px}
+.bottom button{background:#454f66;color:#fff;border:0;border-radius:16px;font-size:14px;font-weight:bold;padding:6px 2px}
+.bottom button:active{background:#f5b921;color:#222}
+.bottom .i{display:block;font-size:28px}
+#msg{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:24px;font-weight:bold;color:#2e7d32;text-shadow:0 1px #fff;z-index:6}
 </style>
 </head>
 <body>
-<h1>🏰 STONE TOWN</h1>
-<p class="sub">Buduj miasto i broń muru przed goblinami!</p>
-<div class="city">
-<div>🌲 🏠 🏰 🏠 🌲</div>
-<div>🌳 🏡 ⛏️ 🌾 🌳</div>
-<div class="wall" id="cityWall">🧱</div>
+<div class="map">
+<div class="top">
+<div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
+<div class="res">
+<div class="pill">🌾 <span id="rFood">0</span></div>
+<div class="pill">🪵 <span id="rWood">0</span></div>
+<div class="pill">🪨 <span id="rStone">0</span></div>
+<div class="pill">🧱 <span id="rWall">0</span></div>
 </div>
-<div class="grid">
-<div class="card">🪨 Kamień<br><b id="rStone">0</b></div>
-<div class="card">🪵 Drewno<br><b id="rWood">0</b></div>
-<div class="card">🌾 Zboże<br><b id="rFood">0</b></div>
-<div class="card">🧱 Mur<br><b id="rWall">0</b></div>
 </div>
-<div class="box">
-⚡ Energia: <b id="rEnergy">100</b>/100
-<div class="barbg"><div class="bar" id="energyBar"></div></div>
-<button id="bStone">⛏️ Klikaj KAMIEŃ</button>
-<button id="bWood">🪓 Rąb DREWNO</button>
-<button id="bFood">🌾 Zbieraj ZBOŻE</button>
-<button id="bWall">🧱 Buduj MUR (10 kamienia + 10 drewna)</button>
 <p id="msg"></p>
-<p class="small">Energia wraca sama: +1 co 3 sekundy. Wersja 3</p>
+<div class="b big" style="left:55%;top:27%"><div class="ico">🏰</div><span class="tag"><b id="castleLvl">1</b> Zamek</span></div>
+<div class="b" style="left:24%;top:42%"><div class="ico">⛏️</div><span class="tag">1 Kopalnia</span></div>
+<div class="b" style="left:76%;top:44%"><div class="ico">🪓</div><span class="tag">1 Tartak</span></div>
+<div class="b" style="left:28%;top:62%"><div class="ico">🌾</div><span class="tag">1 Farma</span></div>
+<div class="b" style="left:72%;top:64%"><div class="ico">🏠</div><span class="tag">1 Domy</span></div>
+<div class="b" style="left:50%;top:79%"><div class="ico" id="cityWall">🧱</div><span class="tag"><b id="wallLvl">0</b> Mur</span></div>
+<div class="energy">⚡ Energia <b id="rEnergy">100</b>/100 · Wersja 4
+<div class="barbg"><div class="bar" id="energyBar"></div></div></div>
+</div>
+<div class="bottom">
+<button id="bStone"><span class="i">⛏️</span>Kamień</button>
+<button id="bWood"><span class="i">🪓</span>Drewno</button>
+<button id="bFood"><span class="i">🌾</span>Zboże</button>
+<button id="bWall"><span class="i">🧱</span>Mur 10+10</button>
 </div>
 <script>
 var s={stone:0,wood:0,food:0,energy:100,wall:0};
-try{
- var old=localStorage.getItem("stonetown2");
- if(old){s=JSON.parse(old);}
-}catch(e){}
+try{var old=localStorage.getItem("stonetown2");if(old){s=JSON.parse(old);}}catch(e){}
 function el(id){return document.getElementById(id);}
-function save(){
- try{localStorage.setItem("stonetown2",JSON.stringify(s));}catch(e){}
-}
+function save(){try{localStorage.setItem("stonetown2",JSON.stringify(s));}catch(e){}}
 function draw(){
- el("rStone").textContent=s.stone;
- el("rWood").textContent=s.wood;
- el("rFood").textContent=s.food;
- el("rEnergy").textContent=s.energy;
- el("rWall").textContent=s.wall;
+ el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
+ el("rFood").textContent=s.food;el("rWall").textContent=s.wall;
+ el("wallLvl").textContent=s.wall;el("castleLvl").textContent=s.wall+1;
+ el("rLevel").textContent=s.wall+1;el("rEnergy").textContent=s.energy;
  el("energyBar").style.width=s.energy+"%";
- var w="",i;
- for(i=0;i<Math.min(s.wall,10);i++){w=w+"🧱";}
- el("cityWall").textContent=w||"· · ·";
+ var w="",i;for(i=0;i<Math.min(Math.max(s.wall,1),5);i++){w=w+"🧱";}
+ el("cityWall").textContent=w;
 }
-function mine(kind){
- if(s.energy<1){el("msg").textContent="Brak energii, poczekaj chwilę.";return;}
- s.energy=s.energy-1;
- s[kind]=s[kind]+1;
- el("msg").textContent="+1";
- save();draw();
+function mine(kind,label){
+ if(s.energy<1){el("msg").textContent="Brak energii";return;}
+ s.energy--;s[kind]++;el("msg").textContent="+1 "+label;save();draw();
 }
-el("bStone").addEventListener("click",function(){mine("stone");});
-el("bWood").addEventListener("click",function(){mine("wood");});
-el("bFood").addEventListener("click",function(){mine("food");});
+el("bStone").addEventListener("click",function(){mine("stone","Kamień");});
+el("bWood").addEventListener("click",function(){mine("wood","Drewno");});
+el("bFood").addEventListener("click",function(){mine("food","Zboże");});
 el("bWall").addEventListener("click",function(){
- if(s.stone>=10 && s.wood>=10){
-  s.stone=s.stone-10;s.wood=s.wood-10;s.wall=s.wall+1;
-  el("msg").textContent="Mur zbudowany! Poziom "+s.wall;
- }else{
-  el("msg").textContent="Za mało surowców na mur.";
- }
+ if(s.stone>=10&&s.wood>=10){s.stone-=10;s.wood-=10;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}
+ else{el("msg").textContent="Potrzeba 10 kamienia i 10 drewna";}
  save();draw();
 });
-setInterval(function(){
- if(s.energy<100){s.energy=s.energy+1;save();draw();}
-},3000);
+setInterval(function(){if(s.energy<100){s.energy++;save();draw();}},3000);
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 draw();
 </script>
