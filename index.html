@@ -35,6 +35,9 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 #worldInfo{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,20,30,.94);border:1px solid #ffd968;border-radius:16px;padding:12px;font-size:15px}
 #worldInfo button{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
 #closeWorld{position:absolute;top:10px;right:10px;z-index:2;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;padding:10px 14px;font-weight:bold}
+.zoomBtn{position:absolute;right:10px;z-index:2;width:48px;height:48px;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;font-size:26px;font-weight:bold}
+#zoomIn{top:64px}
+#zoomOut{top:120px}
 </style>
 </head>
 <body>
@@ -64,11 +67,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 <div id="world">
 <button id="closeWorld">❌ Miasto</button>
+<button class="zoomBtn" id="zoomIn">+</button>
+<button class="zoomBtn" id="zoomOut">−</button>
 <canvas id="cv"></canvas>
-<div id="worldInfo"><span id="tileInfo">Kliknij pole na mapie. Złote pola są Twoje.</span>
+<div id="worldInfo"><span id="tileInfo">Kliknij pole. Góry dają +1🪨, las +1🪵, pole +1🌾 za klik.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 7
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 8
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -85,6 +90,21 @@ if(!s.owned)s.owned=["7,7"];
 function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
+/* MAPA: teren i bonusy */
+var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.45,drag=null,moved=0;
+var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
+var bonusTxt=["+1🪵 za klik","+1🪨 za klik","+1🌾 za klik","obcy zamek"];
+for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){
+ var h=(x*73+y*149+x*y*31)%100,t=2;
+ if(h<30)t=0;
+ if((x<3&&y<5)||(x>11&&y>9)||(x>8&&y<3))t=1;
+ row.push(t);}terrain.push(row);}
+terrain[7][7]=3;terrain[3][10]=3;terrain[11][3]=3;terrain[2][12]=3;terrain[12][11]=3;
+function isOwned(x,y){return s.owned.indexOf(x+","+y)>=0;}
+function bonus(t){var n=0;for(var i=0;i<s.owned.length;i++){var p=s.owned[i].split(",");if(terrain[+p[1]][+p[0]]==t)n++;}return n;}
+function yieldStone(){return s.mine+bonus(1);}
+function yieldWood(){return s.mill+bonus(0);}
+function yieldFood(){return s.farm+bonus(2);}
 function draw(){
  el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
  el("rFood").textContent=s.food;el("rTiles").textContent=s.owned.length;
@@ -92,9 +112,9 @@ function draw(){
  el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
  el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
  el("rEnergy").textContent=s.energy;el("energyBar").style.width=(s.energy*2)+"%";
- el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · +"+(s.mine+1)+" za klik · koszt "+cost(s.mine)+" 🪵";
- el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · +"+(s.mill+1)+" za klik · koszt "+cost(s.mill)+" 🪨";
- el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · +"+(s.farm+1)+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
+ el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · teraz +"+yieldStone()+" za klik · koszt "+cost(s.mine)+" 🪵";
+ el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · teraz +"+yieldWood()+" za klik · koszt "+cost(s.mill)+" 🪨";
+ el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · teraz +"+yieldFood()+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
  el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵";
 }
 function floatText(txt,x,y){var d=document.createElement("div");d.className="float";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);setTimeout(function(){d.remove();},900);}
@@ -104,12 +124,12 @@ function mine(kind,label,amount,ev){
  if(ev){var r=el("map").getBoundingClientRect();floatText("+"+amount+" "+label,ev.clientX-r.left-20,ev.clientY-r.top-30);}
  save();draw();
 }
-el("tMine").addEventListener("click",function(e){mine("stone","🪨",s.mine,e);});
-el("tMill").addEventListener("click",function(e){mine("wood","🪵",s.mill,e);});
-el("tFarm").addEventListener("click",function(e){mine("food","🌾",s.farm,e);});
-el("bStone").addEventListener("click",function(e){mine("stone","🪨",s.mine,e);});
-el("bWood").addEventListener("click",function(e){mine("wood","🪵",s.mill,e);});
-el("bFood").addEventListener("click",function(e){mine("food","🌾",s.farm,e);});
+el("tMine").addEventListener("click",function(e){mine("stone","🪨",yieldStone(),e);});
+el("tMill").addEventListener("click",function(e){mine("wood","🪵",yieldWood(),e);});
+el("tFarm").addEventListener("click",function(e){mine("food","🌾",yieldFood(),e);});
+el("bStone").addEventListener("click",function(e){mine("stone","🪨",yieldStone(),e);});
+el("bWood").addEventListener("click",function(e){mine("wood","🪵",yieldWood(),e);});
+el("bFood").addEventListener("click",function(e){mine("food","🌾",yieldFood(),e);});
 function openPanel(){el("panel").style.display="block";}
 el("tCastle").addEventListener("click",openPanel);
 el("tWall").addEventListener("click",openPanel);
@@ -120,38 +140,40 @@ el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.ston
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
 setInterval(function(){if(s.energy<50){s.energy++;save();draw();}},5000);
-/* MAPA SWIATA */
-var MW=15,MH=15,TW=64,TH=32,terrain=[],sel=null,offX=0,offY=60,drag=null,moved=0;
-var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
-for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){var t=2;if((x*3+y*5)%7<=2)t=0;if((x<3&&y<5)||(x>11&&y>9)||(x>8&&y<3))t=1;row.push(t);}terrain.push(row);}
-terrain[7][7]=3;terrain[3][10]=3;terrain[11][3]=3;terrain[2][12]=3;terrain[12][11]=3;
-function center(x,y){return [offX+(x-y)*TW/2,offY+(x+y)*TH/2];}
-function isOwned(x,y){return s.owned.indexOf(x+","+y)>=0;}
+function tileW(){return 64*zoom;}
+function tileH(){return 32*zoom;}
+function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
 function drawWorld(){
  var cv=el("cv"),r=el("world").getBoundingClientRect();
  cv.width=r.width;cv.height=r.height;
  var c=cv.getContext("2d");c.fillStyle="#1a2b22";c.fillRect(0,0,cv.width,cv.height);
  var colors=["#3f7a42","#7d858a","#a8944f","#6f9a52"];
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
-  var p=center(x,y),cx=p[0],cy=p[1];
-  c.beginPath();c.moveTo(cx,cy-TH/2);c.lineTo(cx+TW/2,cy);c.lineTo(cx,cy+TH/2);c.lineTo(cx-TW/2,cy);c.closePath();
+  var p=center(x,y),cx=p[0],cy=p[1],tw=tileW(),th=tileH();
+  c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();
   c.fillStyle=isOwned(x,y)?"#c9a227":colors[terrain[y][x]];c.fill();
   c.strokeStyle="#22382a";c.stroke();
-  c.font="15px Arial";c.textAlign="center";
-  if(terrain[y][x]==0)c.fillText("🌲",cx,cy+5);
-  if(terrain[y][x]==1)c.fillText("⛰️",cx,cy+5);
-  if(terrain[y][x]==3)c.fillText("🏰",cx,cy+5);
-  if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-TH/2);c.lineTo(cx+TW/2,cy);c.lineTo(cx,cy+TH/2);c.lineTo(cx-TW/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
+  if(zoom>0.55){c.font=(15*zoom+6)+"px Arial";c.textAlign="center";
+   if(terrain[y][x]==0)c.fillText("🌲",cx,cy+5);
+   if(terrain[y][x]==1)c.fillText("⛰️",cx,cy+5);
+   if(terrain[y][x]==3)c.fillText("🏰",cx,cy+5);}
+  else if(terrain[y][x]==3){c.font="14px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+5);}
+  if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
  }
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
- c.font="14px Arial";c.fillText("Twoje pola: "+s.owned.length+" / 225",14,52);
+ c.font="14px Arial";
+ c.fillText("Twoje pola: "+s.owned.length+" / 225 · Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,52);
 }
 el("bWorld").addEventListener("click",function(){
  el("world").style.display="block";
- offX=el("world").getBoundingClientRect().width/2;offY=70;drawWorld();
+ var r=el("world").getBoundingClientRect();
+ zoom=Math.min(0.9,(r.width-16)/960);
+ offX=r.width/2;offY=80;drawWorld();
 });
 el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
+el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.4,zoom*1.3);drawWorld();});
+el("zoomOut").addEventListener("click",function(){zoom=Math.max(0.3,zoom/1.3);drawWorld();});
 var cv=el("cv");
 cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
 cv.addEventListener("pointermove",function(e){
@@ -163,19 +185,20 @@ cv.addEventListener("pointerup",function(e){
  drag=null;if(moved>12)return;
  var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
- if(bd<TW*0.55){sel=best;
-  el("tileInfo").textContent="Pole "+best[0]+","+best[1]+" · "+names[terrain[best[1]][best[0]]]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
+ if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]];
+  el("tileInfo").textContent="Pole "+best[0]+","+best[1]+" · "+names[t]+" · "+bonusTxt[t]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
   drawWorld();}
 });
 el("captureBtn").addEventListener("click",function(){
  if(!sel){el("tileInfo").textContent="Najpierw kliknij pole na mapie.";return;}
- var x=sel[0],y=sel[1];
+ var x=sel[0],y=sel[1],t=terrain[y][x];
  if(isOwned(x,y)){el("tileInfo").textContent="To pole już jest Twoje 🏴";return;}
+ if(t==3){el("tileInfo").textContent="To obcy zamek 🏰. Do ataku potrzebujesz armii, wersja 9.";return;}
  var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
  if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich złotych pól.";return;}
  if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
  s.energy-=5;s.food-=10;s.owned.push(x+","+y);
- el("tileInfo").textContent="Zajęte! 🏴 Twoje pola: "+s.owned.length;
+ el("tileInfo").textContent="Zajęte! 🏴 Bonus: "+bonusTxt[t]+". Twoje pola: "+s.owned.length;
  save();draw();drawWorld();
 });
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
