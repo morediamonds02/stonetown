@@ -15,10 +15,11 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px}
 .pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
-.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,24,34,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4}
+.tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .tag:active{background:#ffd968;color:#222}
-.plot{position:absolute;transform:translate(-50%,-50%);width:64px;height:40px;border:0;background:rgba(216,199,160,.88);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);color:#5a4a2a;font-size:18px;font-weight:bold;z-index:3;padding:0}
-.plot.built{background:rgba(20,24,34,.85);clip-path:none;border:1px solid #ffd968;border-radius:10px;width:auto;height:auto;padding:5px 7px;color:#fff;font-size:12px;white-space:nowrap}
+.plot{position:absolute;transform:translate(-50%,-50%);width:78px;height:48px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 48'%3E%3Cpolygon points='39,5 75,25 39,45 3,25' fill='rgba(0,0,0,0.35)'/%3E%3Cpolygon points='39,2 75,22 39,42 3,22' fill='%237a5a33' stroke='%234e3719' stroke-width='2'/%3E%3Cpolygon points='39,7 66,22 39,37 12,22' fill='%23c9ae7d' stroke='%239a7c4e' stroke-width='1.5'/%3E%3Cline x1='25' y1='14' x2='53' y2='30' stroke='%23a98a5f' stroke-width='1.5'/%3E%3Cline x1='53' y1='14' x2='25' y2='30' stroke='%23a98a5f' stroke-width='1.5'/%3E%3Ccircle cx='39' cy='7' r='2' fill='%234e3719'/%3E%3Ccircle cx='66' cy='22' r='2' fill='%234e3719'/%3E%3Ccircle cx='39' cy='37' r='2' fill='%234e3719'/%3E%3Ccircle cx='12' cy='22' r='2' fill='%234e3719'/%3E%3C/svg%3E") center/contain no-repeat;color:#5a4a2a;font-size:16px;font-weight:bold;z-index:3;padding:0 0 6px 0;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+.plot:active{transform:translate(-50%,-50%) scale(.94)}
+.plot.built{background:linear-gradient(#2b3548,#1a2233);border:1px solid #ffd968;border-radius:10px;width:auto;height:auto;padding:6px 9px;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 #msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
@@ -35,6 +36,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .panel{position:absolute;left:12px;right:12px;top:80px;z-index:9;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none;max-height:calc(100dvh - 200px);overflow-y:auto}
 .panel h3{margin:10px 0;text-align:center}
 .panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#2a3448;color:#fff;font-size:15px;font-weight:bold;text-align:left}
+#buildPanel button{padding:10px 12px;font-size:14px}
 .panel button:active{background:#ffd968;color:#222}
 .panel .ready{background:#2e7d32}
 .panel .boss{background:#6d1f1f}
@@ -98,7 +100,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 27<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 29<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -107,12 +109,6 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bld0"></button>
 <button id="bld1"></button>
 <button id="bld2"></button>
-<button id="bld3"></button>
-<button id="bld4"></button>
-<button id="bld5"></button>
-<button id="bld6"></button>
-<button id="bld7"></button>
-<button id="bld8"></button>
 <button id="demolishBtn" class="boss" style="display:none">💥 Zburz budynek</button>
 <button id="closeBuild">❌ Zamknij</button>
 </div>
@@ -179,6 +175,7 @@ var BUILDINGS=[
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",40,40,0],
 ["🧱 Mur","obrona +5",60,60,0]
 ];
+var BUILD_ORDER=[6,7,8];
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned||!s.owned.length)s.owned=["7,7"];
@@ -186,7 +183,12 @@ if(s.army===undefined)s.army=0;
 if(s.gems===undefined)s.gems=0;
 if(s.barracks===undefined)s.barracks=0;
 if(s.tower===undefined)s.tower=0;
-var newPlots=[];for(var npi=0;npi<20;npi++)newPlots.push(s.plots&&s.plots[npi]?s.plots[npi]:0);
+var newPlots=[];
+for(var npi=0;npi<20;npi++){
+ var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;
+ if(pv>=1&&pv<=6)pv=0;
+ newPlots.push(pv);
+}
 s.plots=newPlots;
 if(!s.qDone)s.qDone=[0,0,0];
 if(!s.nick)s.nick="StoneKing";
@@ -215,6 +217,7 @@ function cost(l){return l*15;}
 function soldierCost(){return Math.max(5,10-s.barracks);}
 function countBuilding(n){var c=0;for(var i=0;i<20;i++)if(s.plots[i]==n)c++;return c;}
 function maxEnergy(){return 50+countBuilding(5)*10;}
+function isFreeBuild(j){return j>=6&&j<=8&&countBuilding(j+1)==0;}
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.9,drag=null,moved=0,tick=0,selPlot=0;
 var cityX=0,cityY=0,cityScale=1,cityDrag=null,cityMoved=0,pointers={},pinchDist=0;
 var mapImg=new Image();
@@ -374,10 +377,11 @@ function openBuild(i){
  selPlot=i;
  var t=s.plots[i];
  el("buildTitle").textContent=t>0?BUILDINGS[t-1][0]+" · "+BUILDINGS[t-1][1]:"🔨 Pole budowy · wybierz budynek";
- for(var j=0;j<9;j++){
-  var b=BUILDINGS[j];
-  el("bld"+j).textContent=b[0]+" · "+b[1]+" · koszt "+b[2]+"🪵 "+b[3]+"🪨"+(b[4]?" "+b[4]+"🌾":"");
-  el("bld"+j).style.display=t>0?"none":"block";
+ for(var n=0;n<3;n++){
+  var j=BUILD_ORDER[n],b=BUILDINGS[j];
+  var price=isFreeBuild(j)?"ZA DARMO, już masz poziom "+(j==6?s.mine:j==7?s.mill:s.farm):"koszt "+b[2]+"🪵 "+b[3]+"🪨"+(b[4]?" "+b[4]+"🌾":"");
+  el("bld"+n).textContent=b[0]+" · "+b[1]+" · "+price;
+  el("bld"+n).style.display=t>0?"none":"block";
  }
  var cb=el("collectBtn");
  if(t==7){cb.style.display="block";cb.textContent="⛏️ Zbierz kamień +"+yieldStone()+"🪨 · poziom "+s.mine;}
@@ -397,11 +401,12 @@ el("collectBtn").addEventListener("click",function(e){
 for(var pi=0;pi<20;pi++)(function(i){
  el("plot"+i).addEventListener("click",function(){openBuild(i);});
 })(pi);
-for(var bi=0;bi<9;bi++)(function(j){
- el("bld"+j).addEventListener("click",function(){
-  var b=BUILDINGS[j];
-  if(s.wood>=b[2]&&s.stone>=b[3]&&s.food>=b[4]){
-   s.wood-=b[2];s.stone-=b[3];s.food-=b[4];s.plots[selPlot]=j+1;
+for(var bi=0;bi<3;bi++)(function(n){
+ el("bld"+n).addEventListener("click",function(){
+  var j=BUILD_ORDER[n],b=BUILDINGS[j],free=isFreeBuild(j);
+  if(free||(s.wood>=b[2]&&s.stone>=b[3]&&s.food>=b[4])){
+   if(!free){s.wood-=b[2];s.stone-=b[3];s.food-=b[4];}
+   s.plots[selPlot]=j+1;
    el("msg").textContent="🏗️ Zbudowano: "+b[0];
    el("buildPanel").style.display="none";
   }else el("msg").textContent="Brakuje surowców na "+b[0];
@@ -566,12 +571,10 @@ setInterval(function(){
  if(Date.now()>=s.nextAtk){enemyAttack();return;}
  if(tick%5==0&&s.energy<maxEnergy())s.energy++;
  if(tick%60==0){
-  s.food+=countBuilding(1)*5+countBuilding(9)*5;
-  s.stone+=countBuilding(2)*3+countBuilding(7)*5;
-  s.wood+=countBuilding(2)*3+countBuilding(8)*5;
-  s.army+=countBuilding(4);
+  s.food+=countBuilding(9)*5;
+  s.stone+=countBuilding(7)*5;
+  s.wood+=countBuilding(8)*5;
  }
- if(tick%300==0)s.gems+=countBuilding(3);
  if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
  save();draw();
 },1000);
