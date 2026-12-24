@@ -20,8 +20,10 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 #msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
-.energy{position:absolute;left:10px;right:10px;bottom:6px;z-index:5;background:rgba(20,26,38,.88);border-radius:12px;padding:5px 10px;font-size:13px;line-height:1.35}
-.barbg{background:#0d1119;border-radius:99px;height:8px;overflow:hidden;margin-top:3px}
+#sideInfo{position:absolute;left:8px;top:118px;z-index:5;display:flex;flex-direction:column;gap:6px}
+#sideInfo button{background:rgba(20,26,38,.88);color:#fff;border:1px solid #ffd968;border-radius:99px;padding:7px 11px;font-size:14px;font-weight:bold}
+#infoPop{position:absolute;left:8px;top:196px;z-index:6;background:rgba(20,26,38,.95);border:1px solid #ffd968;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;display:none;max-width:78%}
+.barbg{background:#0d1119;border-radius:99px;height:8px;overflow:hidden;margin-top:5px}
 .bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
 #atkInfo{color:#ff9d9d;font-weight:bold}
 .bottom{height:96px;background:#1b2231;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 7px}
@@ -69,6 +71,12 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div class="pill">⚔️ <span id="rArmy">0</span></div>
 </div>
 </div>
+<div id="sideInfo">
+<button id="energyBtn">⚡ <span id="rEnergy">50</span>/50</button>
+<button id="atkBtn">⚔️ <span id="atkShort">--:--</span></button>
+</div>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/50 · Wersja 22<br><span id="atkInfo"></span>
+<div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="panel">
 <h3>👑 Twoje królestwo</h3>
@@ -104,8 +112,6 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 21<br><span id="atkInfo"></span>
-<div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
 <button id="bStone"><span class="i">⛏️</span>Kamień</button>
@@ -243,7 +249,9 @@ function draw(){
  el("wallLvl").textContent=s.wall;el("mineLvl").textContent=s.mine;
  el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
  el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
- el("rEnergy").textContent=s.energy;el("energyBar").style.width=(s.energy*2)+"%";
+ el("rEnergy").textContent=s.energy;el("rEnergy2").textContent=s.energy;
+ el("energyBar").style.width=(s.energy*2)+"%";
+ el("atkShort").textContent=fmtTime(s.nextAtk-Date.now());
  el("atkInfo").textContent="⚔️ "+s.atkRival+" atakuje za "+fmtTime(s.nextAtk-Date.now())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
  el("nickBtn").textContent="👑 "+s.nick+" · kliknij, aby zmienić nick";
  if(s.revenge){el("revengeBtn").style.display="block";
@@ -262,6 +270,12 @@ function draw(){
  el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · teraz +"+yieldFood()+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
  el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵 · obrona +3";
 }
+function togglePop(){
+ var p=el("infoPop");
+ p.style.display=(p.style.display=="block")?"none":"block";
+}
+el("energyBtn").addEventListener("click",togglePop);
+el("atkBtn").addEventListener("click",togglePop);
 el("revengeBtn").addEventListener("click",function(){
  if(!s.revenge)return;
  var rival=s.revenge,def=s.revengeDef;
