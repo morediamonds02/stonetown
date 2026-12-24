@@ -7,25 +7,22 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#e8eef2}
-.map{position:relative;height:calc(100dvh - 92px);background:radial-gradient(circle at 15% 20%,#fff 0 3px,transparent 4px),radial-gradient(circle at 80% 35%,#fff 0 3px,transparent 4px),radial-gradient(circle at 35% 65%,#fff 0 3px,transparent 4px),radial-gradient(circle at 65% 80%,#fff 0 3px,transparent 4px),linear-gradient(#f7d9b0 0,#eef3f5 22%,#dfe9ec 60%,#cfdde2)}
-.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;z-index:5}
-.avatar{background:#4c7a3f;border:3px solid #ffe9a8;border-radius:16px;width:58px;height:58px;font-size:36px;text-align:center;position:relative}
-.lvl{position:absolute;left:-4px;bottom:-8px;background:#333;border-radius:8px;font-size:13px;padding:1px 6px}
+body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#1c2433}
+.map{position:relative;height:calc(100dvh - 96px);background:url("received_1688737156382984.jpeg") center 38%/cover no-repeat}
+.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:5}
+.avatar{background:rgba(40,60,45,.9);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
+.lvl{position:absolute;left:-4px;bottom:-8px;background:#222;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px}
-.pill{flex:1;background:rgba(90,75,60,.82);border-radius:99px;padding:7px 2px;text-align:center;font-weight:bold;font-size:15px}
-.b{position:absolute;text-align:center;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 6px rgba(0,0,0,.25))}
-.b .ico{font-size:64px;line-height:1}
-.b.big .ico{font-size:96px}
-.tag{display:inline-block;background:rgba(70,70,70,.78);border-radius:8px;padding:2px 8px;font-size:14px;margin-top:2px}
-.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(50,55,65,.85);border-radius:14px;padding:7px 10px;font-size:14px}
-.barbg{background:#222;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
-.bar{background:linear-gradient(90deg,#37d67a,#b6f09c);height:100%;width:100%}
-.bottom{height:92px;background:#343b4d;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 8px}
-.bottom button{background:#454f66;color:#fff;border:0;border-radius:16px;font-size:14px;font-weight:bold;padding:6px 2px}
-.bottom button:active{background:#f5b921;color:#222}
-.bottom .i{display:block;font-size:28px}
-#msg{position:absolute;top:84px;left:0;right:0;text-align:center;font-size:24px;font-weight:bold;color:#2e7d32;text-shadow:0 1px #fff;z-index:6}
+.pill{flex:1;background:rgba(35,35,45,.78);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(45,45,55,.72);border-radius:8px;padding:3px 9px;font-size:14px;white-space:nowrap}
+#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0}
+.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(30,35,48,.88);border-radius:14px;padding:7px 10px;font-size:14px}
+.barbg{background:#151a24;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
+.bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%;width:100%}
+.bottom{height:96px;background:#252d3f;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 8px}
+.bottom button{background:linear-gradient(#55617a,#3c465e);color:#fff;border:1px solid #6d7a96;border-radius:16px;font-size:14px;font-weight:bold}
+.bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
+.bottom .i{display:block;font-size:29px}
 </style>
 </head>
 <body>
@@ -40,13 +37,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 </div>
 <p id="msg"></p>
-<div class="b big" style="left:55%;top:27%"><div class="ico">🏰</div><span class="tag"><b id="castleLvl">1</b> Zamek</span></div>
-<div class="b" style="left:24%;top:42%"><div class="ico">⛏️</div><span class="tag">1 Kopalnia</span></div>
-<div class="b" style="left:76%;top:44%"><div class="ico">🪓</div><span class="tag">1 Tartak</span></div>
-<div class="b" style="left:28%;top:62%"><div class="ico">🌾</div><span class="tag">1 Farma</span></div>
-<div class="b" style="left:72%;top:64%"><div class="ico">🏠</div><span class="tag">1 Domy</span></div>
-<div class="b" style="left:50%;top:79%"><div class="ico" id="cityWall">🧱</div><span class="tag"><b id="wallLvl">0</b> Mur</span></div>
-<div class="energy">⚡ Energia <b id="rEnergy">100</b>/100 · Wersja 4
+<span class="tag" style="left:50%;top:34%"><b id="castleLvl">1</b> Zamek</span>
+<span class="tag" style="left:20%;top:50%">1 Kopalnia</span>
+<span class="tag" style="left:79%;top:54%">1 Tartak</span>
+<span class="tag" style="left:21%;top:68%">1 Farma</span>
+<span class="tag" style="left:79%;top:72%">1 Domy</span>
+<span class="tag" style="left:50%;top:87%"><b id="wallLvl">0</b> Mur</span>
+<div class="energy">⚡ Energia <b id="rEnergy">100</b>/100 · Wersja 5
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -66,8 +63,6 @@ function draw(){
  el("wallLvl").textContent=s.wall;el("castleLvl").textContent=s.wall+1;
  el("rLevel").textContent=s.wall+1;el("rEnergy").textContent=s.energy;
  el("energyBar").style.width=s.energy+"%";
- var w="",i;for(i=0;i<Math.min(Math.max(s.wall,1),5);i++){w=w+"🧱";}
- el("cityWall").textContent=w;
 }
 function mine(kind,label){
  if(s.energy<1){el("msg").textContent="Brak energii";return;}
