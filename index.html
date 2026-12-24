@@ -7,29 +7,34 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#1c2433}
+body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#141a26}
 .map{position:relative;height:calc(100dvh - 96px);background:url("received_1688737156382984.jpeg") center 38%/cover no-repeat}
 .top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:5}
-.avatar{background:rgba(40,60,45,.9);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
-.lvl{position:absolute;left:-4px;bottom:-8px;background:#222;border-radius:8px;font-size:13px;padding:1px 7px}
+.avatar{background:rgba(30,40,35,.92);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
+.lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px}
-.pill{flex:1;background:rgba(35,35,45,.78);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
-.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(45,45,55,.78);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4}
+.pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,24,34,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4}
 .tag:active{background:#ffd968;color:#222}
-#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:24px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none}
-.float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up 0.9s forwards}
+#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:22px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none}
+.float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
-.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(30,35,48,.88);border-radius:14px;padding:7px 10px;font-size:14px}
-.barbg{background:#151a24;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
+.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(20,26,38,.9);border-radius:14px;padding:7px 10px;font-size:14px}
+.barbg{background:#0d1119;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
 .bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
-.bottom{height:96px;background:#252d3f;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 8px}
-.bottom button{background:linear-gradient(#55617a,#3c465e);color:#fff;border:1px solid #6d7a96;border-radius:16px;font-size:14px;font-weight:bold}
+.bottom{height:96px;background:#1b2231;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 7px}
+.bottom button{background:linear-gradient(#3d4a63,#2a3448);color:#fff;border:1px solid #55637f;border-radius:16px;font-size:13px;font-weight:bold}
 .bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
-.bottom .i{display:block;font-size:29px}
-.panel{position:absolute;left:12px;right:12px;top:110px;z-index:9;background:rgba(28,34,48,.96);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none}
+.bottom .i{display:block;font-size:27px}
+.panel{position:absolute;left:12px;right:12px;top:110px;z-index:9;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none}
 .panel h3{margin:0 0 10px;text-align:center}
-.panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#3c465e;color:#fff;font-size:16px;font-weight:bold;text-align:left}
+.panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#2a3448;color:#fff;font-size:15px;font-weight:bold;text-align:left}
 .panel button:active{background:#ffd968;color:#222}
+#world{position:absolute;inset:0;z-index:8;background:#1a2b22;display:none}
+#world canvas{width:100%;height:100%;display:block;touch-action:none}
+#worldInfo{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,20,30,.94);border:1px solid #ffd968;border-radius:16px;padding:12px;font-size:15px}
+#worldInfo button{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
+#closeWorld{position:absolute;top:10px;right:10px;z-index:2;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;padding:10px 14px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -40,7 +45,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div class="pill">🌾 <span id="rFood">0</span></div>
 <div class="pill">🪵 <span id="rWood">0</span></div>
 <div class="pill">🪨 <span id="rStone">0</span></div>
-<div class="pill">🧱 <span id="rWall">0</span></div>
+<div class="pill">🏴 <span id="rTiles">1</span></div>
 </div>
 </div>
 <p id="msg"></p>
@@ -57,7 +62,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="uWall"></button>
 <button id="closePanel">❌ Zamknij</button>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 6
+<div id="world">
+<button id="closeWorld">❌ Miasto</button>
+<canvas id="cv"></canvas>
+<div id="worldInfo"><span id="tileInfo">Kliknij pole na mapie. Złote pola są Twoje.</span>
+<button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
+</div>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 7
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -65,16 +76,18 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWood"><span class="i">🪓</span>Drewno</button>
 <button id="bFood"><span class="i">🌾</span>Zboże</button>
 <button id="bCastle"><span class="i">🏰</span>Ulepsz</button>
+<button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 </div>
 <script>
-var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1};
-try{var old=localStorage.getItem("stonetown3");if(old){s=JSON.parse(old);}}catch(e){}
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,owned:["7,7"]};
+try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
+if(!s.owned)s.owned=["7,7"];
 function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
 function draw(){
  el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
- el("rFood").textContent=s.food;el("rWall").textContent=s.wall;
+ el("rFood").textContent=s.food;el("rTiles").textContent=s.owned.length;
  el("wallLvl").textContent=s.wall;el("mineLvl").textContent=s.mine;
  el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
  el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
@@ -84,11 +97,7 @@ function draw(){
  el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · +"+(s.farm+1)+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
  el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+(10+s.wall*10)+" 🪨 i "+(10+s.wall*10)+" 🪵";
 }
-function floatText(txt,x,y){
- var d=document.createElement("div");d.className="float";d.textContent=txt;
- d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);
- setTimeout(function(){d.remove();},900);
-}
+function floatText(txt,x,y){var d=document.createElement("div");d.className="float";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);setTimeout(function(){d.remove();},900);}
 function mine(kind,label,amount,ev){
  if(s.energy<1){el("msg").textContent="Brak energii, poczekaj";return;}
  s.energy--;s[kind]+=amount;el("msg").textContent="";
@@ -106,20 +115,69 @@ el("tCastle").addEventListener("click",openPanel);
 el("tWall").addEventListener("click",openPanel);
 el("bCastle").addEventListener("click",openPanel);
 el("closePanel").addEventListener("click",function(){el("panel").style.display="none";});
-el("uMine").addEventListener("click",function(){
- if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}
- else{el("msg").textContent="Brakuje drewna 🪵";} save();draw();});
-el("uMill").addEventListener("click",function(){
- if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}
- else{el("msg").textContent="Brakuje kamienia 🪨";} save();draw();});
-el("uFarm").addEventListener("click",function(){
- if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}
- else{el("msg").textContent="Brakuje drewna lub kamienia";} save();draw();});
-el("uWall").addEventListener("click",function(){
- var c=10+s.wall*10;
- if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}
- else{el("msg").textContent="Brakuje surowców na mur";} save();draw();});
+el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}else el("msg").textContent="Brakuje drewna 🪵";save();draw();});
+el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
+el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
+el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall;}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
 setInterval(function(){if(s.energy<50){s.energy++;save();draw();}},5000);
+/* MAPA SWIATA */
+var MW=15,MH=15,TW=64,TH=32,terrain=[],sel=null,offX=0,offY=60,drag=null,moved=0;
+var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
+for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){var t=2;if((x*3+y*5)%7<=2)t=0;if((x<3&&y<5)||(x>11&&y>9)||(x>8&&y<3))t=1;row.push(t);}terrain.push(row);}
+terrain[7][7]=3;terrain[3][10]=3;terrain[11][3]=3;terrain[2][12]=3;terrain[12][11]=3;
+function center(x,y){return [offX+(x-y)*TW/2,offY+(x+y)*TH/2];}
+function isOwned(x,y){return s.owned.indexOf(x+","+y)>=0;}
+function drawWorld(){
+ var cv=el("cv"),r=el("world").getBoundingClientRect();
+ cv.width=r.width;cv.height=r.height;
+ var c=cv.getContext("2d");c.fillStyle="#1a2b22";c.fillRect(0,0,cv.width,cv.height);
+ var colors=["#3f7a42","#7d858a","#a8944f","#6f9a52"];
+ for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
+  var p=center(x,y),cx=p[0],cy=p[1];
+  c.beginPath();c.moveTo(cx,cy-TH/2);c.lineTo(cx+TW/2,cy);c.lineTo(cx,cy+TH/2);c.lineTo(cx-TW/2,cy);c.closePath();
+  c.fillStyle=isOwned(x,y)?"#c9a227":colors[terrain[y][x]];c.fill();
+  c.strokeStyle="#22382a";c.stroke();
+  c.font="15px Arial";c.textAlign="center";
+  if(terrain[y][x]==0)c.fillText("🌲",cx,cy+5);
+  if(terrain[y][x]==1)c.fillText("⛰️",cx,cy+5);
+  if(terrain[y][x]==3)c.fillText("🏰",cx,cy+5);
+  if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-TH/2);c.lineTo(cx+TW/2,cy);c.lineTo(cx,cy+TH/2);c.lineTo(cx-TW/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
+ }
+ c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
+ c.fillText("MAPA ŚWIATA",14,30);
+ c.font="14px Arial";c.fillText("Twoje pola: "+s.owned.length+" / 225",14,52);
+}
+el("bWorld").addEventListener("click",function(){
+ el("world").style.display="block";
+ offX=el("world").getBoundingClientRect().width/2;offY=70;drawWorld();
+});
+el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
+var cv=el("cv");
+cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
+cv.addEventListener("pointermove",function(e){
+ if(!drag)return;
+ var dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+ moved+=Math.abs(dx)+Math.abs(dy);offX+=dx;offY+=dy;drag=[e.clientX,e.clientY];drawWorld();
+});
+cv.addEventListener("pointerup",function(e){
+ drag=null;if(moved>12)return;
+ var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
+ for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
+ if(bd<TW*0.55){sel=best;
+  el("tileInfo").textContent="Pole "+best[0]+","+best[1]+" · "+names[terrain[best[1]][best[0]]]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
+  drawWorld();}
+});
+el("captureBtn").addEventListener("click",function(){
+ if(!sel){el("tileInfo").textContent="Najpierw kliknij pole na mapie.";return;}
+ var x=sel[0],y=sel[1];
+ if(isOwned(x,y)){el("tileInfo").textContent="To pole już jest Twoje 🏴";return;}
+ var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
+ if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich złotych pól.";return;}
+ if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
+ s.energy-=5;s.food-=10;s.owned.push(x+","+y);
+ el("tileInfo").textContent="Zajęte! 🏴 Twoje pola: "+s.owned.length;
+ save();draw();drawWorld();
+});
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 draw();
 </script>
