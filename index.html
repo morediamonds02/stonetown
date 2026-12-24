@@ -26,7 +26,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .bottom button{background:linear-gradient(#3d4a63,#2a3448);color:#fff;border:1px solid #55637f;border-radius:16px;font-size:13px;font-weight:bold}
 .bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
 .bottom .i{display:block;font-size:27px}
-.panel{position:absolute;left:12px;right:12px;top:110px;z-index:9;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none}
+.panel{position:absolute;left:12px;right:12px;top:100px;z-index:9;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none}
 .panel h3{margin:0 0 10px;text-align:center}
 .panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#2a3448;color:#fff;font-size:15px;font-weight:bold;text-align:left}
 .panel button:active{background:#ffd968;color:#222}
@@ -48,7 +48,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div class="pill">🌾 <span id="rFood">0</span></div>
 <div class="pill">🪵 <span id="rWood">0</span></div>
 <div class="pill">🪨 <span id="rStone">0</span></div>
-<div class="pill">🏴 <span id="rTiles">1</span></div>
+<div class="pill">⚔️ <span id="rArmy">0</span></div>
 </div>
 </div>
 <p id="msg"></p>
@@ -58,7 +58,9 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="tag" id="tFarm" style="left:21%;top:68%"><b id="farmLvl">1</b> 🌾 Farma</button>
 <button class="tag" id="tWall" style="left:50%;top:87%"><b id="wallLvl">0</b> 🧱 Mur</button>
 <div class="panel" id="panel">
-<h3>🏰 Ulepszenia</h3>
+<h3>🏰 Ulepszenia i armia</h3>
+<button id="uArmy"></button>
+<button id="uArmy5"></button>
 <button id="uMine"></button>
 <button id="uMill"></button>
 <button id="uFarm"></button>
@@ -70,10 +72,10 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="zoomBtn" id="zoomIn">+</button>
 <button class="zoomBtn" id="zoomOut">−</button>
 <canvas id="cv"></canvas>
-<div id="worldInfo"><span id="tileInfo">Kliknij pole. Góry dają +1🪨, las +1🪵, pole +1🌾 za klik.</span>
+<div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰. Twoja armia jest na górze mapy.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 8
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 9
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -84,16 +86,17 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 </div>
 <script>
-var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,owned:["7,7"]};
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,owned:["7,7"]};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned)s.owned=["7,7"];
+if(s.army===undefined)s.army=0;
 function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
-/* MAPA: teren i bonusy */
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.45,drag=null,moved=0;
 var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
 var bonusTxt=["+1🪵 za klik","+1🪨 za klik","+1🌾 za klik","obcy zamek"];
+var defense={"3,10":8,"11,3":12,"2,12":16,"12,11":20};
 for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){
  var h=(x*73+y*149+x*y*31)%100,t=2;
  if(h<30)t=0;
@@ -107,11 +110,13 @@ function yieldWood(){return s.mill+bonus(0);}
 function yieldFood(){return s.farm+bonus(2);}
 function draw(){
  el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
- el("rFood").textContent=s.food;el("rTiles").textContent=s.owned.length;
+ el("rFood").textContent=s.food;el("rArmy").textContent=s.army;
  el("wallLvl").textContent=s.wall;el("mineLvl").textContent=s.mine;
  el("millLvl").textContent=s.mill;el("farmLvl").textContent=s.farm;
  el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
  el("rEnergy").textContent=s.energy;el("energyBar").style.width=(s.energy*2)+"%";
+ el("uArmy").textContent="⚔️ Szkol żołnierza · koszt 10 🌾 · masz "+s.army;
+ el("uArmy5").textContent="⚔️ Szkol 5 żołnierzy · koszt 45 🌾";
  el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · teraz +"+yieldStone()+" za klik · koszt "+cost(s.mine)+" 🪵";
  el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · teraz +"+yieldWood()+" za klik · koszt "+cost(s.mill)+" 🪨";
  el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · teraz +"+yieldFood()+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
@@ -135,6 +140,8 @@ el("tCastle").addEventListener("click",openPanel);
 el("tWall").addEventListener("click",openPanel);
 el("bCastle").addEventListener("click",openPanel);
 el("closePanel").addEventListener("click",function(){el("panel").style.display="none";});
+el("uArmy").addEventListener("click",function(){if(s.food>=10){s.food-=10;s.army++;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
+el("uArmy5").addEventListener("click",function(){if(s.food>=45){s.food-=45;s.army+=5;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
 el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}else el("msg").textContent="Brakuje drewna 🪵";save();draw();});
 el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
@@ -163,7 +170,7 @@ function drawWorld(){
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
  c.font="14px Arial";
- c.fillText("Twoje pola: "+s.owned.length+" / 225 · Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,52);
+ c.fillText("Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,52);
 }
 el("bWorld").addEventListener("click",function(){
  el("world").style.display="block";
@@ -185,19 +192,38 @@ cv.addEventListener("pointerup",function(e){
  drag=null;if(moved>12)return;
  var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
- if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]];
-  el("tileInfo").textContent="Pole "+best[0]+","+best[1]+" · "+names[t]+" · "+bonusTxt[t]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
+ if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]],key=best[0]+","+best[1];
+  if(t==3&&!isOwned(best[0],best[1])){
+   el("tileInfo").textContent="Obcy zamek 🏰 · obrona "+defense[key]+" · Twoja armia "+s.army+"⚔️ · łup "+(defense[key]*5)+" każdego surowca";
+   el("captureBtn").textContent="⚔️ ATAKUJ ZAMEK";
+  }else{
+   el("tileInfo").textContent="Pole "+key+" · "+names[t]+" · "+bonusTxt[t]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
+   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
+  }
   drawWorld();}
 });
 el("captureBtn").addEventListener("click",function(){
  if(!sel){el("tileInfo").textContent="Najpierw kliknij pole na mapie.";return;}
- var x=sel[0],y=sel[1],t=terrain[y][x];
- if(isOwned(x,y)){el("tileInfo").textContent="To pole już jest Twoje 🏴";return;}
- if(t==3){el("tileInfo").textContent="To obcy zamek 🏰. Do ataku potrzebujesz armii, wersja 9.";return;}
+ var x=sel[0],y=sel[1],t=terrain[y][x],key=x+","+y;
+ if(isOwned(x,y)){el("tileInfo").textContent="To już jest Twoje 🏴";return;}
+ if(t==3){
+  var def=defense[key];
+  if(s.army<1){el("tileInfo").textContent="Nie masz armii. Wyszkol żołnierzy w mieście, panel Ulepsz.";return;}
+  if(s.army>def){
+   var lost=Math.ceil(def*0.6),loot=def*5;
+   s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.owned.push(key);
+   el("tileInfo").textContent="WYGRANA! 🏆 Zamek Twój. Straty: "+lost+"⚔️. Łup: +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾";
+   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
+  }else{
+   var lost2=Math.ceil(s.army/2);s.army-=lost2;
+   el("tileInfo").textContent="PORAŻKA. Obrona "+def+" była za silna. Straciłeś "+lost2+"⚔️. Zostało "+s.army+"⚔️.";
+  }
+  save();draw();drawWorld();return;
+ }
  var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
  if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich złotych pól.";return;}
  if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
- s.energy-=5;s.food-=10;s.owned.push(x+","+y);
+ s.energy-=5;s.food-=10;s.owned.push(key);
  el("tileInfo").textContent="Zajęte! 🏴 Bonus: "+bonusTxt[t]+". Twoje pola: "+s.owned.length;
  save();draw();drawWorld();
 });
