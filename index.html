@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stone Town</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#1b2a4a;color:white;text-align:center;margin:0;padding:20px}
+h1{color:#f5c542;margin:5px}
+.box{background:#24365e;border-radius:16px;padding:16px;margin:12px auto;max-width:420px}
+button{background:#f5c542;border:0;border-radius:12px;padding:16px 20px;font-size:18px;font-weight:bold;margin:6px;width:90%}
+button:active{transform:scale(.97)}
+.res{font-size:20px;line-height:1.7}
+.small{opacity:.85;font-size:14px}
+</style>
+</head>
+<body>
+<h1>🏰 STONE TOWN</h1>
+<p>Click. Build. Fight. Trade.</p>
+<div class="box res">
+🪨 Kamień: <b id="stone">0</b><br>
+🪵 Drewno: <b id="wood">0</b><br>
+🌾 Zboże: <b id="grain">0</b><br>
+⚡ Energia: <b id="energy">100</b>/100<br>
+🧱 Mur poziom: <b id="wall">0</b>
+</div>
+<div class="box">
+<button onclick="mine('stone')">⛏️ Klikaj KAMIEŃ</button>
+<button onclick="mine('wood')">🪓 Klikaj DREWNO</button>
+<button onclick="mine('grain')">🌾 Klikaj ZBOŻE</button>
+</div>
+<div class="box">
+<button onclick="buildWall()">🧱 Buduj / napraw mur<br><span class="small">Koszt: 200 kamienia + 100 drewna</span></button>
+<p id="msg"></p>
+</div>
+<div class="box small">
+Targ z kodami i klany dodamy w wersji 2.<br>
+Energia odnawia się 1 na minutę.
+</div>
+<script>
+let s=JSON.parse(localStorage.getItem('stonetown')||'{"stone":0,"wood":0,"grain":0,"energy":100,"wall":0,"last":Date.now()}');
+let mins=Math.floor((Date.now()-s.last)/60000);
+s.energy=Math.min(100,s.energy+mins);
+function save(){s.last=Date.now();localStorage.setItem('stonetown',JSON.stringify(s));draw()}
+function draw(){stone.textContent=s.stone;wood.textContent=s.wood;grain.textContent=s.grain;energy.textContent=s.energy;wall.textContent=s.wall}
+function mine(r){if(s.energy<=0){msg.textContent='Brak energii. Poczekaj albo handluj na targu.';return}s.energy--;s[r]++;msg.textContent='';save()}
+function buildWall(){if(s.stone>=200&&s.wood>=100){s.stone-=200;s.wood-=100;s.wall++;msg.textContent='Mur ulepszony do poziomu '+s.wall}else{msg.textContent='Brakuje surowców na mur.'}save()}
+setInterval(()=>{if(s.energy<100){s.energy++;save()}},60000);
+draw();
+if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+</script>
+</body>
+</html>
