@@ -101,7 +101,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 18<br><span id="atkInfo"></span>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 19<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -133,7 +133,7 @@ if(s.qDate!=today){s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0]
 function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
-var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.45,drag=null,moved=0,tick=0;
+var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.9,drag=null,moved=0,tick=0;
 var mapImg=new Image();
 mapImg.src="received_29553630474257565.jpeg";
 mapImg.onload=function(){if(el("world").style.display=="block")drawWorld();};
@@ -348,9 +348,9 @@ function drawWorld(){
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
   var p=center(x,y),cx=p[0],cy=p[1];
   c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();
-  if(isOwned(x,y)){c.globalAlpha=0.45;c.fillStyle=s.color;c.fill();c.globalAlpha=1;}
-  c.strokeStyle="rgba(255,255,255,0.25)";c.stroke();
-  if(terrain[y][x]==3){c.font=(zoom>0.55?20:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+6);}
+  if(isOwned(x,y)){c.globalAlpha=0.55;c.fillStyle=s.color;c.fill();c.globalAlpha=1;c.strokeStyle=s.color;c.lineWidth=2;c.stroke();c.lineWidth=1;}
+  else{c.strokeStyle="rgba(255,255,255,0.25)";c.stroke();}
+  if(terrain[y][x]==3){c.font=(zoom>0.55?24:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+7);}
   if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
  }
  c.fillStyle="rgba(10,16,26,0.75)";c.fillRect(0,0,cv.width,82);
@@ -363,11 +363,11 @@ function drawWorld(){
 el("bWorld").addEventListener("click",function(){
  el("world").style.display="block";
  var r=el("world").getBoundingClientRect();
- zoom=Math.min(0.9,(r.width-16)/960);
- offX=r.width/2;offY=95;drawWorld();
+ zoom=(r.height*0.68)/480;
+ offX=r.width/2;offY=100;drawWorld();
 });
 el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
-el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.6,zoom*1.3);drawWorld();});
+el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.8,zoom*1.3);drawWorld();});
 el("zoomOut").addEventListener("click",function(){zoom=Math.max(0.3,zoom/1.3);drawWorld();});
 var cv=el("cv");
 cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
