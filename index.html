@@ -8,7 +8,8 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#141a26}
-.map{position:relative;height:calc(100dvh - 96px);background:url("received_1688737156382984.jpeg") center 38%/cover no-repeat}
+.map{position:relative;height:calc(100dvh - 96px);overflow:hidden;background:#87a96b;touch-action:none}
+#cityLayer{position:absolute;left:-25%;top:-18%;width:150%;height:136%;background:url("received_1688737156382984.jpeg") center 38%/cover no-repeat}
 .top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:5}
 .avatar{background:rgba(30,40,35,.92);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
 .lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
@@ -52,6 +53,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </head>
 <body>
 <div class="map" id="map">
+<div id="cityLayer">
+<button class="tag" id="tCastle" style="left:50%;top:38%"><b id="castleLvl">1</b> 🏰 Zamek</button>
+<button class="tag" id="tMine" style="left:30%;top:50%"><b id="mineLvl">1</b> ⛏️ Kopalnia</button>
+<button class="tag" id="tMill" style="left:69%;top:53%"><b id="millLvl">1</b> 🪓 Tartak</button>
+<button class="tag" id="tFarm" style="left:31%;top:63%"><b id="farmLvl">1</b> 🌾 Farma</button>
+<button class="tag" id="tWall" style="left:50%;top:77%"><b id="wallLvl">0</b> 🧱 Mur</button>
+</div>
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
 <div class="res">
@@ -62,11 +70,6 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 </div>
 <p id="msg"></p>
-<button class="tag" id="tCastle" style="left:50%;top:34%"><b id="castleLvl">1</b> 🏰 Zamek</button>
-<button class="tag" id="tMine" style="left:20%;top:50%"><b id="mineLvl">1</b> ⛏️ Kopalnia</button>
-<button class="tag" id="tMill" style="left:79%;top:54%"><b id="millLvl">1</b> 🪓 Tartak</button>
-<button class="tag" id="tFarm" style="left:21%;top:68%"><b id="farmLvl">1</b> 🌾 Farma</button>
-<button class="tag" id="tWall" style="left:50%;top:87%"><b id="wallLvl">0</b> 🧱 Mur</button>
 <div class="panel" id="panel">
 <h3>👑 Twoje królestwo</h3>
 <button id="nickBtn"></button>
@@ -101,7 +104,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 19<br><span id="atkInfo"></span>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 20<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -134,6 +137,7 @@ function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.9,drag=null,moved=0,tick=0;
+var cityX=0,cityY=0,cityDrag=null,cityMoved=0;
 var mapImg=new Image();
 mapImg.src="received_29553630474257565.jpeg";
 mapImg.onload=function(){if(el("world").style.display=="block")drawWorld();};
@@ -326,6 +330,25 @@ el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-
 el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
+var cityEl=el("map");
+cityEl.addEventListener("pointerdown",function(e){
+ if(el("world").style.display=="block")return;
+ if(el("panel").style.display=="block")return;
+ cityDrag=[e.clientX,e.clientY];cityMoved=0;
+});
+cityEl.addEventListener("pointermove",function(e){
+ if(!cityDrag)return;
+ var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
+ cityMoved+=Math.abs(dx)+Math.abs(dy);
+ cityX=Math.max(-90,Math.min(90,cityX+dx));
+ cityY=Math.max(-70,Math.min(70,cityY+dy));
+ cityDrag=[e.clientX,e.clientY];
+ el("cityLayer").style.transform="translate("+cityX+"px,"+cityY+"px)";
+});
+cityEl.addEventListener("pointerup",function(){cityDrag=null;});
+cityEl.addEventListener("click",function(e){
+ if(cityMoved>12){e.stopPropagation();e.preventDefault();cityMoved=0;}
+},true);
 setInterval(function(){
  tick++;
  if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
