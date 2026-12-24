@@ -98,10 +98,10 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="zoomBtn" id="zoomIn">+</button>
 <button class="zoomBtn" id="zoomOut">−</button>
 <canvas id="cv"></canvas>
-<div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰. Twoja armia jest na górze mapy.</span>
+<div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 16<br><span id="atkInfo"></span>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 17<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
@@ -113,16 +113,21 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 <script>
 var RIVALS=[["xX_Dragon_Xx",950,1.0,70],["Kuba_PL",820,0.9,60],["MajaQueen",760,0.85,55],["NoScopePL",640,0.75,45],["Wojtek07",520,0.65,35],["Lena_16",410,0.55,25]];
-var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#c9a227",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
-if(!s.owned)s.owned=["7,7"];
+if(!s.owned||!s.owned.length)s.owned=["7,7"];
 if(s.army===undefined)s.army=0;
 if(!s.qDone)s.qDone=[0,0,0];
 if(!s.nick)s.nick="StoneKing";
-if(!s.color)s.color="#c9a227";
+if(!s.color)s.color="#2471a3";
 if(s.bossHp===undefined){s.bossHp=60;s.bossAt=0;}
 if(!s.rivalPenalty)s.rivalPenalty={};
 if(!s.rivalCd)s.rivalCd={};
+if(s.army===0&&s.wall===0&&s.stone===0&&s.wood===0&&s.food===0){
+ s.food=44;s.wood=92;s.stone=57;s.army=56;s.wall=7;s.mine=3;s.mill=4;s.farm=4;
+ s.owned=["7,7","6,7","7,8","10,3","12,2"];
+ s.nick="StoneKing";s.color="#2471a3";
+}
 var today=new Date().toDateString();
 if(s.qDate!=today){s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0];}
 function el(id){return document.getElementById(id);}
@@ -199,6 +204,7 @@ function attackRival(i){
  }
  save();draw();
 }
+window.attackRival=attackRival;
 function drawRanking(){
  var daySeed=new Date().getDate()*37+new Date().getMonth()*101;
  var list=RIVALS.map(function(b,i){return [b[0],b[1]+((daySeed*(i+3))%180)-(s.rivalPenalty[b[0]]||0),0,i];});
@@ -392,4 +398,22 @@ el("captureBtn").addEventListener("click",function(){
    var lost=Math.ceil(def*0.6),loot=def*5;
    s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.owned.push(key);s.qTiles++;
    el("tileInfo").textContent="WYGRANA! 🏆 Zamek Twój. Straty: "+lost+"⚔️. Łup: +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾";
-   el("captureBtn").textContent="
+   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
+  }else{
+   var lost2=Math.ceil(s.army/2);s.army-=lost2;
+   el("tileInfo").textContent="PORAŻKA. Obrona "+def+" była za silna. Straciłeś "+lost2+"⚔️. Zostało "+s.army+"⚔️.";
+  }
+  save();draw();drawWorld();return;
+ }
+ var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
+ if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich pól.";return;}
+ if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
+ s.energy-=5;s.food-=10;s.owned.push(key);s.qTiles++;
+ el("tileInfo").textContent="Zajęte! 🏴 Bonus: "+bonusTxt[t]+". Twoje pola: "+s.owned.length;
+ save();draw();drawWorld();
+});
+try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
+save();draw();
+</script>
+</body>
+</html>
