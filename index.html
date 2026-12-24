@@ -2,14 +2,14 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Stone Town</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#1b2a4a;color:white;text-align:center;margin:0;padding:20px}
+body{font-family:Arial,sans-serif;background:#17263f;color:#fff;text-align:center;margin:0;padding:20px}
 h1{color:#f5c542;margin:5px}
-.box{background:#24365e;border-radius:16px;padding:16px;margin:12px auto;max-width:420px}
-button{background:#f5c542;border:0;border-radius:12px;padding:16px 20px;font-size:18px;font-weight:bold;margin:6px;width:90%}
+.box{background:#24365e;border-radius:16px;padding:18px;margin:14px auto;max-width:420px}
+button{background:#f5c542;border:0;border-radius:14px;padding:16px 20px;font-size:19px;font-weight:bold;width:100%;margin:7px 0;color:#222}
 button:active{transform:scale(.97)}
 .res{font-size:20px;line-height:1.7}
 .small{opacity:.85;font-size:14px}
@@ -17,38 +17,63 @@ button:active{transform:scale(.97)}
 </head>
 <body>
 <h1>🏰 STONE TOWN</h1>
-<p>Click. Build. Fight. Trade.</p>
+<p>Buduj miasto i broń muru przed goblinami!</p>
 <div class="box res">
-🪨 Kamień: <b id="stone">0</b><br>
-🪵 Drewno: <b id="wood">0</b><br>
-🌾 Zboże: <b id="grain">0</b><br>
-⚡ Energia: <b id="energy">100</b>/100<br>
-🧱 Mur poziom: <b id="wall">0</b>
+🪨 Kamień: <b id="rStone">0</b><br>
+🪵 Drewno: <b id="rWood">0</b><br>
+🌾 Zboże: <b id="rFood">0</b><br>
+⚡ Energia: <b id="rEnergy">100</b>/100<br>
+🧱 Mur: poziom <b id="rWall">0</b>
 </div>
 <div class="box">
-<button onclick="mine('stone')">⛏️ Klikaj KAMIEŃ</button>
-<button onclick="mine('wood')">🪓 Klikaj DREWNO</button>
-<button onclick="mine('grain')">🌾 Klikaj ZBOŻE</button>
-</div>
-<div class="box">
-<button onclick="buildWall()">🧱 Buduj / napraw mur<br><span class="small">Koszt: 200 kamienia + 100 drewna</span></button>
+<button id="bStone">⛏️ Klikaj KAMIEŃ</button>
+<button id="bWood">🪓 Rąb DREWNO</button>
+<button id="bFood">🌾 Zbieraj ZBOŻE</button>
+<button id="bWall">🧱 Buduj MUR (10 kamienia + 10 drewna)</button>
 <p id="msg"></p>
-</div>
-<div class="box small">
-Targ z kodami i klany dodamy w wersji 2.<br>
-Energia odnawia się 1 na minutę.
+<p class="small">Energia wraca sama: +1 co 3 sekundy. Wersja 2</p>
 </div>
 <script>
-let s=JSON.parse(localStorage.getItem('stonetown')||'{"stone":0,"wood":0,"grain":0,"energy":100,"wall":0,"last":Date.now()}');
-let mins=Math.floor((Date.now()-s.last)/60000);
-s.energy=Math.min(100,s.energy+mins);
-function save(){s.last=Date.now();localStorage.setItem('stonetown',JSON.stringify(s));draw()}
-function draw(){stone.textContent=s.stone;wood.textContent=s.wood;grain.textContent=s.grain;energy.textContent=s.energy;wall.textContent=s.wall}
-function mine(r){if(s.energy<=0){msg.textContent='Brak energii. Poczekaj albo handluj na targu.';return}s.energy--;s[r]++;msg.textContent='';save()}
-function buildWall(){if(s.stone>=200&&s.wood>=100){s.stone-=200;s.wood-=100;s.wall++;msg.textContent='Mur ulepszony do poziomu '+s.wall}else{msg.textContent='Brakuje surowców na mur.'}save()}
-setInterval(()=>{if(s.energy<100){s.energy++;save()}},60000);
+var s={stone:0,wood:0,food:0,energy:100,wall:0};
+try{
+ var old=localStorage.getItem("stonetown2");
+ if(old){s=JSON.parse(old);}
+}catch(e){}
+function el(id){return document.getElementById(id);}
+function save(){
+ try{localStorage.setItem("stonetown2",JSON.stringify(s));}catch(e){}
+}
+function draw(){
+ el("rStone").textContent=s.stone;
+ el("rWood").textContent=s.wood;
+ el("rFood").textContent=s.food;
+ el("rEnergy").textContent=s.energy;
+ el("rWall").textContent=s.wall;
+}
+function mine(kind){
+ if(s.energy<1){el("msg").textContent="Brak energii, poczekaj chwilę.";return;}
+ s.energy=s.energy-1;
+ s[kind]=s[kind]+1;
+ el("msg").textContent="+1";
+ save();draw();
+}
+el("bStone").addEventListener("click",function(){mine("stone");});
+el("bWood").addEventListener("click",function(){mine("wood");});
+el("bFood").addEventListener("click",function(){mine("food");});
+el("bWall").addEventListener("click",function(){
+ if(s.stone>=10 && s.wood>=10){
+  s.stone=s.stone-10;s.wood=s.wood-10;s.wall=s.wall+1;
+  el("msg").textContent="Mur zbudowany! Poziom "+s.wall;
+ }else{
+  el("msg").textContent="Za mało surowców na mur.";
+ }
+ save();draw();
+});
+setInterval(function(){
+ if(s.energy<100){s.energy=s.energy+1;save();draw();}
+},3000);
+try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 draw();
-if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
 </script>
 </body>
 </html>
