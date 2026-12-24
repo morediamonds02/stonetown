@@ -20,8 +20,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 #msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
-.energy{position:absolute;left:10px;right:10px;bottom:8px;z-index:5;background:rgba(20,26,38,.9);border-radius:14px;padding:7px 10px;font-size:14px}
-.barbg{background:#0d1119;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
+.energy{position:absolute;left:10px;right:10px;bottom:6px;z-index:5;background:rgba(20,26,38,.88);border-radius:12px;padding:5px 10px;font-size:13px;line-height:1.35}
+.barbg{background:#0d1119;border-radius:99px;height:8px;overflow:hidden;margin-top:3px}
 .bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
 #atkInfo{color:#ff9d9d;font-weight:bold}
 .bottom{height:96px;background:#1b2231;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 7px}
@@ -58,7 +58,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="tag" id="tMine" style="left:30%;top:50%"><b id="mineLvl">1</b> ⛏️ Kopalnia</button>
 <button class="tag" id="tMill" style="left:69%;top:53%"><b id="millLvl">1</b> 🪓 Tartak</button>
 <button class="tag" id="tFarm" style="left:31%;top:63%"><b id="farmLvl">1</b> 🌾 Farma</button>
-<button class="tag" id="tWall" style="left:50%;top:77%"><b id="wallLvl">0</b> 🧱 Mur</button>
+<button class="tag" id="tWall" style="left:50%;top:69%"><b id="wallLvl">0</b> 🧱 Mur</button>
 </div>
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
@@ -104,7 +104,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
 <button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
 </div>
-<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 20<br><span id="atkInfo"></span>
+<div class="energy">⚡ Energia <b id="rEnergy">50</b>/50 · Wersja 21<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 </div>
 <div class="bottom">
