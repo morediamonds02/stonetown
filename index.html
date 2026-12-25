@@ -9,20 +9,19 @@
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#141a26}
 .map{position:relative;height:calc(100dvh - 96px);overflow:hidden;background:#dfeaf5;touch-action:none}
-#cityLayer{position:absolute;left:0;top:0;width:100%;height:100%;background:url("received_2422757361820111.jpeg") center/100% 100% no-repeat}
+#cityLayer{position:absolute;left:-30%;top:-12%;width:160%;height:175%;background:url("received_2422757361820111.jpeg") center/100% 100% no-repeat}
 .top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:20;align-items:flex-start}
 .avatar{background:rgba(30,40,35,.92);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
 .lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px;align-items:flex-start}
 .pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 2px;text-align:center;font-weight:bold;font-size:15px}
-.tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap;z-index:15;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,26,38,.72);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap;z-index:15}
 .tag:active{background:#ffd968;color:#222}
-.plot{position:absolute;transform:translate(-50%,-50%);width:25%;height:11.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
-.plot .hammer{position:relative;z-index:1;font-size:19px;background:rgba(20,26,38,.55);border:1px solid rgba(255,217,104,.8);border-radius:99px;padding:4px 6px}
-.plot::before{content:"";position:absolute;left:3%;top:6%;width:94%;height:88%;background:linear-gradient(135deg,rgba(245,250,255,.92),rgba(196,218,240,.88));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.plot::after{content:"";position:absolute;left:9%;top:16%;width:82%;height:68%;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(170,200,230,.35));clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);width:106px;max-width:none;pointer-events:none;clip-path:polygon(50% 1%,99% 50%,50% 99%,1% 50%);z-index:1}
-.plot .plvl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:34px;background:rgba(20,24,34,.85);border:1px solid #ffd968;border-radius:99px;font-size:13px;padding:2px 0;text-align:center;z-index:2}
+.plot{position:absolute;transform:translate(-50%,-50%);width:23%;height:6.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
+.plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
+.plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:152px;max-width:none;pointer-events:none;clip-path:polygon(50% 1%,99% 50%,50% 99%,1% 50%);z-index:1}
+.plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
@@ -65,8 +64,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <body>
 <div class="map" id="map">
 <div id="cityLayer">
-<button class="tag" id="tCastle" style="left:50%;top:24%"><b id="castleLvl">1</b> 🏰 Zamek</button>
-<button class="tag" id="tWall" style="left:50%;top:88%"><b id="wallLvl">0</b> 🧱 Mur</button>
+<button class="tag" id="tCastle" style="left:50%;top:15%"><b id="castleLvl">1</b> Zamek</button>
+<button class="tag" id="tWall" style="left:50%;top:93%"><b id="wallLvl">0</b> Mur</button>
 <button class="plot" id="plot0"></button>
 <button class="plot" id="plot1"></button>
 <button class="plot" id="plot2"></button>
@@ -103,7 +102,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 42<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 44<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -219,8 +218,8 @@ function layoutPlots(){
  for(var i=0;i<16;i++){
   var col=i%4,row=Math.floor(i/4);
   var b=el("plot"+i);
-  b.style.left=(50+(col-row)*12.5)+"%";
-  b.style.top=(34+(col+row)*5.8)+"%";
+  b.style.left=(50+(col-row)*13)+"%";
+  b.style.top=(30+(col+row)*7.2)+"%";
   b.style.zIndex=3+col+row;
  }
 }
@@ -335,13 +334,13 @@ function drawPlots(){
   if(t>0){
    var lvl="";
    if(!seen[t]){
-    if(t==7)lvl=s.mine;
-    if(t==8)lvl=s.mill;
-    if(t==9)lvl=s.farm;
+    if(t==7)lvl=s.mine+" ";
+    if(t==8)lvl=s.mill+" ";
+    if(t==9)lvl=s.farm+" ";
     seen[t]=1;
    }
    var html=BUILD_IMG[t]?"<img src='"+BUILD_IMG[t]+"'>":BUILDINGS[t-1][0].split(" ")[0];
-   b.innerHTML=html+(lvl!==""?"<span class='plvl'>"+lvl+"</span>":"");
+   b.innerHTML=html+"<span class='plvl'>"+lvl+BUILDINGS[t-1][0].split(" ")[1]+"</span>";
   }else b.innerHTML="<span class='hammer'>🔨</span>";
  }
 }
@@ -558,7 +557,7 @@ cityEl.addEventListener("pointermove",function(e){
   var a=pointers[ids[0]],b=pointers[ids[1]];
   var d=Math.hypot(a[0]-b[0],a[1]-b[1]);
   if(pinchDist>0){
-   cityScale=Math.max(1,Math.min(2.2,cityScale*d/pinchDist));
+   cityScale=Math.max(0.7,Math.min(2.2,cityScale*d/pinchDist));
    applyCity();
   }
   pinchDist=d;cityMoved=99;return;
@@ -566,9 +565,8 @@ cityEl.addEventListener("pointermove",function(e){
  if(!cityDrag)return;
  var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
  cityMoved+=Math.abs(dx)+Math.abs(dy);
- var limX=60*cityScale,limY=50*cityScale;
- cityX=Math.max(-limX,Math.min(limX,cityX+dx));
- cityY=Math.max(-limY,Math.min(limY,cityY+dy));
+ cityX=Math.max(-140,Math.min(140,cityX+dx));
+ cityY=Math.max(-320,Math.min(120,cityY+dy));
  cityDrag=[e.clientX,e.clientY];
  applyCity();
 });
