@@ -20,7 +20,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .plot{position:absolute;transform:translate(-50%,-50%);width:23%;height:6.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
 .plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
 .plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:152px;max-width:none;pointer-events:none;clip-path:polygon(50% 1%,99% 50%,50% 99%,1% 50%);z-index:1}
+.plot.built::before{display:none}
+.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:168px;max-width:none;pointer-events:none;z-index:1;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 74%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 74%)}
 .plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -102,7 +103,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 44<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 45<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -331,6 +332,7 @@ function drawPlots(){
  var seen={};
  for(var i=0;i<20;i++){
   var b=el("plot"+i),t=s.plots[i];
+  b.className=t>0?"plot built":"plot";
   if(t>0){
    var lvl="";
    if(!seen[t]){
@@ -403,8 +405,23 @@ el("collectBtn").addEventListener("click",function(e){
  if(t==8)mine("wood","🪵",yieldWood(),e);
  if(t==9)mine("food","🌾",yieldFood(),e);
 });
+var pressTimer=null,longPressed=false;
 for(var pi=0;pi<20;pi++)(function(i){
- el("plot"+i).addEventListener("click",function(){openBuild(i);});
+ var b=el("plot"+i);
+ b.addEventListener("pointerdown",function(){
+  longPressed=false;
+  pressTimer=setTimeout(function(){longPressed=true;openBuild(i);},600);
+ });
+ b.addEventListener("pointerup",function(){clearTimeout(pressTimer);});
+ b.addEventListener("pointerleave",function(){clearTimeout(pressTimer);});
+ b.addEventListener("click",function(e){
+  if(longPressed){longPressed=false;return;}
+  var t=s.plots[i];
+  if(t==7)mine("stone","🪨",yieldStone(),e);
+  else if(t==8)mine("wood","🪵",yieldWood(),e);
+  else if(t==9)mine("food","🌾",yieldFood(),e);
+  else openBuild(i);
+ });
 })(pi);
 for(var bi=0;bi<3;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
