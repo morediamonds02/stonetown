@@ -233,8 +233,8 @@ enemyAttack=function(){
 };
 
 /* limit miejsc na budynki */
-function cap(){return Math.min(16,8+2*s.campaign);}
-function built(){return s.plots.filter(function(t){return t>0;}).length;}
+function cap(){return Math.min(16,8+2*s.campaign)+16*(s.cities.length-1);}
+function built(){return allPlots().filter(function(t){return t>0;}).length;}
 var cityPlots=drawPlots;
 drawPlots=function(){
  cityPlots();
@@ -250,6 +250,25 @@ openBuild=function(i){
  if(!s.plots[i]&&built()>=cap()){el("msg").textContent="🔒 Limit "+cap()+" budynków. Wygraj etap w Bitwie albo coś zburz.";return;}
  baseOpen(i);
  if(!s.plots[i])el("buildTitle").textContent="🔨 Budynki "+built()+"/"+cap()+" · produkcja, wojsko czy obrona?";
+};
+/* dzielnice: każde zdobyte pole na mapie = +16 miejsc */
+var nav=add("<div style='position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:72;display:none;gap:8px;align-items:center;background:rgba(20,26,38,.92);border:1px solid #ffd968;border-radius:99px;padding:4px 6px;font-weight:bold;font-size:14px;white-space:nowrap'><button>◀</button><span></span><button>▶</button></div>");
+el("map").insertBefore(nav,el("world"));
+nav.querySelectorAll("button").forEach(function(b,i){
+ b.style.cssText="background:#ffd968;color:#222;border:0;border-radius:99px;width:40px;height:32px;font-weight:bold";
+ b.addEventListener("click",function(){
+  var n=s.cities.length;s.city=(s.city+(i?1:n-1))%n;s.plots=s.cities[s.city];s.wip={};save();location.reload();
+ });
+});
+nav.addEventListener("pointerdown",function(e){e.stopPropagation();});
+var cityDraw=draw;
+draw=function(){
+ var before=s.cities.length;
+ while(s.cities.length<s.owned.length){var a=[];for(var i=0;i<20;i++)a.push(0);s.cities.push(a);}
+ if(s.cities.length>before){el("msg").textContent=el("tileInfo").textContent="🏘️ Nowe miejsce: +"+16*(s.cities.length-before)+" pól! Dzielnic: "+s.cities.length;save();}
+ cityDraw();
+ nav.style.display=s.cities.length>1?"flex":"none";
+ nav.querySelector("span").textContent="Dzielnica "+(s.city+1)+"/"+s.cities.length;
 };
 window.startBattle=fight;window.warState=function(){return G;};
 draw();

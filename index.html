@@ -114,7 +114,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 63<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 64<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -229,8 +229,12 @@ if(s.army===undefined)s.army=0;
 if(s.gems===undefined)s.gems=0;
 if(s.barracks===undefined)s.barracks=0;
 if(s.tower===undefined)s.tower=0;
-var newPlots=[];for(var npi=0;npi<20;npi++){var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;if(pv>=1&&pv<=6)pv=0;newPlots.push(pv);}
+var newPlots=[];for(var npi=0;npi<20;npi++){var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;newPlots.push(pv);}
 s.plots=newPlots;
+if(!s.cities||!s.cities.length){s.cities=[s.plots];s.city=0;}
+s.city=Math.min(s.city||0,s.cities.length-1);
+s.plots=s.cities[s.city];
+function allPlots(){return [].concat.apply([],s.cities);}
 if(!s.qDone)s.qDone=[0,0,0];
 if(!s.nick)s.nick="StoneKing";
 if(!s.color)s.color="#2471a3";
@@ -256,7 +260,7 @@ function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
 function soldierCost(){return Math.max(5,10-s.barracks);}
-function countBuilding(n){var c=0;for(var i=0;i<20;i++)if(s.plots[i]==n)c++;return c;}
+function countBuilding(n){return allPlots().filter(function(t){return t==n;}).length;}
 function maxEnergy(){return 50+countBuilding(5)*10;}
 function isFreeBuild(j){return j>=6&&j<=8&&countBuilding(j+1)==0;}
 var plotPos=[];
@@ -295,7 +299,7 @@ function yieldStone(){return s.mine+bonus(1);}
 function yieldWood(){return s.mill+bonus(0);}
 function yieldFood(){return s.farm+bonus(2);}
 function myScore(){
- var built=0;for(var i=0;i<20;i++)if(s.plots[i]>0)built++;
+ var built=allPlots().filter(function(t){return t>0;}).length;
  return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm+s.barracks+s.tower)*30+built*50+countBuilding(6)*50;
 }
 function myDefense(){return s.army+s.wall*3+s.tower*10+countBuilding(10)*5;}
@@ -920,6 +924,6 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  offline();save();draw();
 })();
 </script>
-<script src="wojna.js?v=63"></script>
+<script src="wojna.js?v=64"></script>
 </body>
 </html>
