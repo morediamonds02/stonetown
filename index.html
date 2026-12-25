@@ -18,8 +18,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .tag:active{background:#ffd968;color:#222}
 .plot{position:absolute;transform:translate(-50%,-50%);width:21%;height:7.5%;border:0;background:transparent;color:#fff;font-size:30px;font-weight:bold;z-index:3;padding:0;line-height:1}
-.plot img{position:absolute;left:50%;bottom:32%;transform:translateX(-50%);width:104px;max-width:none;pointer-events:none;clip-path:polygon(50% 0,100% 36%,100% 64%,50% 100%,0 64%,0 36%)}
-.plot .plvl{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:34px;background:rgba(20,24,34,.85);border:1px solid #ffd968;border-radius:99px;font-size:13px;padding:2px 0;text-align:center}
+.plot img{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);width:78px;max-width:none;pointer-events:none;clip-path:polygon(50% 1%,99% 50%,50% 99%,1% 50%)}
+.plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);width:34px;background:rgba(20,24,34,.85);border:1px solid #ffd968;border-radius:99px;font-size:13px;padding:2px 0;text-align:center}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
@@ -100,7 +100,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 33<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 34<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -518,158 +518,4 @@ el("bBattle").addEventListener("click",function(){
  }
  attackRival(best);
 });
-el("uArmy").addEventListener("click",function(){var c=soldierCost();if(s.food>=c){s.food-=c;s.army++;s.qArmy++;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
-el("uArmy5").addEventListener("click",function(){var c=soldierCost()*5-5;if(s.food>=c){s.food-=c;s.army+=5;s.qArmy+=5;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
-el("uBarracks").addEventListener("click",function(){var c=40+s.barracks*30;if(s.wood>=c&&s.stone>=c){s.wood-=c;s.stone-=c;s.barracks++;el("msg").textContent="🏕️ Koszary poziom "+s.barracks+", żołnierz kosztuje "+soldierCost()+"🌾";}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
-el("uTower").addEventListener("click",function(){var c=40+s.tower*30;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.tower++;el("msg").textContent="🗼 Wieża poziom "+s.tower+", obrona "+myDefense();}else el("msg").textContent="Brakuje kamienia lub drewna";save();draw();});
-el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}else el("msg").textContent="Brakuje drewna 🪵";save();draw();});
-el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
-el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
-el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
-function applyCity(){
- el("cityLayer").style.transform="translate("+cityX+"px,"+cityY+"px) scale("+cityScale+")";
-}
-var cityEl=el("map");
-cityEl.addEventListener("pointerdown",function(e){
- if(el("world").style.display=="block")return;
- if(el("panel").style.display=="block")return;
- if(el("buildPanel").style.display=="block")return;
- pointers[e.pointerId]=[e.clientX,e.clientY];
- if(Object.keys(pointers).length==1){cityDrag=[e.clientX,e.clientY];cityMoved=0;}
- if(Object.keys(pointers).length==2){pinchDist=0;cityMoved=99;}
-});
-cityEl.addEventListener("pointermove",function(e){
- if(!pointers[e.pointerId])return;
- pointers[e.pointerId]=[e.clientX,e.clientY];
- var ids=Object.keys(pointers);
- if(ids.length==2){
-  var a=pointers[ids[0]],b=pointers[ids[1]];
-  var d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-  if(pinchDist>0){
-   cityScale=Math.max(1,Math.min(2.2,cityScale*d/pinchDist));
-   applyCity();
-  }
-  pinchDist=d;cityMoved=99;return;
- }
- if(!cityDrag)return;
- var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
- cityMoved+=Math.abs(dx)+Math.abs(dy);
- var limX=60*cityScale,limY=50*cityScale;
- cityX=Math.max(-limX,Math.min(limX,cityX+dx));
- cityY=Math.max(-limY,Math.min(limY,cityY+dy));
- cityDrag=[e.clientX,e.clientY];
- applyCity();
-});
-function endPointer(e){
- delete pointers[e.pointerId];
- if(Object.keys(pointers).length<2)pinchDist=0;
- if(Object.keys(pointers).length==0)cityDrag=null;
-}
-cityEl.addEventListener("pointerup",endPointer);
-cityEl.addEventListener("pointercancel",endPointer);
-cityEl.addEventListener("click",function(e){
- if(cityMoved>12){e.stopPropagation();e.preventDefault();cityMoved=0;}
-},true);
-setInterval(function(){
- tick++;
- if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
- if(Date.now()>=s.nextAtk){enemyAttack();return;}
- if(tick%5==0&&s.energy<maxEnergy())s.energy++;
- if(tick%60==0){
-  s.food+=countBuilding(1)*5+countBuilding(9)*5;
-  s.stone+=countBuilding(2)*3+countBuilding(7)*5;
-  s.wood+=countBuilding(2)*3+countBuilding(8)*5;
-  s.army+=countBuilding(4);
- }
- if(tick%300==0)s.gems+=countBuilding(3);
- if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
- save();draw();
-},1000);
-function tileW(){return 64*zoom;}
-function tileH(){return 32*zoom;}
-function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
-function drawWorld(){
- var cv=el("cv"),r=el("world").getBoundingClientRect();
- cv.width=r.width;cv.height=r.height;
- var c=cv.getContext("2d");c.fillStyle="#0a2a4a";c.fillRect(0,0,cv.width,cv.height);
- var tw=tileW(),th=tileH();
- if(mapImg.complete&&mapImg.naturalWidth){
-  c.drawImage(mapImg,offX-7.5*tw,offY-th/2,15*tw,15*th);
- }
- for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
-  var p=center(x,y),cx=p[0],cy=p[1];
-  c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();
-  if(isOwned(x,y)){c.globalAlpha=0.55;c.fillStyle=s.color;c.fill();c.globalAlpha=1;c.strokeStyle=s.color;c.lineWidth=2;c.stroke();c.lineWidth=1;}
-  else{c.strokeStyle="rgba(255,255,255,0.25)";c.stroke();}
-  if(terrain[y][x]==3){c.font=(zoom>0.55?24:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+7);}
-  if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
- }
- c.fillStyle="rgba(10,16,26,0.75)";c.fillRect(0,0,cv.width,82);
- c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
- c.fillText("MAPA ŚWIATA",14,30);
- c.font="14px Arial";
- c.fillText(s.nick+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Obrona: "+myDefense(),14,52);
- c.fillText("Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,72);
-}
-el("bWorld").addEventListener("click",function(){
- el("world").style.display="block";
- var r=el("world").getBoundingClientRect();
- zoom=(r.height*0.68)/480;
- offX=r.width/2;offY=100;drawWorld();
-});
-el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
-el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.8,zoom*1.3);drawWorld();});
-el("zoomOut").addEventListener("click",function(){zoom=Math.max(0.3,zoom/1.3);drawWorld();});
-var cv=el("cv");
-cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
-cv.addEventListener("pointermove",function(e){
- if(!drag)return;
- var dx=e.clientX-drag[0],dy=e.clientY-drag[1];
- moved+=Math.abs(dx)+Math.abs(dy);offX+=dx;offY+=dy;drag=[e.clientX,e.clientY];drawWorld();
-});
-cv.addEventListener("pointerup",function(e){
- drag=null;if(moved>12)return;
- var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
- for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
- if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]],key=best[0]+","+best[1];
-  if(t==3&&!isOwned(best[0],best[1])){
-   el("tileInfo").textContent="Obcy zamek 🏰 · obrona "+defense[key]+" · Twoja armia "+s.army+"⚔️ · łup "+(defense[key]*5)+" każdego surowca i +10💎";
-   el("captureBtn").textContent="⚔️ ATAKUJ ZAMEK";
-  }else{
-   el("tileInfo").textContent="Pole "+key+" · "+names[t]+" · "+bonusTxt[t]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
-   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
-  }
-  drawWorld();}
-});
-el("captureBtn").addEventListener("click",function(){
- if(!sel){el("tileInfo").textContent="Najpierw kliknij pole na mapie.";return;}
- var x=sel[0],y=sel[1],t=terrain[y][x],key=x+","+y;
- if(isOwned(x,y)){el("tileInfo").textContent="To już jest Twoje 🏴";return;}
- if(t==3){
-  var def=defense[key];
-  if(s.army<1){el("tileInfo").textContent="Nie masz armii. Wyszkol żołnierzy w mieście, panel Zamek.";return;}
-  if(s.army>def){
-   var lost=Math.ceil(def*0.6),loot=def*5;
-   s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.gems+=10;s.owned.push(key);s.qTiles++;
-   el("tileInfo").textContent="WYGRANA! 🏆 Zamek Twój. Straty: "+lost+"⚔️. Łup: +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾 +10💎";
-   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
-  }else{
-   var lost2=Math.ceil(s.army/2);s.army-=lost2;
-   el("tileInfo").textContent="PORAŻKA. Obrona "+def+" była za silna. Straciłeś "+lost2+"⚔️. Zostało "+s.army+"⚔️.";
-  }
-  save();draw();drawWorld();return;
- }
- var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
- if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich pól.";return;}
- if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
- s.energy-=5;s.food-=10;s.owned.push(key);s.qTiles++;
- el("tileInfo").textContent="Zajęte! 🏴 Bonus: "+bonusTxt[t]+". Twoje pola: "+s.owned.length;
- save();draw();drawWorld();
-});
-try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
-save();draw();
-if(refBonusMsg)el("msg").textContent=refBonusMsg;
-else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textContent="🔨 Postaw Kopalnię, Tartak i Farmę na polach";
-</script>
-</body>
-</html>
+el("uArmy").addEventListener("click",function(){var c=soldierCost();if(s.food>=c){s.food
