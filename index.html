@@ -114,7 +114,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 61<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 62<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -757,6 +757,166 @@ save();draw();
 processBuildingImages();
 if(refBonusMsg)el("msg").textContent=refBonusMsg;
 else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textContent="🔨 Postaw Kopalnię, Tartak i Farmę na polach";
+</script>
+<style>
+#sideInfo{top:110px}
+#infoPop{top:320px}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:68}
+#snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+.bubble{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:2px solid #ffd968;background:#fff;font-size:19px;padding:0;z-index:69;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{margin-top:-8px}}
+.plot.wip img.bimg{opacity:.45;filter:grayscale(1)}
+.prog{position:absolute;left:10%;right:10%;top:45%;height:14px;background:#0d1119;border:1px solid #fff;border-radius:99px;overflow:hidden;z-index:3}
+.prog b{display:block;height:100%;background:#ffd968}
+.stars{position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-size:11px;white-space:nowrap;z-index:3}
+.plot.glow img.bimg{filter:drop-shadow(0 0 6px #ffd968)}
+#tree{position:absolute;left:66%;top:28%;transform:translate(-50%,-50%);font-size:44px;background:none;border:0;padding:0;z-index:60}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+#modal div{background:#141a26;border:2px solid #ffd968;border-radius:18px;padding:18px;text-align:center;width:100%;max-width:340px;max-height:80vh;overflow-y:auto}
+#modal .ic{font-size:56px;display:block;animation:hit .5s 3}
+@keyframes hit{50%{transform:scale(1.3) rotate(14deg)}}
+#modal p{white-space:pre-line;line-height:1.5}
+#modal button{width:100%;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
+</style>
+<div id="modal"><div><span class="ic" id="mIcon"></span><h3 id="mTitle"></h3><p id="mText"></p><button id="mOk">OK</button></div></div>
+<script>
+(function(){
+ var queue=[],shown=null;
+ function next(){
+  if(shown||!queue.length)return;
+  shown=queue.shift();
+  el("mIcon").textContent=shown[0];el("mTitle").textContent=shown[1];el("mText").textContent=shown[2];
+  el("mOk").textContent=shown[3]||"OK";el("modal").style.display="flex";
+ }
+ function popup(icon,title,text,btn,done){queue.push([icon,title,text,btn,done]);next();}
+ el("mOk").addEventListener("click",function(){
+  var done=shown&&shown[4];shown=null;el("modal").style.display="none";
+  if(done)done();
+  next();
+ });
+
+ /* 1. produkcja offline */
+ if(!s.pending)s.pending={food:0,wood:0,stone:0,mins:0};
+ var asking=false;
+ function offline(){
+  var now=Date.now(),gap=s.lastSeen?now-s.lastSeen:0;
+  s.lastSeen=now;
+  if(gap>90000){
+   var m=Math.min(480,Math.floor(gap/60000)),p=s.pending;
+   m=Math.min(m,480-p.mins);
+   p.mins+=m;
+   p.food+=m*(countBuilding(1)*5+countBuilding(9)*5);
+   p.stone+=m*(countBuilding(2)*3+countBuilding(7)*5);
+   p.wood+=m*(countBuilding(2)*3+countBuilding(8)*5);
+   if(s.energy<maxEnergy())s.energy=Math.min(maxEnergy(),s.energy+Math.floor(gap/5000));
+  }
+  var q=s.pending;
+  if(!asking&&q.food+q.wood+q.stone>0){
+   asking=true;
+   popup("📦","Zbiory z czasu nieobecności","+"+q.food+" 🌾\n+"+q.wood+" 🪵\n+"+q.stone+" 🪨","Odbierz",function(){
+    var r=s.pending;s.food+=r.food;s.wood+=r.wood;s.stone+=r.stone;
+    s.pending={food:0,wood:0,stone:0,mins:0};asking=false;save();draw();
+   });
+  }
+ }
+ var oldSave=save;
+ save=function(){if(!s.lastSeen||Date.now()-s.lastSeen<90000)s.lastSeen=Date.now();oldSave();};
+
+ /* 2. bąbelki z surowcami i śnieg */
+ var KIND={7:["stone","🪨",yieldStone],8:["wood","🪵",yieldWood],9:["food","🌾",yieldFood]};
+ if(!s.bubbleAt)s.bubbleAt={};
+ var bubbles={};
+ function drawBubbles(){
+  for(var i=0;i<16;i++)(function(i){
+   var t=s.plots[i],ready=KIND[t]&&!s.wip[i]&&Date.now()>=(s.bubbleAt[i]||0);
+   if(ready&&!bubbles[i]){
+    var b=document.createElement("button");b.className="bubble";b.textContent=KIND[t][1];
+    b.style.left=plotPos[i][0]+"%";b.style.top=(plotPos[i][1]-3.5)+"%";
+    b.addEventListener("click",function(){
+     var k=KIND[s.plots[i]];if(!k)return;
+     var n=k[2]()*3;s[k[0]]+=n;if(k[0]=="stone")s.qStone+=n;
+     s.bubbleAt[i]=Date.now()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
+    });
+    el("cityLayer").appendChild(b);bubbles[i]=b;
+   }else if(!ready&&bubbles[i]){bubbles[i].remove();delete bubbles[i];}
+  })(i);
+ }
+ var snow=document.createElement("div");snow.id="snow";
+ for(var n=0;n<35;n++){
+  var f=document.createElement("i"),z=3+Math.random()*4;
+  f.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;animation-duration:"+(6+Math.random()*8)+"s;animation-delay:-"+Math.random()*14+"s";
+  snow.appendChild(f);
+ }
+ el("map").appendChild(snow);
+
+ /* 3. budowa z paskiem i gwiazdki za poziom */
+ if(!s.wip)s.wip={};
+ var prev=s.plots.slice(),BUILD_MS=10000;
+ var oldPlots=drawPlots;
+ drawPlots=function(){
+  for(var i=0;i<16;i++){
+   if(!prev[i]&&s.plots[i])s.wip[i]=Date.now()+BUILD_MS;
+   if(!s.plots[i])delete s.wip[i];
+   prev[i]=s.plots[i];
+  }
+  oldPlots();
+  for(var j=0;j<16;j++){
+   var b=el("plot"+j),t=s.plots[j],left=(s.wip[j]||0)-Date.now();
+   if(s.wip[j]&&left<=0)delete s.wip[j];
+   b.querySelectorAll(".prog,.stars").forEach(function(x){x.remove();});
+   b.classList.toggle("wip",left>0);
+   var lv=t==7?s.mine:t==8?s.mill:t==9?s.farm:0,st=Math.min(3,Math.floor(lv/5));
+   b.classList.toggle("glow",st>=2);
+   if(left>0)b.insertAdjacentHTML("beforeend","<span class='prog'><b style='width:"+(100-left*100/BUILD_MS)+"%'></b></span>");
+   else if(st)b.insertAdjacentHTML("beforeend","<span class='stars'>"+"⭐".repeat(st)+"</span>");
+  }
+ };
+ el("cityLayer").addEventListener("click",function(e){
+  var b=e.target.closest(".plot");
+  if(b&&s.wip[b.id.slice(4)]>Date.now()){e.stopPropagation();el("msg").textContent="🏗️ Budowa w toku...";}
+ },true);
+
+ /* 4. okienko po bitwie */
+ function report(text){
+  var win=/przegrał|Pokonałeś|UDANA|POKONANY|WYGRANA/.test(text),lose=/przebił|obronił|nieudana|PORAŻKA/.test(text);
+  if(win||lose||/obrażeń/.test(text))popup("⚔️",win?"Zwycięstwo!":lose?"Porażka":"Starcie ze smokiem",text);
+ }
+ var oldEnemy=enemyAttack;
+ enemyAttack=function(){oldEnemy();report(el("msg").textContent);};
+ var oldAttack=attackRival;
+ attackRival=window.attackRival=function(i){var before=s.army;oldAttack(i);if(s.army!=before)report(el("msg").textContent);};
+ ["revengeBtn","bossBtn","captureBtn"].forEach(function(id){
+  var armyBefore;
+  el(id).addEventListener("pointerdown",function(){armyBefore=s.army;});
+  el(id).addEventListener("click",function(){
+   if(s.army!=armyBefore)report(el(id=="captureBtn"?"tileInfo":"msg").textContent);
+   armyBefore=s.army;
+  });
+ });
+
+ /* 5. świąteczny prezent */
+ var gift=document.createElement("button");gift.id="giftBtn";el("sideInfo").appendChild(gift);
+ function giftReady(){return s.giftDay!=new Date().toDateString();}
+ function openGift(){
+  if(!giftReady()){popup("🎁","Prezent już odebrany","Wróć jutro po następny!");return;}
+  var a=50+Math.floor(Math.random()*51);
+  s.giftDay=new Date().toDateString();s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.energy=maxEnergy();
+  save();draw();
+  popup("🎁","Wesołych Świąt!","+"+a+" 🌾 🪵 🪨\n+5 💎\nPełna energia ⚡");
+ }
+ gift.addEventListener("click",openGift);
+ var month=new Date().getMonth();
+ if(month==11||month==0){
+  var tree=document.createElement("button");tree.id="tree";tree.textContent="🎄";
+  tree.addEventListener("click",openGift);el("cityLayer").appendChild(tree);
+ }
+
+ var oldDraw=draw;
+ draw=function(){oldDraw();drawBubbles();gift.textContent=giftReady()?"🎁 Prezent!":"🎁 Jutro";};
+ setInterval(function(){offline();if(Object.keys(s.wip).length)drawPlots();},500);
+ offline();save();draw();
+})();
 </script>
 </body>
 </html>
