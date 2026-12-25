@@ -21,7 +21,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
 .plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .plot.built::before{display:none}
-.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);width:168px;max-width:none;pointer-events:none;z-index:1;-webkit-mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 74%);mask-image:radial-gradient(ellipse 72% 72% at 50% 50%,#000 58%,transparent 74%)}
+.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);width:158px;max-width:none;pointer-events:none;z-index:1;mix-blend-mode:multiply}
 .plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -103,7 +103,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 45<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 46<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -171,13 +171,13 @@ var BUILDINGS=[
 ["⚔️ Arena","+1 żołnierz co minutę",80,80,100],
 ["🏥 Szpital","max energii +10",70,70,0],
 ["🏛️ Hala","+100 pkt do rankingu",100,100,100],
-["⛏️ Kopalnia","klikasz i zbierasz kamień, +5🪨 co minutę",50,30,0],
-["🪓 Tartak","klikasz i zbierasz drewno, +5🪵 co minutę",30,50,0],
-["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",40,40,0],
+["⛏️ Kopalnia","klikasz i zbierasz kamień, +5🪨 co minutę",20,20,0],
+["🪓 Tartak","klikasz i zbierasz drewno, +5🪵 co minutę",20,20,0],
+["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
 ["🧱 Mur","obrona +5",60,60,0]
 ];
 var BUILD_ORDER=[6,7,8];
-var BUILD_IMG={7:"received_2236851177187015.jpeg",8:"image_4dc139722128.webp.webp",9:"image_3f96d7bdcf30.webp.webp"};
+var BUILD_IMG={7:"image_d03df9fd6a1e.webp.webp",8:"image_9e5c6a04bb07.webp.webp",9:"received_1782622303341750.jpeg"};
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned||!s.owned.length)s.owned=["7,7"];
@@ -431,7 +431,13 @@ for(var bi=0;bi<3;bi++)(function(n){
    s.plots[selPlot]=j+1;
    el("msg").textContent="🏗️ Zbudowano: "+b[0];
    el("buildPanel").style.display="none";
-  }else el("msg").textContent="Brakuje surowców na "+b[0];
+  }else{
+   var miss=[];
+   if(s.wood<b[2])miss.push((b[2]-s.wood)+"🪵");
+   if(s.stone<b[3])miss.push((b[3]-s.stone)+"🪨");
+   if(s.food<b[4])miss.push((b[4]-s.food)+"🌾");
+   el("msg").textContent="Brakuje "+miss.join(" i ")+" na "+b[0];
+  }
   save();draw();
  });
 })(bi);
