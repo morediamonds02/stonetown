@@ -18,7 +18,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .tag:active{background:#ffd968;color:#222}
 .plot{position:absolute;transform:translate(-50%,-50%);width:21%;height:7.5%;border:0;background:transparent;color:#fff;font-size:30px;font-weight:bold;z-index:3;padding:0;line-height:1}
-.plot img{position:absolute;left:50%;bottom:-62%;transform:translateX(-50%);width:104px;max-width:none;pointer-events:none;clip-path:polygon(50% 0,86% 16%,99% 50%,50% 76%,1% 50%,14% 16%)}
+.plot img{position:absolute;left:50%;bottom:-34%;transform:translateX(-50%);width:88px;max-width:none;pointer-events:none;clip-path:polygon(50% 1%,99% 50%,50% 99%,1% 50%)}
 .plot .plvl{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:34px;background:rgba(20,24,34,.85);border:1px solid #ffd968;border-radius:99px;font-size:13px;padding:2px 0;text-align:center;z-index:2}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
@@ -65,25 +65,25 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="tag" id="tCastle" style="left:50%;top:25%"><b id="castleLvl">1</b> 🏰 Zamek</button>
 <button class="tag" id="tWall" style="left:50%;top:89%"><b id="wallLvl">0</b> 🧱 Mur</button>
 <button class="plot" id="plot0" style="left:20%;top:32%"></button>
-<button class="plot" id="plot1" style="left:41%;top:35%"></button>
-<button class="plot" id="plot2" style="left:62%;top:38%"></button>
-<button class="plot" id="plot3" style="left:83%;top:34%"></button>
-<button class="plot" id="plot4" style="left:20%;top:41%"></button>
-<button class="plot" id="plot5" style="left:41%;top:44%"></button>
-<button class="plot" id="plot6" style="left:62%;top:47%"></button>
-<button class="plot" id="plot7" style="left:83%;top:43%"></button>
-<button class="plot" id="plot8" style="left:20%;top:50%"></button>
-<button class="plot" id="plot9" style="left:41%;top:53%"></button>
-<button class="plot" id="plot10" style="left:62%;top:56%"></button>
-<button class="plot" id="plot11" style="left:83%;top:52%"></button>
-<button class="plot" id="plot12" style="left:20%;top:59%"></button>
-<button class="plot" id="plot13" style="left:41%;top:62%"></button>
-<button class="plot" id="plot14" style="left:62%;top:65%"></button>
-<button class="plot" id="plot15" style="left:83%;top:61%"></button>
-<button class="plot" id="plot16" style="left:20%;top:68%"></button>
-<button class="plot" id="plot17" style="left:41%;top:71%"></button>
-<button class="plot" id="plot18" style="left:62%;top:74%"></button>
-<button class="plot" id="plot19" style="left:83%;top:70%"></button>
+<button class="plot" id="plot1" style="left:41%;top:36%"></button>
+<button class="plot" id="plot2" style="left:62%;top:40%"></button>
+<button class="plot" id="plot3" style="left:82%;top:35%"></button>
+<button class="plot" id="plot4" style="left:20%;top:45%"></button>
+<button class="plot" id="plot5" style="left:41%;top:49%"></button>
+<button class="plot" id="plot6" style="left:62%;top:53%"></button>
+<button class="plot" id="plot7" style="left:82%;top:48%"></button>
+<button class="plot" id="plot8" style="left:20%;top:58%"></button>
+<button class="plot" id="plot9" style="left:41%;top:62%"></button>
+<button class="plot" id="plot10" style="left:62%;top:66%"></button>
+<button class="plot" id="plot11" style="left:82%;top:61%"></button>
+<button class="plot" id="plot12" style="left:20%;top:71%"></button>
+<button class="plot" id="plot13" style="left:41%;top:75%"></button>
+<button class="plot" id="plot14" style="left:62%;top:79%"></button>
+<button class="plot" id="plot15" style="left:82%;top:74%"></button>
+<button class="plot" id="plot16" style="display:none"></button>
+<button class="plot" id="plot17" style="display:none"></button>
+<button class="plot" id="plot18" style="display:none"></button>
+<button class="plot" id="plot19" style="display:none"></button>
 </div>
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
@@ -100,7 +100,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 35<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 37<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -581,95 +581,4 @@ setInterval(function(){
   s.wood+=countBuilding(2)*3+countBuilding(8)*5;
   s.army+=countBuilding(4);
  }
- if(tick%300==0)s.gems+=countBuilding(3);
- if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
- save();draw();
-},1000);
-function tileW(){return 64*zoom;}
-function tileH(){return 32*zoom;}
-function center(x,y){return [offX+(x-y)*tileW()/2,offY+(x+y)*tileH()/2];}
-function drawWorld(){
- var cv=el("cv"),r=el("world").getBoundingClientRect();
- cv.width=r.width;cv.height=r.height;
- var c=cv.getContext("2d");c.fillStyle="#0a2a4a";c.fillRect(0,0,cv.width,cv.height);
- var tw=tileW(),th=tileH();
- if(mapImg.complete&&mapImg.naturalWidth){
-  c.drawImage(mapImg,offX-7.5*tw,offY-th/2,15*tw,15*th);
- }
- for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
-  var p=center(x,y),cx=p[0],cy=p[1];
-  c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();
-  if(isOwned(x,y)){c.globalAlpha=0.55;c.fillStyle=s.color;c.fill();c.globalAlpha=1;c.strokeStyle=s.color;c.lineWidth=2;c.stroke();c.lineWidth=1;}
-  else{c.strokeStyle="rgba(255,255,255,0.25)";c.stroke();}
-  if(terrain[y][x]==3){c.font=(zoom>0.55?24:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+7);}
-  if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
- }
- c.fillStyle="rgba(10,16,26,0.75)";c.fillRect(0,0,cv.width,82);
- c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
- c.fillText("MAPA ŚWIATA",14,30);
- c.font="14px Arial";
- c.fillText(s.nick+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Obrona: "+myDefense(),14,52);
- c.fillText("Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,72);
-}
-el("bWorld").addEventListener("click",function(){
- el("world").style.display="block";
- var r=el("world").getBoundingClientRect();
- zoom=(r.height*0.68)/480;
- offX=r.width/2;offY=100;drawWorld();
-});
-el("closeWorld").addEventListener("click",function(){el("world").style.display="none";draw();});
-el("zoomIn").addEventListener("click",function(){zoom=Math.min(1.8,zoom*1.3);drawWorld();});
-el("zoomOut").addEventListener("click",function(){zoom=Math.max(0.3,zoom/1.3);drawWorld();});
-var cv=el("cv");
-cv.addEventListener("pointerdown",function(e){drag=[e.clientX,e.clientY];moved=0;});
-cv.addEventListener("pointermove",function(e){
- if(!drag)return;
- var dx=e.clientX-drag[0],dy=e.clientY-drag[1];
- moved+=Math.abs(dx)+Math.abs(dy);offX+=dx;offY+=dy;drag=[e.clientX,e.clientY];drawWorld();
-});
-cv.addEventListener("pointerup",function(e){
- drag=null;if(moved>12)return;
- var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
- for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
- if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]],key=best[0]+","+best[1];
-  if(t==3&&!isOwned(best[0],best[1])){
-   el("tileInfo").textContent="Obcy zamek 🏰 · obrona "+defense[key]+" · Twoja armia "+s.army+"⚔️ · łup "+(defense[key]*5)+" każdego surowca i +10💎";
-   el("captureBtn").textContent="⚔️ ATAKUJ ZAMEK";
-  }else{
-   el("tileInfo").textContent="Pole "+key+" · "+names[t]+" · "+bonusTxt[t]+(isOwned(best[0],best[1])?" · TWOJE 🏴":"");
-   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
-  }
-  drawWorld();}
-});
-el("captureBtn").addEventListener("click",function(){
- if(!sel){el("tileInfo").textContent="Najpierw kliknij pole na mapie.";return;}
- var x=sel[0],y=sel[1],t=terrain[y][x],key=x+","+y;
- if(isOwned(x,y)){el("tileInfo").textContent="To już jest Twoje 🏴";return;}
- if(t==3){
-  var def=defense[key];
-  if(s.army<1){el("tileInfo").textContent="Nie masz armii. Wyszkol żołnierzy w mieście, panel Zamek.";return;}
-  if(s.army>def){
-   var lost=Math.ceil(def*0.6),loot=def*5;
-   s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.gems+=10;s.owned.push(key);s.qTiles++;
-   el("tileInfo").textContent="WYGRANA! 🏆 Zamek Twój. Straty: "+lost+"⚔️. Łup: +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾 +10💎";
-   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
-  }else{
-   var lost2=Math.ceil(s.army/2);s.army-=lost2;
-   el("tileInfo").textContent="PORAŻKA. Obrona "+def+" była za silna. Straciłeś "+lost2+"⚔️. Zostało "+s.army+"⚔️.";
-  }
-  save();draw();drawWorld();return;
- }
- var near=isOwned(x+1,y)||isOwned(x-1,y)||isOwned(x,y+1)||isOwned(x,y-1);
- if(!near){el("tileInfo").textContent="Za daleko. Zajmuj pola obok swoich pól.";return;}
- if(s.energy<5||s.food<10){el("tileInfo").textContent="Potrzeba 5⚡ i 10🌾. Masz "+s.energy+"⚡ i "+s.food+"🌾.";return;}
- s.energy-=5;s.food-=10;s.owned.push(key);s.qTiles++;
- el("tileInfo").textContent="Zajęte! 🏴 Bonus: "+bonusTxt[t]+". Twoje pola: "+s.owned.length;
- save();draw();drawWorld();
-});
-try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
-save();draw();
-if(refBonusMsg)el("msg").textContent=refBonusMsg;
-else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textContent="🔨 Postaw Kopalnię, Tartak i Farmę na polach";
-</script>
-</body>
-</html>
+ if(tick%300==0)s.gems+=countBuilding(3
