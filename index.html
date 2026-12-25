@@ -20,8 +20,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .plot{position:absolute;transform:translate(-50%,-50%);width:23%;height:6.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
 .plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
 .plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.plot.built::before{display:none}
-.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);width:158px;max-width:none;pointer-events:none;z-index:1;clip-path:polygon(50% 4%,70% 16%,97% 47%,50% 79%,3% 47%,30% 16%)}
+.plot svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-72%);width:150px;height:120px;pointer-events:none;z-index:1;overflow:visible}
 .plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -103,7 +102,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 47<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 51<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -177,7 +176,59 @@ var BUILDINGS=[
 ["🧱 Mur","obrona +5",60,60,0]
 ];
 var BUILD_ORDER=[6,7,8];
-var BUILD_IMG={7:"image_d03df9fd6a1e.webp.webp",8:"image_9e5c6a04bb07.webp.webp",9:"received_1782622303341750.jpeg"};
+var BUILD_SVG={
+7:"<svg viewBox='0 0 200 160'>"+
+"<polygon points='100,8 168,128 32,128' fill='#7d8a99'/>"+
+"<polygon points='100,8 168,128 100,128' fill='#5f6d7d'/>"+
+"<polygon points='100,8 126,52 112,44 100,56 88,44 74,52' fill='#ffffff'/>"+
+"<polygon points='52,128 76,84 92,128' fill='#93a3b3'/>"+
+"<polygon points='148,128 126,90 112,128' fill='#4c5a69'/>"+
+"<path d='M78,128 L78,96 Q100,74 122,96 L122,128 Z' fill='#2b2118'/>"+
+"<rect x='72' y='90' width='9' height='38' fill='#8a5a33'/>"+
+"<rect x='119' y='90' width='9' height='38' fill='#8a5a33'/>"+
+"<rect x='68' y='82' width='64' height='10' rx='3' fill='#a06a3a'/>"+
+"<rect x='128' y='112' width='34' height='16' rx='3' fill='#8a5a33'/>"+
+"<polygon points='132,112 140,100 152,100 158,112' fill='#9aa7b5'/>"+
+"<circle cx='136' cy='132' r='6' fill='#3a3a3a'/><circle cx='155' cy='132' r='6' fill='#3a3a3a'/>"+
+"<circle cx='46' cy='132' r='10' fill='#8d99a8'/><circle cx='62' cy='136' r='7' fill='#a7b3c0'/>"+
+"</svg>",
+8:"<svg viewBox='0 0 200 160'>"+
+"<polygon points='45,128 45,72 100,48 100,128' fill='#c9a06b'/>"+
+"<polygon points='100,128 100,48 155,72 155,128' fill='#a97f4e'/>"+
+"<polygon points='34,76 100,40 100,58 45,86' fill='#2e6da8'/>"+
+"<polygon points='166,76 100,40 100,58 155,86' fill='#245a8c'/>"+
+"<polygon points='34,76 100,40 112,47 52,80' fill='#ffffff'/>"+
+"<polygon points='166,76 100,40 92,46 150,79' fill='#eaf4ff'/>"+
+"<rect x='88' y='92' width='24' height='36' fill='#6b4423'/>"+
+"<rect x='56' y='86' width='18' height='18' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
+"<rect x='126' y='86' width='18' height='18' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
+"<circle cx='34' cy='122' r='11' fill='#d9b078' stroke='#8a5a33' stroke-width='4'/>"+
+"<circle cx='52' cy='130' r='11' fill='#d9b078' stroke='#8a5a33' stroke-width='4'/>"+
+"<circle cx='34' cy='104' r='11' fill='#e6c48c' stroke='#8a5a33' stroke-width='4'/>"+
+"<circle cx='168' cy='104' r='17' fill='#cfd8e0' stroke='#7d8a99' stroke-width='4'/>"+
+"<circle cx='168' cy='104' r='5' fill='#7d8a99'/>"+
+"<rect x='150' y='120' width='38' height='8' fill='#c9a06b'/>"+
+"</svg>",
+9:"<svg viewBox='0 0 200 160'>"+
+"<polygon points='40,128 40,74 92,50 92,128' fill='#f3e6d0'/>"+
+"<polygon points='92,128 92,50 144,74 144,128' fill='#e0cdb0'/>"+
+"<polygon points='30,78 92,42 92,60 40,88' fill='#2e6da8'/>"+
+"<polygon points='154,78 92,42 92,60 144,88' fill='#245a8c'/>"+
+"<polygon points='30,78 92,42 104,49 48,82' fill='#ffffff'/>"+
+"<polygon points='154,78 92,42 84,48 138,81' fill='#eaf4ff'/>"+
+"<rect x='78' y='90' width='28' height='38' fill='#b03a2e'/>"+
+"<path d='M78,90 L106,128 M106,90 L78,128' stroke='#ffffff' stroke-width='4'/>"+
+"<rect x='52' y='86' width='16' height='16' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
+"<g stroke='#e8b93c' stroke-width='4' stroke-linecap='round'>"+
+"<path d='M152,132 L152,96'/><path d='M164,134 L164,92'/><path d='M176,132 L176,98'/><path d='M188,134 L188,102'/>"+
+"</g>"+
+"<g fill='#f5cf5a'>"+
+"<ellipse cx='152' cy='92' rx='6' ry='11'/><ellipse cx='164' cy='88' rx='6' ry='11'/>"+
+"<ellipse cx='176' cy='94' rx='6' ry='11'/><ellipse cx='188' cy='98' rx='6' ry='11'/>"+
+"</g>"+
+"<circle cx='30' cy='126' r='12' fill='#ffffff'/>"+
+"</svg>"
+};
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned||!s.owned.length)s.owned=["7,7"];
@@ -332,16 +383,19 @@ function drawPlots(){
  var seen={};
  for(var i=0;i<20;i++){
   var b=el("plot"+i),t=s.plots[i];
-  b.className=t>0?"plot built":"plot";
+  b.className="plot";
+  var lvl="";
+  if(t>0&&!seen[t]){
+   if(t==7)lvl=s.mine+" ";
+   if(t==8)lvl=s.mill+" ";
+   if(t==9)lvl=s.farm+" ";
+   seen[t]=1;
+  }
+  var sig=t+"|"+lvl;
+  if(b.dataset.sig==sig)continue;
+  b.dataset.sig=sig;
   if(t>0){
-   var lvl="";
-   if(!seen[t]){
-    if(t==7)lvl=s.mine+" ";
-    if(t==8)lvl=s.mill+" ";
-    if(t==9)lvl=s.farm+" ";
-    seen[t]=1;
-   }
-   var html=BUILD_IMG[t]?"<img src='"+BUILD_IMG[t]+"'>":BUILDINGS[t-1][0].split(" ")[0];
+   var html=BUILD_SVG[t]||BUILDINGS[t-1][0].split(" ")[0];
    b.innerHTML=html+"<span class='plvl'>"+lvl+BUILDINGS[t-1][0].split(" ")[1]+"</span>";
   }else b.innerHTML="<span class='hammer'>🔨</span>";
  }
