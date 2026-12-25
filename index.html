@@ -20,7 +20,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .plot{position:absolute;transform:translate(-50%,-50%);width:23%;height:6.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
 .plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
 .plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.plot svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-72%);width:150px;height:120px;pointer-events:none;z-index:1;overflow:visible}
+.plot.built::before{display:none}
+.plot svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-74%);width:172px;height:138px;pointer-events:none;z-index:1;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
 .plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -102,7 +103,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 51<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 52<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -178,55 +179,76 @@ var BUILDINGS=[
 var BUILD_ORDER=[6,7,8];
 var BUILD_SVG={
 7:"<svg viewBox='0 0 200 160'>"+
-"<polygon points='100,8 168,128 32,128' fill='#7d8a99'/>"+
-"<polygon points='100,8 168,128 100,128' fill='#5f6d7d'/>"+
-"<polygon points='100,8 126,52 112,44 100,56 88,44 74,52' fill='#ffffff'/>"+
-"<polygon points='52,128 76,84 92,128' fill='#93a3b3'/>"+
-"<polygon points='148,128 126,90 112,128' fill='#4c5a69'/>"+
-"<path d='M78,128 L78,96 Q100,74 122,96 L122,128 Z' fill='#2b2118'/>"+
-"<rect x='72' y='90' width='9' height='38' fill='#8a5a33'/>"+
-"<rect x='119' y='90' width='9' height='38' fill='#8a5a33'/>"+
-"<rect x='68' y='82' width='64' height='10' rx='3' fill='#a06a3a'/>"+
-"<rect x='128' y='112' width='34' height='16' rx='3' fill='#8a5a33'/>"+
-"<polygon points='132,112 140,100 152,100 158,112' fill='#9aa7b5'/>"+
-"<circle cx='136' cy='132' r='6' fill='#3a3a3a'/><circle cx='155' cy='132' r='6' fill='#3a3a3a'/>"+
-"<circle cx='46' cy='132' r='10' fill='#8d99a8'/><circle cx='62' cy='136' r='7' fill='#a7b3c0'/>"+
+"<ellipse cx='100' cy='140' rx='78' ry='14' fill='rgba(90,120,160,.35)'/>"+
+"<polygon points='100,6 172,132 28,132' fill='#8494a6'/>"+
+"<polygon points='100,6 172,132 100,132' fill='#5d6c7e'/>"+
+"<polygon points='100,6 66,72 88,132 28,132' fill='#77879a'/>"+
+"<polygon points='100,6 134,66 116,132 172,132' fill='#4e5d6f'/>"+
+"<polygon points='100,6 128,50 113,41 100,55 87,41 72,50' fill='#ffffff'/>"+
+"<polygon points='58,96 76,64 92,96 84,132 48,132' fill='#93a5b8'/>"+
+"<polygon points='146,100 128,70 114,100 120,132 156,132' fill='#43536a'/>"+
+"<path d='M76,132 L76,98 Q100,74 124,98 L124,132 Z' fill='#1e150e'/>"+
+"<path d='M84,132 L84,102 Q100,86 116,102 L116,132 Z' fill='#120c07'/>"+
+"<rect x='69' y='92' width='10' height='40' fill='#7c4f2a'/><rect x='121' y='92' width='10' height='40' fill='#7c4f2a'/>"+
+"<rect x='64' y='82' width='72' height='11' rx='3' fill='#9a6838'/>"+
+"<path d='M64,87 L136,87' stroke='#6e4722' stroke-width='2'/>"+
+"<circle cx='100' cy='76' r='7' fill='#ffd968'/><circle cx='100' cy='76' r='12' fill='rgba(255,217,104,.35)'/>"+
+"<polygon points='132,132 196,148 188,154 126,138' fill='#6e4722'/>"+
+"<rect x='136' y='112' width='36' height='17' rx='3' fill='#8a5a33'/>"+
+"<polygon points='140,112 148,99 162,99 168,112' fill='#aebac7'/>"+
+"<polygon points='148,99 156,106 162,99' fill='#d7e1ec'/>"+
+"<circle cx='144' cy='133' r='6' fill='#2e2e2e'/><circle cx='164' cy='133' r='6' fill='#2e2e2e'/>"+
+"<polygon points='34,132 44,112 56,132' fill='#7fd4e8'/><polygon points='44,132 52,118 62,132' fill='#a8e6f5'/>"+
+"<circle cx='26' cy='136' r='9' fill='#8d99a8'/><circle cx='40' cy='141' r='6' fill='#a7b3c0'/>"+
+"<polygon points='158,132 168,116 180,132' fill='#ffffff' opacity='.85'/>"+
 "</svg>",
 8:"<svg viewBox='0 0 200 160'>"+
-"<polygon points='45,128 45,72 100,48 100,128' fill='#c9a06b'/>"+
-"<polygon points='100,128 100,48 155,72 155,128' fill='#a97f4e'/>"+
-"<polygon points='34,76 100,40 100,58 45,86' fill='#2e6da8'/>"+
-"<polygon points='166,76 100,40 100,58 155,86' fill='#245a8c'/>"+
-"<polygon points='34,76 100,40 112,47 52,80' fill='#ffffff'/>"+
-"<polygon points='166,76 100,40 92,46 150,79' fill='#eaf4ff'/>"+
-"<rect x='88' y='92' width='24' height='36' fill='#6b4423'/>"+
-"<rect x='56' y='86' width='18' height='18' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
-"<rect x='126' y='86' width='18' height='18' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
-"<circle cx='34' cy='122' r='11' fill='#d9b078' stroke='#8a5a33' stroke-width='4'/>"+
-"<circle cx='52' cy='130' r='11' fill='#d9b078' stroke='#8a5a33' stroke-width='4'/>"+
-"<circle cx='34' cy='104' r='11' fill='#e6c48c' stroke='#8a5a33' stroke-width='4'/>"+
-"<circle cx='168' cy='104' r='17' fill='#cfd8e0' stroke='#7d8a99' stroke-width='4'/>"+
-"<circle cx='168' cy='104' r='5' fill='#7d8a99'/>"+
-"<rect x='150' y='120' width='38' height='8' fill='#c9a06b'/>"+
+"<ellipse cx='100' cy='140' rx='80' ry='14' fill='rgba(90,120,160,.35)'/>"+
+"<polygon points='42,132 42,72 100,46 100,132' fill='#d3ab72'/>"+
+"<polygon points='100,132 100,46 158,72 158,132' fill='#b0834f'/>"+
+"<g stroke='rgba(110,71,34,.45)' stroke-width='3'><path d='M42,90 L100,66'/><path d='M42,108 L100,86'/><path d='M42,124 L100,104'/><path d='M100,66 L158,90'/><path d='M100,86 L158,108'/><path d='M100,104 L158,124'/></g>"+
+"<polygon points='30,78 100,38 100,58 42,88' fill='#2e6da8'/>"+
+"<polygon points='170,78 100,38 100,58 158,88' fill='#1f4f7d'/>"+
+"<g stroke='rgba(255,255,255,.35)' stroke-width='3'><path d='M52,66 L100,44'/><path d='M148,66 L100,44'/></g>"+
+"<polygon points='30,78 100,38 114,46 50,82' fill='#ffffff'/>"+
+"<polygon points='170,78 100,38 90,44 152,80' fill='#eaf4ff'/>"+
+"<rect x='122' y='34' width='14' height='26' fill='#8d99a8'/><ellipse cx='132' cy='26' rx='9' ry='6' fill='rgba(255,255,255,.85)'/><ellipse cx='142' cy='17' rx='11' ry='7' fill='rgba(255,255,255,.65)'/>"+
+"<rect x='87' y='92' width='26' height='40' fill='#5d3a1c'/>"+
+"<path d='M87,92 L113,132 M113,92 L87,132' stroke='#7c4f2a' stroke-width='4'/>"+
+"<rect x='54' y='84' width='19' height='19' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/><path d='M63,84 L63,103 M54,93 L73,93' stroke='#6b4423' stroke-width='2'/>"+
+"<rect x='127' y='84' width='19' height='19' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/><path d='M136,84 L136,103 M127,93 L146,93' stroke='#6b4423' stroke-width='2'/>"+
+"<circle cx='28' cy='122' r='12' fill='#e0b87e' stroke='#8a5a33' stroke-width='4'/><circle cx='28' cy='122' r='5' fill='none' stroke='#b0834f' stroke-width='2'/>"+
+"<circle cx='48' cy='131' r='12' fill='#e0b87e' stroke='#8a5a33' stroke-width='4'/><circle cx='48' cy='131' r='5' fill='none' stroke='#b0834f' stroke-width='2'/>"+
+"<circle cx='28' cy='101' r='12' fill='#eccf9c' stroke='#8a5a33' stroke-width='4'/><circle cx='28' cy='101' r='5' fill='none' stroke='#b0834f' stroke-width='2'/>"+
+"<circle cx='172' cy='102' r='18' fill='#d5dee7' stroke='#7d8a99' stroke-width='4'/><circle cx='172' cy='102' r='5' fill='#7d8a99'/>"+
+"<g stroke='#7d8a99' stroke-width='3'><path d='M172,86 L172,94'/><path d='M186,94 L180,99'/><path d='M158,94 L164,99'/></g>"+
+"<rect x='148' y='122' width='44' height='9' fill='#d3ab72'/><path d='M148,126 L192,126' stroke='#a97f4e' stroke-width='2'/>"+
 "</svg>",
 9:"<svg viewBox='0 0 200 160'>"+
-"<polygon points='40,128 40,74 92,50 92,128' fill='#f3e6d0'/>"+
-"<polygon points='92,128 92,50 144,74 144,128' fill='#e0cdb0'/>"+
-"<polygon points='30,78 92,42 92,60 40,88' fill='#2e6da8'/>"+
-"<polygon points='154,78 92,42 92,60 144,88' fill='#245a8c'/>"+
-"<polygon points='30,78 92,42 104,49 48,82' fill='#ffffff'/>"+
-"<polygon points='154,78 92,42 84,48 138,81' fill='#eaf4ff'/>"+
-"<rect x='78' y='90' width='28' height='38' fill='#b03a2e'/>"+
-"<path d='M78,90 L106,128 M106,90 L78,128' stroke='#ffffff' stroke-width='4'/>"+
-"<rect x='52' y='86' width='16' height='16' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/>"+
-"<g stroke='#e8b93c' stroke-width='4' stroke-linecap='round'>"+
-"<path d='M152,132 L152,96'/><path d='M164,134 L164,92'/><path d='M176,132 L176,98'/><path d='M188,134 L188,102'/>"+
+"<ellipse cx='100' cy='140' rx='82' ry='14' fill='rgba(90,120,160,.35)'/>"+
+"<polygon points='38,132 38,74 92,48 92,132' fill='#f7ecd8'/>"+
+"<polygon points='92,132 92,48 146,74 146,132' fill='#e6d2b4'/>"+
+"<g stroke='rgba(140,100,60,.4)' stroke-width='3'><path d='M38,96 L92,74'/><path d='M38,116 L92,96'/><path d='M92,74 L146,96'/><path d='M92,96 L146,116'/></g>"+
+"<polygon points='27,80 92,40 92,60 38,90' fill='#2e6da8'/>"+
+"<polygon points='157,80 92,40 92,60 146,90' fill='#1f4f7d'/>"+
+"<polygon points='27,80 92,40 106,48 45,84' fill='#ffffff'/>"+
+"<polygon points='157,80 92,40 82,46 140,82' fill='#eaf4ff'/>"+
+"<rect x='84' y='28' width='16' height='16' fill='#f7ecd8' stroke='#6b4423' stroke-width='2'/>"+
+"<polygon points='80,30 92,18 104,30' fill='#2e6da8'/>"+
+"<path d='M92,18 L92,8 M86,12 L98,12' stroke='#c9a227' stroke-width='3'/>"+
+"<rect x='76' y='90' width='32' height='42' fill='#b03a2e'/>"+
+"<path d='M76,90 L108,132 M108,90 L76,132 M92,90 L92,132' stroke='#ffffff' stroke-width='4'/>"+
+"<rect x='50' y='84' width='17' height='17' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/><path d='M58,84 L58,101 M50,92 L67,92' stroke='#6b4423' stroke-width='2'/>"+
+"<rect x='117' y='84' width='17' height='17' fill='#ffe9a8' stroke='#6b4423' stroke-width='3'/><path d='M125,84 L125,101 M117,92 L134,92' stroke='#6b4423' stroke-width='2'/>"+
+"<g stroke='#8a5a33' stroke-width='4'><path d='M8,132 L8,108 M28,138 L28,114 M8,116 L28,122 M8,128 L28,134'/></g>"+
+"<g stroke='#e0aa2e' stroke-width='4' stroke-linecap='round'>"+
+"<path d='M152,136 L150,98'/><path d='M163,138 L163,94'/><path d='M174,136 L176,98'/><path d='M185,138 L187,102'/><path d='M195,136 L196,106'/>"+
 "</g>"+
 "<g fill='#f5cf5a'>"+
-"<ellipse cx='152' cy='92' rx='6' ry='11'/><ellipse cx='164' cy='88' rx='6' ry='11'/>"+
-"<ellipse cx='176' cy='94' rx='6' ry='11'/><ellipse cx='188' cy='98' rx='6' ry='11'/>"+
+"<ellipse cx='150' cy='93' rx='6' ry='12'/><ellipse cx='163' cy='89' rx='6' ry='12'/>"+
+"<ellipse cx='176' cy='93' rx='6' ry='12'/><ellipse cx='187' cy='97' rx='6' ry='12'/><ellipse cx='196' cy='101' rx='5' ry='10'/>"+
 "</g>"+
-"<circle cx='30' cy='126' r='12' fill='#ffffff'/>"+
+"<circle cx='24' cy='140' r='10' fill='#ffffff'/><circle cx='158' cy='142' r='8' fill='#ffffff' opacity='.9'/>"+
 "</svg>"
 };
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
@@ -383,7 +405,7 @@ function drawPlots(){
  var seen={};
  for(var i=0;i<20;i++){
   var b=el("plot"+i),t=s.plots[i];
-  b.className="plot";
+  b.className=t>0?"plot built":"plot";
   var lvl="";
   if(t>0&&!seen[t]){
    if(t==7)lvl=s.mine+" ";
