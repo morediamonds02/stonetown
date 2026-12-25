@@ -21,7 +21,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .plot .hammer{position:relative;z-index:1;font-size:26px;opacity:.32}
 .plot::before{content:"";position:absolute;left:2%;top:4%;width:96%;height:92%;background:linear-gradient(135deg,#e2d3ae,#cdbb92);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .plot.built::before{display:none}
-.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);width:158px;max-width:none;pointer-events:none;z-index:1;mix-blend-mode:multiply}
+.plot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);width:158px;max-width:none;pointer-events:none;z-index:1;clip-path:polygon(50% 4%,70% 16%,97% 47%,50% 79%,3% 47%,30% 16%)}
 .plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -103,7 +103,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 46<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 47<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
