@@ -114,7 +114,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 62<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 63<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -123,6 +123,8 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bld0"></button>
 <button id="bld1"></button>
 <button id="bld2"></button>
+<button id="bld3"></button>
+<button id="bld4"></button>
 <button id="demolishBtn" class="boss" style="display:none">💥 Zburz budynek</button>
 <button id="closeBuild">❌ Zamknij</button>
 </div>
@@ -187,7 +189,7 @@ var BUILDINGS=[
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
 ["🧱 Mur","obrona +5",60,60,0]
 ];
-var BUILD_ORDER=[6,7,8];
+var BUILD_ORDER=[6,7,8,3,9];
 var BUILD_IMG={
 7:"image_bee5e6af1d35.webp.webp",
 8:"received_996525389951760.jpeg",
@@ -436,7 +438,7 @@ function openBuild(i){
  selPlot=i;
  var t=s.plots[i];
  el("buildTitle").textContent=t>0?BUILDINGS[t-1][0]+" · "+BUILDINGS[t-1][1]:"🔨 Pole budowy · wybierz budynek";
- for(var n=0;n<3;n++){
+ for(var n=0;n<5;n++){
   var j=BUILD_ORDER[n],b=BUILDINGS[j];
   var price=isFreeBuild(j)?"ZA DARMO, już masz poziom "+(j==6?s.mine:j==7?s.mill:s.farm):"koszt "+b[2]+"🪵 "+b[3]+"🪨"+(b[4]?" "+b[4]+"🌾":"");
   el("bld"+n).textContent=b[0]+" · "+b[1]+" · "+price;
@@ -475,7 +477,7 @@ for(var pi=0;pi<20;pi++)(function(i){
   else openBuild(i);
  });
 })(pi);
-for(var bi=0;bi<3;bi++)(function(n){
+for(var bi=0;bi<5;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
   var j=BUILD_ORDER[n],b=BUILDINGS[j],free=isFreeBuild(j);
   if(free||(s.wood>=b[2]&&s.stone>=b[3]&&s.food>=b[4])){
@@ -918,5 +920,6 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  offline();save();draw();
 })();
 </script>
+<script src="wojna.js?v=63"></script>
 </body>
 </html>
