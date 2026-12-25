@@ -232,35 +232,33 @@ enemyAttack=function(){
  ]);
 };
 
-/* limit miejsc na budynki */
-function cap(){return Math.min(16,8+2*s.campaign)+16*(s.panels-1);}
+/* odsłonięte pola: kampania + 16 za każde zdobyte pole na mapie */
+function cap(){
+ s.maxOwned=Math.max(s.maxOwned||1,s.owned.length);
+ return Math.min(PLOTS.length,Math.min(16,8+2*s.campaign)+16*(s.maxOwned-1));
+}
 function built(){return s.plots.filter(function(t){return t>0;}).length;}
 var cityPlots=drawPlots;
 drawPlots=function(){
  cityPlots();
- var full=built()>=cap();
+ var n=cap();
  for(var i=0;i<s.plots.length;i++){
-  if(s.plots[i])continue;
-  var h=el("plot"+i).querySelector(".hammer");
-  if(h)h.textContent=full?"🔒":"🔨";
+  var b=el("plot"+i),locked=!s.plots[i]&&i>=n,h=b.querySelector(".hammer");
+  b.classList.toggle("locked",locked);
+  if(h)h.textContent=locked?"":"🔨";
  }
 };
 var baseOpen=openBuild;
 openBuild=function(i){
- if(!s.plots[i]&&built()>=cap()){el("msg").textContent="🔒 Limit "+cap()+" budynków. Wygraj etap w Bitwie albo coś zburz.";return;}
+ if(!s.plots[i]&&i>=cap()){el("msg").textContent="🔒 Zdobądź pole na mapie albo wygraj etap w Bitwie, żeby odsłonić.";return;}
  baseOpen(i);
  if(!s.plots[i])el("buildTitle").textContent="🔨 Budynki "+built()+"/"+cap()+" · produkcja, wojsko czy obrona?";
 };
-/* królestwo rośnie: każde zdobyte pole na mapie = +16 miejsc (do 9 części) */
-var cityDraw=draw;
+/* informacja o nowych polach */
+var cityDraw=draw,lastCap=cap();
 draw=function(){
- var n=Math.min(9,s.owned.length);
- if(n>s.panels){
-  var added=16*(n-s.panels);s.panels=n;
-  while(s.plots.length<16*n)s.plots.push(0);
-  layoutPlots();
-  el("msg").textContent=el("tileInfo").textContent="🏰 Królestwo urosło o "+added+" pól!";save();
- }
+ var n=cap();
+ if(n>lastCap){el("msg").textContent=el("tileInfo").textContent="🏰 Królestwo urosło o "+(n-lastCap)+" pól!";lastCap=n;save();}
  cityDraw();
 };
 window.startBattle=fight;window.warState=function(){return G;};
