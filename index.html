@@ -8,19 +8,18 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#141a26}
-.map{position:relative;height:calc(100dvh - 96px);overflow:hidden;background:#87a96b;touch-action:none}
-#cityLayer{position:absolute;left:-25%;top:-18%;width:150%;height:136%;background:url("received_1688737156382984.jpeg") center 38%/cover no-repeat}
+.map{position:relative;height:calc(100dvh - 96px);overflow:hidden;background:#dfeaf5;touch-action:none}
+#cityLayer{position:absolute;left:0;top:0;width:100%;height:100%;background:url("received_2092429388110236.jpeg") center/100% 100% no-repeat}
 .top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:5}
 .avatar{background:rgba(30,40,35,.92);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
 .lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
 .res{flex:1;display:flex;gap:5px}
 .pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 2px;text-align:center;font-weight:bold;font-size:15px}
-.tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:7px 11px;font-size:15px;white-space:nowrap;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.tag{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#2b3548,#1a2233);color:#fff;border:1px solid #ffd968;border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap;z-index:4;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 .tag:active{background:#ffd968;color:#222}
-.plot{position:absolute;transform:translate(-50%,-50%);width:78px;height:48px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 48'%3E%3Cpolygon points='39,5 75,25 39,45 3,25' fill='rgba(0,0,0,0.35)'/%3E%3Cpolygon points='39,2 75,22 39,42 3,22' fill='%237a5a33' stroke='%234e3719' stroke-width='2'/%3E%3Cpolygon points='39,7 66,22 39,37 12,22' fill='%23c9ae7d' stroke='%239a7c4e' stroke-width='1.5'/%3E%3Cline x1='25' y1='14' x2='53' y2='30' stroke='%23a98a5f' stroke-width='1.5'/%3E%3Cline x1='53' y1='14' x2='25' y2='30' stroke='%23a98a5f' stroke-width='1.5'/%3E%3Ccircle cx='39' cy='7' r='2' fill='%234e3719'/%3E%3Ccircle cx='66' cy='22' r='2' fill='%234e3719'/%3E%3Ccircle cx='39' cy='37' r='2' fill='%234e3719'/%3E%3Ccircle cx='12' cy='22' r='2' fill='%234e3719'/%3E%3C/svg%3E") center/contain no-repeat;color:#5a4a2a;font-size:16px;font-weight:bold;z-index:3;padding:0 0 6px 0;text-shadow:0 1px 2px rgba(255,255,255,.7)}
-.plot:active{transform:translate(-50%,-50%) scale(.94)}
-.plot.built{background:linear-gradient(#2b3548,#1a2233);border:1px solid #ffd968;border-radius:10px;width:auto;height:auto;padding:6px 9px;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45)}
-#msg{position:absolute;top:78px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
+.plot{position:absolute;transform:translate(-50%,-50%);width:21%;height:7.5%;border:0;background:transparent;color:#fff;font-size:34px;font-weight:bold;z-index:3;padding:0;line-height:1}
+.plot .plvl{display:block;width:34px;margin:2px auto 0;background:rgba(20,24,34,.85);border:1px solid #ffd968;border-radius:99px;font-size:13px;padding:2px 0}
+#msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:6;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:7;pointer-events:none;animation:up .9s forwards}
 @keyframes up{to{transform:translateY(-55px);opacity:0}}
 #sideInfo{position:absolute;left:8px;top:118px;z-index:5;display:flex;flex-direction:column;gap:6px}
@@ -36,7 +35,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .panel{position:absolute;left:12px;right:12px;top:80px;z-index:9;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none;max-height:calc(100dvh - 200px);overflow-y:auto}
 .panel h3{margin:10px 0;text-align:center}
 .panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#2a3448;color:#fff;font-size:15px;font-weight:bold;text-align:left}
-#buildPanel button{padding:10px 12px;font-size:14px}
+#buildPanel button{padding:12px;font-size:15px}
 .panel button:active{background:#ffd968;color:#222}
 .panel .ready{background:#2e7d32}
 .panel .boss{background:#6d1f1f}
@@ -62,28 +61,28 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <body>
 <div class="map" id="map">
 <div id="cityLayer">
-<button class="tag" id="tCastle" style="left:50%;top:30%"><b id="castleLvl">1</b> 🏰 Zamek</button>
-<button class="tag" id="tWall" style="left:50%;top:83%"><b id="wallLvl">0</b> 🧱 Mur</button>
-<button class="plot" id="plot0" style="left:36%;top:40%">🔨</button>
-<button class="plot" id="plot1" style="left:47%;top:40%">🔨</button>
-<button class="plot" id="plot2" style="left:58%;top:40%">🔨</button>
-<button class="plot" id="plot3" style="left:69%;top:40%">🔨</button>
-<button class="plot" id="plot4" style="left:36%;top:49%">🔨</button>
-<button class="plot" id="plot5" style="left:47%;top:49%">🔨</button>
-<button class="plot" id="plot6" style="left:58%;top:49%">🔨</button>
-<button class="plot" id="plot7" style="left:69%;top:49%">🔨</button>
-<button class="plot" id="plot8" style="left:36%;top:58%">🔨</button>
-<button class="plot" id="plot9" style="left:47%;top:58%">🔨</button>
-<button class="plot" id="plot10" style="left:58%;top:58%">🔨</button>
-<button class="plot" id="plot11" style="left:69%;top:58%">🔨</button>
-<button class="plot" id="plot12" style="left:36%;top:67%">🔨</button>
-<button class="plot" id="plot13" style="left:47%;top:67%">🔨</button>
-<button class="plot" id="plot14" style="left:58%;top:67%">🔨</button>
-<button class="plot" id="plot15" style="left:69%;top:67%">🔨</button>
-<button class="plot" id="plot16" style="left:36%;top:76%">🔨</button>
-<button class="plot" id="plot17" style="left:47%;top:76%">🔨</button>
-<button class="plot" id="plot18" style="left:58%;top:76%">🔨</button>
-<button class="plot" id="plot19" style="left:69%;top:76%">🔨</button>
+<button class="tag" id="tCastle" style="left:50%;top:25%"><b id="castleLvl">1</b> 🏰 Zamek</button>
+<button class="tag" id="tWall" style="left:50%;top:89%"><b id="wallLvl">0</b> 🧱 Mur</button>
+<button class="plot" id="plot0" style="left:20%;top:32%"></button>
+<button class="plot" id="plot1" style="left:41%;top:35%"></button>
+<button class="plot" id="plot2" style="left:62%;top:38%"></button>
+<button class="plot" id="plot3" style="left:83%;top:34%"></button>
+<button class="plot" id="plot4" style="left:20%;top:41%"></button>
+<button class="plot" id="plot5" style="left:41%;top:44%"></button>
+<button class="plot" id="plot6" style="left:62%;top:47%"></button>
+<button class="plot" id="plot7" style="left:83%;top:43%"></button>
+<button class="plot" id="plot8" style="left:20%;top:50%"></button>
+<button class="plot" id="plot9" style="left:41%;top:53%"></button>
+<button class="plot" id="plot10" style="left:62%;top:56%"></button>
+<button class="plot" id="plot11" style="left:83%;top:52%"></button>
+<button class="plot" id="plot12" style="left:20%;top:59%"></button>
+<button class="plot" id="plot13" style="left:41%;top:62%"></button>
+<button class="plot" id="plot14" style="left:62%;top:65%"></button>
+<button class="plot" id="plot15" style="left:83%;top:61%"></button>
+<button class="plot" id="plot16" style="left:20%;top:68%"></button>
+<button class="plot" id="plot17" style="left:41%;top:71%"></button>
+<button class="plot" id="plot18" style="left:62%;top:74%"></button>
+<button class="plot" id="plot19" style="left:83%;top:70%"></button>
 </div>
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
@@ -100,7 +99,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 29<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 31<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -183,12 +182,7 @@ if(s.army===undefined)s.army=0;
 if(s.gems===undefined)s.gems=0;
 if(s.barracks===undefined)s.barracks=0;
 if(s.tower===undefined)s.tower=0;
-var newPlots=[];
-for(var npi=0;npi<20;npi++){
- var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;
- if(pv>=1&&pv<=6)pv=0;
- newPlots.push(pv);
-}
+var newPlots=[];for(var npi=0;npi<20;npi++){var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;if(pv>=1&&pv<=6)pv=0;newPlots.push(pv);}
 s.plots=newPlots;
 if(!s.qDone)s.qDone=[0,0,0];
 if(!s.nick)s.nick="StoneKing";
@@ -327,16 +321,15 @@ function drawPlots(){
  for(var i=0;i<20;i++){
   var b=el("plot"+i),t=s.plots[i];
   if(t>0){
-   b.className="plot built";
-   var label=BUILDINGS[t-1][0];
+   var icon=BUILDINGS[t-1][0].split(" ")[0],lvl="";
    if(!seen[t]){
-    if(t==7)label=s.mine+" "+label;
-    if(t==8)label=s.mill+" "+label;
-    if(t==9)label=s.farm+" "+label;
+    if(t==7)lvl=s.mine;
+    if(t==8)lvl=s.mill;
+    if(t==9)lvl=s.farm;
     seen[t]=1;
    }
-   b.textContent=label;
-  }else{b.className="plot";b.textContent="🔨";}
+   b.innerHTML=icon+(lvl!==""?"<span class='plvl'>"+lvl+"</span>":"");
+  }else b.innerHTML="";
  }
 }
 function draw(){
@@ -549,7 +542,7 @@ cityEl.addEventListener("pointermove",function(e){
  if(!cityDrag)return;
  var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
  cityMoved+=Math.abs(dx)+Math.abs(dy);
- var limX=90*cityScale,limY=70*cityScale;
+ var limX=60*cityScale,limY=50*cityScale;
  cityX=Math.max(-limX,Math.min(limX,cityX+dx));
  cityY=Math.max(-limY,Math.min(limY,cityY+dy));
  cityDrag=[e.clientX,e.clientY];
@@ -571,10 +564,12 @@ setInterval(function(){
  if(Date.now()>=s.nextAtk){enemyAttack();return;}
  if(tick%5==0&&s.energy<maxEnergy())s.energy++;
  if(tick%60==0){
-  s.food+=countBuilding(9)*5;
-  s.stone+=countBuilding(7)*5;
-  s.wood+=countBuilding(8)*5;
+  s.food+=countBuilding(1)*5+countBuilding(9)*5;
+  s.stone+=countBuilding(2)*3+countBuilding(7)*5;
+  s.wood+=countBuilding(2)*3+countBuilding(8)*5;
+  s.army+=countBuilding(4);
  }
+ if(tick%300==0)s.gems+=countBuilding(3);
  if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
  save();draw();
 },1000);
