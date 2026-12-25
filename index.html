@@ -74,26 +74,6 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <div id="cityLayer">
 <button class="tag" id="tCastle" style="left:50%;top:16%"><b id="castleLvl">1</b> Zamek</button>
 <button class="tag" id="tWall" style="left:50%;top:90%"><b id="wallLvl">0</b> Mur</button>
-<button class="plot" id="plot0"></button>
-<button class="plot" id="plot1"></button>
-<button class="plot" id="plot2"></button>
-<button class="plot" id="plot3"></button>
-<button class="plot" id="plot4"></button>
-<button class="plot" id="plot5"></button>
-<button class="plot" id="plot6"></button>
-<button class="plot" id="plot7"></button>
-<button class="plot" id="plot8"></button>
-<button class="plot" id="plot9"></button>
-<button class="plot" id="plot10"></button>
-<button class="plot" id="plot11"></button>
-<button class="plot" id="plot12"></button>
-<button class="plot" id="plot13"></button>
-<button class="plot" id="plot14"></button>
-<button class="plot" id="plot15"></button>
-<button class="plot" id="plot16" style="display:none"></button>
-<button class="plot" id="plot17" style="display:none"></button>
-<button class="plot" id="plot18" style="display:none"></button>
-<button class="plot" id="plot19" style="display:none"></button>
 <span class="walker" id="walk0"></span>
 <span class="walker" id="walk1"></span>
 <span class="walker" id="walk2"></span>
@@ -114,7 +94,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 64<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 65<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -215,7 +195,7 @@ function processBuildingImages(){
     }
     c.putImageData(d,0,0);
     BUILD_IMG[t]=cv.toDataURL("image/png");
-    for(var j=0;j<20;j++)el("plot"+j).dataset.sig="";
+    for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
     draw();
    }catch(e){}
   };
@@ -229,12 +209,12 @@ if(s.army===undefined)s.army=0;
 if(s.gems===undefined)s.gems=0;
 if(s.barracks===undefined)s.barracks=0;
 if(s.tower===undefined)s.tower=0;
-var newPlots=[];for(var npi=0;npi<20;npi++){var pv=s.plots&&s.plots[npi]?s.plots[npi]:0;newPlots.push(pv);}
-s.plots=newPlots;
-if(!s.cities||!s.cities.length){s.cities=[s.plots];s.city=0;}
-s.city=Math.min(s.city||0,s.cities.length-1);
-s.plots=s.cities[s.city];
-function allPlots(){return [].concat.apply([],s.cities);}
+/* jedno duże królestwo: 16 pól na każdą część terenu */
+var flat=s.plots||[];
+if(s.cities){flat=[];s.cities.forEach(function(c){for(var j=0;j<16;j++)flat.push(c[j]||0);});}
+s.panels=Math.max(s.panels||1,s.cities?s.cities.length:1,Math.min(9,s.owned.length));
+s.plots=[];for(var npi=0;npi<16*s.panels;npi++)s.plots.push(flat[npi]||0);
+delete s.cities;delete s.city;
 if(!s.qDone)s.qDone=[0,0,0];
 if(!s.nick)s.nick="StoneKing";
 if(!s.color)s.color="#2471a3";
@@ -260,22 +240,34 @@ function el(id){return document.getElementById(id);}
 function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
 function cost(l){return l*15;}
 function soldierCost(){return Math.max(5,10-s.barracks);}
-function countBuilding(n){return allPlots().filter(function(t){return t==n;}).length;}
+function countBuilding(n){return s.plots.filter(function(t){return t==n;}).length;}
 function maxEnergy(){return 50+countBuilding(5)*10;}
 function isFreeBuild(j){return j>=6&&j<=8&&countBuilding(j+1)==0;}
 var plotPos=[];
+function panelOffset(k){return k%2?(k+1)/2:-k/2;}
 function layoutPlots(){
  // x%, y%, szerokość% - zmierzone z grafiki tła
- plotPos=[[55.2,37.7,15.5],[43.8,42.1,16.8],[67.8,42,15.5],[31.9,46.5,16.3],
+ var BASE=[[55.2,37.7,15.5],[43.8,42.1,16.8],[67.8,42,15.5],[31.9,46.5,16.3],
   [55.9,46.3,16.8],[80.4,46.1,17.2],[19.3,50.8,16.4],[43.8,50.8,16.3],
   [68.3,50.7,17.2],[31.6,55.4,17.4],[56,55.4,17.3],[18.2,60.4,17.9],
   [43.2,60.2,17.1],[69.1,60.1,17.8],[30.8,65.5,18.1],[57.1,65.2,17.4]];
- for(var i=0;i<16;i++){
-  var b=el("plot"+i);
-  b.style.left=plotPos[i][0]+"%";
-  b.style.top=plotPos[i][1]+"%";
-  b.style.width=plotPos[i][2]*1.1+"%";
-  b.style.zIndex=Math.round(plotPos[i][1]);
+ var layer=el("cityLayer");
+ for(var k=0;k<s.panels;k++){
+  var off=panelOffset(k),flip=off%2!=0;
+  if(k&&!el("panelBg"+k)){
+   var d=document.createElement("div");d.id="panelBg"+k;
+   d.style.cssText="position:absolute;top:0;height:100%;width:100.3%;left:"+off*100+"%;background:url(pole.jpeg) center/100% 100% no-repeat"+(flip?";transform:scaleX(-1)":"");
+   layer.insertBefore(d,layer.firstChild);
+  }
+  for(var j=0;j<16;j++){
+   var i=k*16+j;
+   if(el("plot"+i))continue;
+   var b=document.createElement("button");b.className="plot";b.id="plot"+i;layer.appendChild(b);
+   var x=off*100+(flip?100-BASE[j][0]:BASE[j][0]),y=BASE[j][1];
+   plotPos[i]=[x,y,BASE[j][2]];
+   b.style.left=x+"%";b.style.top=y+"%";b.style.width=BASE[j][2]*1.1+"%";b.style.zIndex=Math.round(y);
+   bindPlot(i);
+  }
  }
 }
 function moveWalkers(){}
@@ -299,7 +291,7 @@ function yieldStone(){return s.mine+bonus(1);}
 function yieldWood(){return s.mill+bonus(0);}
 function yieldFood(){return s.farm+bonus(2);}
 function myScore(){
- var built=allPlots().filter(function(t){return t>0;}).length;
+ var built=s.plots.filter(function(t){return t>0;}).length;
  return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm+s.barracks+s.tower)*30+built*50+countBuilding(6)*50;
 }
 function myDefense(){return s.army+s.wall*3+s.tower*10+countBuilding(10)*5;}
@@ -385,7 +377,7 @@ function questBtn(id,idx,progress,goal,text,reward){
 }
 function drawPlots(){
  var seen={};
- for(var i=0;i<20;i++){
+ for(var i=0;i<s.plots.length;i++){
   var b=el("plot"+i),t=s.plots[i];
   var lvl="";
   if(t>0&&!seen[t]){
@@ -464,7 +456,7 @@ el("collectBtn").addEventListener("click",function(e){
  if(t==9)mine("food","🌾",yieldFood(),e);
 });
 var pressTimer=null,longPressed=false;
-for(var pi=0;pi<20;pi++)(function(i){
+function bindPlot(i){
  var b=el("plot"+i);
  b.addEventListener("pointerdown",function(){
   longPressed=false;
@@ -480,7 +472,7 @@ for(var pi=0;pi<20;pi++)(function(i){
   else if(t==9)mine("food","🌾",yieldFood(),e);
   else openBuild(i);
  });
-})(pi);
+}
 for(var bi=0;bi<5;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
   var j=BUILD_ORDER[n],b=BUILDINGS[j],free=isFreeBuild(j);
@@ -619,6 +611,9 @@ el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.ston
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=10+s.wall*10;if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
 function applyCity(){
+ var w=el("cityLayer").offsetWidth,lo=0,hi=0;
+ for(var k=0;k<s.panels;k++){lo=Math.min(lo,panelOffset(k));hi=Math.max(hi,panelOffset(k));}
+ cityX=Math.max(-hi*w*cityScale-140,Math.min(-lo*w*cityScale+140,cityX));
  el("cityLayer").style.transform="translate("+cityX+"px,"+cityY+"px) scale("+cityScale+")";
 }
 var cityEl=el("map");
@@ -638,7 +633,7 @@ cityEl.addEventListener("pointermove",function(e){
   var a=pointers[ids[0]],b=pointers[ids[1]];
   var d=Math.hypot(a[0]-b[0],a[1]-b[1]);
   if(pinchDist>0){
-   cityScale=Math.max(0.7,Math.min(2.2,cityScale*d/pinchDist));
+   var ns=Math.max(Math.min(0.7,0.95/s.panels),Math.min(2.2,cityScale*d/pinchDist));cityX*=ns/cityScale;cityScale=ns;
    applyCity();
   }
   pinchDist=d;cityMoved=99;return;
@@ -646,7 +641,7 @@ cityEl.addEventListener("pointermove",function(e){
  if(!cityDrag)return;
  var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
  cityMoved+=Math.abs(dx)+Math.abs(dy);
- cityX=Math.max(-140,Math.min(140,cityX+dx));
+ cityX+=dx;
  cityY=Math.max(-320,Math.min(120,cityY+dy));
  cityDrag=[e.clientX,e.clientY];
  applyCity();
@@ -834,7 +829,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  if(!s.bubbleAt)s.bubbleAt={};
  var bubbles={};
  function drawBubbles(){
-  for(var i=0;i<16;i++)(function(i){
+  for(var i=0;i<s.plots.length;i++)(function(i){
    var t=s.plots[i],ready=KIND[t]&&!s.wip[i]&&Date.now()>=(s.bubbleAt[i]||0);
    if(ready&&!bubbles[i]){
     var b=document.createElement("button");b.className="bubble";b.textContent=KIND[t][1];
@@ -861,13 +856,13 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  var prev=s.plots.slice(),BUILD_MS=10000;
  var oldPlots=drawPlots;
  drawPlots=function(){
-  for(var i=0;i<16;i++){
+  for(var i=0;i<s.plots.length;i++){
    if(!prev[i]&&s.plots[i])s.wip[i]=Date.now()+BUILD_MS;
    if(!s.plots[i])delete s.wip[i];
    prev[i]=s.plots[i];
   }
   oldPlots();
-  for(var j=0;j<16;j++){
+  for(var j=0;j<s.plots.length;j++){
    var b=el("plot"+j),t=s.plots[j],left=(s.wip[j]||0)-Date.now();
    if(s.wip[j]&&left<=0)delete s.wip[j];
    b.querySelectorAll(".prog,.stars").forEach(function(x){x.remove();});
@@ -924,6 +919,6 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  offline();save();draw();
 })();
 </script>
-<script src="wojna.js?v=64"></script>
+<script src="wojna.js?v=65"></script>
 </body>
 </html>

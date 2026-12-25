@@ -233,13 +233,13 @@ enemyAttack=function(){
 };
 
 /* limit miejsc na budynki */
-function cap(){return Math.min(16,8+2*s.campaign)+16*(s.cities.length-1);}
-function built(){return allPlots().filter(function(t){return t>0;}).length;}
+function cap(){return Math.min(16,8+2*s.campaign)+16*(s.panels-1);}
+function built(){return s.plots.filter(function(t){return t>0;}).length;}
 var cityPlots=drawPlots;
 drawPlots=function(){
  cityPlots();
  var full=built()>=cap();
- for(var i=0;i<16;i++){
+ for(var i=0;i<s.plots.length;i++){
   if(s.plots[i])continue;
   var h=el("plot"+i).querySelector(".hammer");
   if(h)h.textContent=full?"🔒":"🔨";
@@ -251,24 +251,17 @@ openBuild=function(i){
  baseOpen(i);
  if(!s.plots[i])el("buildTitle").textContent="🔨 Budynki "+built()+"/"+cap()+" · produkcja, wojsko czy obrona?";
 };
-/* dzielnice: każde zdobyte pole na mapie = +16 miejsc */
-var nav=add("<div style='position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:72;display:none;gap:8px;align-items:center;background:rgba(20,26,38,.92);border:1px solid #ffd968;border-radius:99px;padding:4px 6px;font-weight:bold;font-size:14px;white-space:nowrap'><button>◀</button><span></span><button>▶</button></div>");
-el("map").insertBefore(nav,el("world"));
-nav.querySelectorAll("button").forEach(function(b,i){
- b.style.cssText="background:#ffd968;color:#222;border:0;border-radius:99px;width:40px;height:32px;font-weight:bold";
- b.addEventListener("click",function(){
-  var n=s.cities.length;s.city=(s.city+(i?1:n-1))%n;s.plots=s.cities[s.city];s.wip={};save();location.reload();
- });
-});
-nav.addEventListener("pointerdown",function(e){e.stopPropagation();});
+/* królestwo rośnie: każde zdobyte pole na mapie = +16 miejsc (do 9 części) */
 var cityDraw=draw;
 draw=function(){
- var before=s.cities.length;
- while(s.cities.length<s.owned.length){var a=[];for(var i=0;i<20;i++)a.push(0);s.cities.push(a);}
- if(s.cities.length>before){el("msg").textContent=el("tileInfo").textContent="🏘️ Nowe miejsce: +"+16*(s.cities.length-before)+" pól! Dzielnic: "+s.cities.length;save();}
+ var n=Math.min(9,s.owned.length);
+ if(n>s.panels){
+  var added=16*(n-s.panels);s.panels=n;
+  while(s.plots.length<16*n)s.plots.push(0);
+  layoutPlots();
+  el("msg").textContent=el("tileInfo").textContent="🏰 Królestwo urosło o "+added+" pól!";save();
+ }
  cityDraw();
- nav.style.display=s.cities.length>1?"flex":"none";
- nav.querySelector("span").textContent="Dzielnica "+(s.city+1)+"/"+s.cities.length;
 };
 window.startBattle=fight;window.warState=function(){return G;};
 draw();
