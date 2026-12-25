@@ -17,11 +17,11 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 2px;text-align:center;font-weight:bold;font-size:15px}
 .tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,26,38,.72);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap;z-index:15}
 .tag:active{background:#ffd968;color:#222}
-.plot{position:absolute;transform:translate(-50%,-50%);width:23%;height:6.5%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
+.plot{position:absolute;transform:translate(-50%,-50%);width:19%;height:9%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
 .plot .hammer{position:relative;z-index:1;font-size:20px;opacity:.4}
-.plot img.bimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-64%);width:168px;height:168px;pointer-events:none;z-index:1;clip-path:polygon(50% 0,84% 22%,100% 50%,50% 76%,0 50%,16% 22%)}
-.plot .plvl{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
-.walker{position:absolute;transform:translate(-50%,-100%);font-size:13px;z-index:14;pointer-events:none;transition:left 4s linear,top 4s linear;text-shadow:0 1px 2px rgba(0,0,0,.5);animation:bob .4s infinite alternate}
+.plot img.bimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-70%);width:118px;pointer-events:none;z-index:1}
+.plot .plvl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
+.walker{position:absolute;transform:translate(-50%,-100%);font-size:12px;z-index:14;pointer-events:none;transition:left 9s linear,top 9s linear;text-shadow:0 1px 2px rgba(0,0,0,.5);animation:bob .4s infinite alternate}
 @keyframes bob{from{margin-top:0}to{margin-top:-2px}}
 #msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
 .float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
@@ -87,10 +87,10 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button class="plot" id="plot17" style="display:none"></button>
 <button class="plot" id="plot18" style="display:none"></button>
 <button class="plot" id="plot19" style="display:none"></button>
-<span class="walker" id="walk0" style="left:50%;top:38%">🧑</span>
-<span class="walker" id="walk1" style="left:30%;top:52%">👷</span>
-<span class="walker" id="walk2" style="left:70%;top:58%">🧕</span>
-<span class="walker" id="walk3" style="left:50%;top:74%">🧔</span>
+<span class="walker" id="walk0" style="left:22%;top:47%">🧑</span>
+<span class="walker" id="walk1" style="left:78%;top:57.5%">👷</span>
+<span class="walker" id="walk2" style="left:22%;top:68%">🧕</span>
+<span class="walker" id="walk3" style="left:50%;top:36%">🧔</span>
 </div>
 <div class="top">
 <div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
@@ -107,7 +107,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 55<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 57<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -186,6 +186,31 @@ var BUILD_IMG={
 8:"received_996525389951760.jpeg",
 9:"received_28027209370310845.jpeg"
 };
+function processBuildingImages(){
+ for(var t in BUILD_IMG)(function(t){
+  var img=new Image();
+  img.onload=function(){
+   var W=img.naturalWidth,H=img.naturalHeight;
+   var sx=W*0.20,sy=H*0.03,sw=W*0.60,sh=H*0.60;
+   var cv=document.createElement("canvas");cv.width=420;cv.height=420;
+   var c=cv.getContext("2d");
+   c.drawImage(img,sx,sy,sw,sh,0,0,420,420);
+   try{
+    var d=c.getImageData(0,0,420,420),p=d.data;
+    for(var i=0;i<p.length;i+=4){
+     var m=Math.min(p[i],p[i+1],p[i+2]);
+     if(m>242)p[i+3]=0;
+     else if(m>225)p[i+3]=Math.round(255*(242-m)/17);
+    }
+    c.putImageData(d,0,0);
+    BUILD_IMG[t]=cv.toDataURL("image/png");
+    for(var j=0;j<20;j++)el("plot"+j).dataset.sig="";
+    draw();
+   }catch(e){}
+  };
+  img.src=BUILD_IMG[t];
+ })(t);
+}
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
 if(!s.owned||!s.owned.length)s.owned=["7,7"];
@@ -228,22 +253,28 @@ function layoutPlots(){
  plotPos=[];
  for(var i=0;i<16;i++){
   var col=i%4,row=Math.floor(i/4);
-  var x=50+(col-row)*11,y=39+(col+row)*4.6;
+  var x=20+col*20,y=42+row*10.5;
   plotPos.push([x,y]);
   var b=el("plot"+i);
   b.style.left=x+"%";
   b.style.top=y+"%";
-  b.style.zIndex=3+col+row;
+  b.style.zIndex=3+row;
  }
 }
-var roadNodes=[[50,34],[39,39],[61,39],[28,44],[50,44],[72,44],[39,49],[61,49],[28,54],[50,54],[72,54],[39,59],[61,59],[28,64],[50,64],[72,64],[39,69],[61,69],[50,74],[50,80]];
+var walkerRoutes=[
+[[22,47],[78,47]],
+[[78,57.5],[22,57.5]],
+[[22,68],[78,68]],
+[[50,36],[50,84]]
+];
+var walkerDir=[0,0,0,0];
 function moveWalkers(){
  for(var i=0;i<4;i++){
+  walkerDir[i]=1-walkerDir[i];
+  var t=walkerRoutes[i][walkerDir[i]];
   var w=el("walk"+i);
-  var t=roadNodes[Math.floor(Math.random()*roadNodes.length)];
   w.style.left=t[0]+"%";
   w.style.top=t[1]+"%";
-  w.style.zIndex=10+Math.round(t[1]/10);
  }
 }
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.9,drag=null,moved=0,tick=0,selPlot=0;
@@ -361,7 +392,7 @@ function drawPlots(){
    if(t==9)lvl=s.farm+" ";
    seen[t]=1;
   }
-  var sig=t+"|"+lvl;
+  var sig=t+"|"+lvl+"|"+(BUILD_IMG[t]&&BUILD_IMG[t].length>200?"p":"");
   if(b.dataset.sig==sig)continue;
   b.dataset.sig=sig;
   if(t>0&&BUILD_IMG[t]){
@@ -630,7 +661,7 @@ cityEl.addEventListener("click",function(e){
 },true);
 setInterval(function(){
  tick++;
- if(tick%5==0)moveWalkers();
+ if(tick%10==0)moveWalkers();
  if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
  if(Date.now()>=s.nextAtk){enemyAttack();return;}
  if(tick%5==0&&s.energy<maxEnergy())s.energy++;
@@ -728,6 +759,7 @@ el("captureBtn").addEventListener("click",function(){
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 layoutPlots();
 save();draw();
+processBuildingImages();
 setTimeout(moveWalkers,600);
 if(refBonusMsg)el("msg").textContent=refBonusMsg;
 else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textContent="🔨 Postaw Kopalnię, Tartak i Farmę na polach";
