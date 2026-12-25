@@ -59,6 +59,14 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 .zoomBtn{position:absolute;right:10px;z-index:2;width:48px;height:48px;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;font-size:26px;font-weight:bold}
 #zoomIn{top:64px}
 #zoomOut{top:120px}
+.plot{width:16%;height:6%}
+.plot img.bimg{width:125%}
+.plot .plvl{font-size:11px;padding:1px 6px}
+.top,#sideInfo{z-index:70}
+#infoPop,#msg{z-index:71}
+.float{z-index:72}
+.panel{z-index:80}
+#world{z-index:75}
 </style>
 </head>
 <body>
@@ -106,7 +114,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 58<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 59<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -225,7 +233,7 @@ if(!s.color)s.color="#2471a3";
 if(s.bossHp===undefined){s.bossHp=60;s.bossAt=0;}
 if(!s.rivalPenalty)s.rivalPenalty={};
 if(!s.rivalCd)s.rivalCd={};
-if(s.army===0&&s.wall===0&&s.stone===0&&s.wood===0&&s.food===0){
+if(!old){
  s.food=44;s.wood=92;s.stone=57;s.army=56;s.wall=7;s.mine=3;s.mill=4;s.farm=4;
  s.owned=["7,7","6,7","7,8","10,3","12,2"];
  s.nick="StoneKing";s.color="#2471a3";
@@ -233,7 +241,7 @@ if(s.army===0&&s.wall===0&&s.stone===0&&s.wood===0&&s.food===0){
 var refName="",refBonusMsg="";
 try{
  refName=new URLSearchParams(location.search).get("ref")||"";
- if(refName&&!s.refClaimed&&s.owned.length<=1){
+ if(refName&&!s.refClaimed&&!old){
   s.refClaimed=1;s.gems+=20;s.food+=50;
   refBonusMsg="🎁 Bonus od "+refName+": +20💎 +50🌾. Zmień nick w panelu Zamek!";
  }
@@ -249,15 +257,15 @@ function maxEnergy(){return 50+countBuilding(5)*10;}
 function isFreeBuild(j){return j>=6&&j<=8&&countBuilding(j+1)==0;}
 var plotPos=[];
 function layoutPlots(){
- plotPos=[];
+ plotPos=[[56,37.5],[44,42],[68,42],[32,46.4],
+  [56,46.4],[79.5,46.4],[20.5,50.9],[44,50.9],
+  [68,50.9],[32,55.3],[56,55.3],[20.5,59.7],
+  [44,59.7],[68,59.7],[32,64.2],[56,64.2]];
  for(var i=0;i<16;i++){
-  var col=i%4,row=Math.floor(i/4);
-  var x=17+col*20,y=41+row*10;
-  plotPos.push([x,y]);
   var b=el("plot"+i);
-  b.style.left=x+"%";
-  b.style.top=y+"%";
-  b.style.zIndex=3+row;
+  b.style.left=plotPos[i][0]+"%";
+  b.style.top=plotPos[i][1]+"%";
+  b.style.zIndex=Math.round(plotPos[i][1]);
  }
 }
 function moveWalkers(){}
@@ -295,7 +303,7 @@ function scheduleAttack(){
  s.nextAtk=Date.now()+45*60*1000;
  s.atkPower=Math.max(6,Math.round(myDefense()*0.75*r[2])+Math.floor(Math.random()*6));
 }
-if(!s.nextAtk||s.nextAtk<Date.now()||!s.atkRival)scheduleAttack();
+if(!s.nextAtk||!s.atkRival)scheduleAttack();
 function enemyAttack(){
  var atk=s.atkPower,def=myDefense(),rival=s.atkRival,text;
  s.revenge=rival;s.revengeDef=atk+10;
@@ -450,7 +458,7 @@ for(var pi=0;pi<20;pi++)(function(i){
  var b=el("plot"+i);
  b.addEventListener("pointerdown",function(){
   longPressed=false;
-  pressTimer=setTimeout(function(){longPressed=true;openBuild(i);},600);
+  pressTimer=setTimeout(function(){if(cityMoved>12)return;longPressed=true;openBuild(i);},600);
  });
  b.addEventListener("pointerup",function(){clearTimeout(pressTimer);});
  b.addEventListener("pointerleave",function(){clearTimeout(pressTimer);});
