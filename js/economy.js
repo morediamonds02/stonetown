@@ -20,6 +20,7 @@ function produceOnline(){
 }
 function accrueOffline(gap){
    var m=Math.min(480,Math.floor(gap/60000)),p=s.pending;
+   if(!(p.food+p.wood+p.stone))p.mins=0;
    m=Math.min(m,480-p.mins);
    p.mins+=m;
    p.food+=m*up(countBuilding(1)*5+countBuilding(9)*5);
