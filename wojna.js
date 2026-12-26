@@ -295,6 +295,7 @@ function reward(i,win){
   var lost=Math.ceil(s.army*0.1);s.army-=lost;save();draw();
   sheet("<h3>💥 Porażka</h3><p>Straciłeś "+lost+" ⚔️. Ulepsz miasto i spróbuj ponownie.</p>",[["Jeszcze raz",function(){fight(i);},"go"],["Wróć",campaign]]);return;
  }
+ if(window.addXP)addXP(i==s.campaign?150:60);
  var first=i==s.campaign,loot=first?80+i*40:30,gems=first?10:2;
  s.food+=loot;s.wood+=loot;s.stone+=loot;s.gems+=gems;s.qTiles++;
  var news="";
@@ -312,7 +313,7 @@ function campaign(){
  list.push(["Zamknij"]);
  sheet("<h3>🗺️ Kampania</h3><p>Wybierz kartę na dole, potem dotknij swojej połowy areny. Zniszcz zamek wroga.</p>",list);
 }
-el("bBattle").addEventListener("click",function(e){e.stopImmediatePropagation();campaign();},true);
+el("bBattle").addEventListener("click",function(e){e.stopImmediatePropagation();if(s.lvl<10){el("msg").textContent="🔒 Bitwa od poziomu 10. Buduj i ulepszaj miasto.";return;}campaign();},true);
 
 /* obrona muru na żywo */
 var autoAttack=enemyAttack,asking=false;
