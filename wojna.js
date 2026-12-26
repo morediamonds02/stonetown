@@ -35,6 +35,8 @@ var CARDS=[
 /* grafiki: nazwa karty -> [plik, wysokość na arenie] */
 var ART={inf:["piechur",58],kni:["rycerz",68],arc:["lucznik",64],gia:["olbrzym",94],rid:["jezdzic",90]},IMG={};
 Object.keys(ART).forEach(function(k){["moj","wrog"].forEach(function(w,i){var im=new Image();im.src=ART[k][0]+"_"+w+".webp?v=67";IMG[k+(i?0:1)]=im;});});
+/* klatki chodu (8 w pasku) */
+var WALK={};[["moj",1],["wrog",0]].forEach(function(w){var im=new Image();im.src="piechur_"+w[0]+"_chod.webp?v=69";WALK["inf"+w[1]]=im;});
 var arenaImg=new Image();arenaImg.src="arena.jpg?v=67";
 var defImg=new Image();defImg.src="arena_obrona.jpg?v=67";
 /* rzeka na grafice biegnie skosem; mosty: [dolny koniec, górny koniec] */
@@ -49,7 +51,7 @@ var LEVELS=[
 ];
 var G=null,cv=el("wcv"),c=cv.getContext("2d"),W=360,H=560,view={s:1,x:0,y:0};
 function unit(side,card,x,y,mult){
- var u={side:side,k:card.id,i:card.i,x:x,y:y,hp:card.hp*mult,max:card.hp*mult,dmg:card.dmg*mult,range:card.range,spd:card.spd,siege:card.siege,cd:0,r:card.id=="gia"?17:12};
+ var u={ph:Math.random()*8,side:side,k:card.id,i:card.i,x:x,y:y,hp:card.hp*mult,max:card.hp*mult,dmg:card.dmg*mult,range:card.range,spd:card.spd,siege:card.siege,cd:0,r:card.id=="gia"?17:12};
  if(card.id=="twr"){u.build=1;u.r=16;}
  G.units.push(u);return u;
 }
@@ -191,9 +193,10 @@ function draw2(){
   if(u.hit)c.filter="brightness(1.9)";
   var lunge=u.atk?Math.sin(u.atk/0.22*Math.PI)*7*(u.dir||-1):0;
   if(im&&im.complete&&im.naturalWidth){
-   var w=h*im.naturalWidth/im.naturalHeight,bob=u.walk?Math.abs(Math.sin(G.clock*9+u.max))*4:0;
-   c.translate(u.x,u.y+12+lunge-bob);if(u.walk)c.rotate(Math.sin(G.clock*9+u.max)*0.05);
-   c.drawImage(im,-w/2,-h,w,h);
+   var w=h*im.naturalWidth/im.naturalHeight,sh=WALK[u.k+u.side],step8=u.walk&&sh&&sh.complete&&sh.naturalWidth,bob=u.walk&&!step8?Math.abs(Math.sin(G.clock*9+u.max))*4:0;
+   c.translate(u.x,u.y+12+lunge-bob);if(u.walk&&!step8)c.rotate(Math.sin(G.clock*9+u.max)*0.05);
+   if(step8){var fw=sh.naturalWidth/8;c.drawImage(sh,Math.floor((G.clock*11+(u.ph||0))%8)*fw,0,fw,sh.naturalHeight,-w/2,-h,w,h);}
+   else c.drawImage(im,-w/2,-h,w,h);
    top=u.y+8-h;wide=Math.max(28,w*0.6);
   }else{
    var size=u.build?u.r*2.4:u.r*1.8;top=u.y-size/2-6;
