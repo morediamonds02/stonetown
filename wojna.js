@@ -24,19 +24,70 @@ function sheet(html,buttons){
 }
 function lv(){return Math.min(20,s.barracks);}
 var CARDS=[
- {id:"inf",n:"Piechur",i:"🗡️",cost:2,hp:110,dmg:18,range:20,spd:38,count:2,why:"",ok:function(){return true;},pow:function(){return 1;}},
- {id:"kni",n:"Rycerz",i:"🛡️",cost:3,hp:420,dmg:45,range:22,spd:34,why:"Ulepsz Koszary",ok:function(){return s.barracks>0;},pow:function(){return 1+lv()*0.05;}},
- {id:"arc",n:"Łucznik",i:"🏹",cost:3,hp:100,dmg:26,range:95,spd:32,count:2,why:"Zbuduj Tartak",ok:function(){return countBuilding(8)>0;},pow:function(){return 1+Math.min(20,s.mill)*0.03;}},
- {id:"gia",n:"Olbrzym",i:"👹",cost:5,hp:1100,dmg:80,range:24,spd:22,siege:1,why:"Zbuduj Kopalnię",ok:function(){return countBuilding(7)>0;},pow:function(){return 1+Math.min(20,s.mine)*0.03;}},
+ {id:"inf",n:"Bałwanek",i:"🗡️",cost:2,hp:110,dmg:18,range:20,spd:38,count:2,why:"",ok:function(){return true;},pow:function(){return 1;}},
+ {id:"kni",n:"Pingwin",i:"🛡️",cost:3,hp:420,dmg:45,range:22,spd:34,why:"Ulepsz Koszary",ok:function(){return s.barracks>0;},pow:function(){return 1+lv()*0.05;}},
+ {id:"arc",n:"Duszek",i:"🏹",cost:3,hp:100,dmg:26,range:95,spd:32,count:2,why:"Zbuduj Tartak",ok:function(){return countBuilding(8)>0;},pow:function(){return 1+Math.min(20,s.mill)*0.03;}},
+ {id:"gia",n:"Kolos",i:"👹",cost:5,hp:1100,dmg:80,range:24,spd:22,siege:1,why:"Zbuduj Kopalnię",ok:function(){return countBuilding(7)>0;},pow:function(){return 1+Math.min(20,s.mine)*0.03;}},
  {id:"fire",n:"Ognista kula",i:"🔥",cost:4,spell:200,why:"Wygraj etap 1",ok:function(){return s.campaign>=1;},pow:function(){return 1;}},
- {id:"rid",n:"Jeździec",i:"🐎",cost:4,hp:330,dmg:55,range:22,spd:66,why:"Wygraj etap 3",ok:function(){return s.campaign>=3;},pow:function(){return 1;}},
+ {id:"rid",n:"Sanki",i:"🐎",cost:4,hp:330,dmg:55,range:22,spd:66,why:"Wygraj etap 3",ok:function(){return s.campaign>=3;},pow:function(){return 1;}},
  {id:"twr",n:"Wieża",i:"🗼",cost:4,hp:500,dmg:30,range:120,spd:0,defOnly:1,why:"",ok:function(){return true;},pow:function(){return 1+Math.min(10,s.tower)*0.1;}}
 ];
-/* grafiki: nazwa karty -> [plik, wysokość na arenie] */
-var ART={inf:["piechur",58],kni:["rycerz",68],arc:["lucznik",64],gia:["olbrzym",94],rid:["jezdzic",90]},IMG={};
-Object.keys(ART).forEach(function(k){["moj","wrog"].forEach(function(w,i){var im=new Image();im.src=ART[k][0]+"_"+w+".webp?v=67";IMG[k+(i?0:1)]=im;});});
-/* klatki chodu (8 w pasku) */
-var WALK={};[["moj",1],["wrog",0]].forEach(function(w){var im=new Image();im.src="piechur_"+w[0]+"_chod.webp?v=69";WALK["inf"+w[1]]=im;});
+/* małe postacie rysowane kodem: punkt (0,0) to stopy */
+var HEIGHT={inf:30,kni:33,arc:32,gia:48,rid:32};
+function oval(g,x,y,rx,ry,col,line){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fillStyle=col;g.fill();if(line){g.strokeStyle=line;g.lineWidth=1.2;g.stroke();}}
+function eyes(g,y,d){oval(g,-d,y,1.3,1.6,"#1b2230");oval(g,d,y,1.3,1.6,"#1b2230");}
+function tri(g,col,p){g.beginPath();g.moveTo(p[0],p[1]);for(var i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=col;g.fill();}
+function penguin(g,col){
+ oval(g,-5,-2,5,2.5,"#f39c12");oval(g,5,-2,5,2.5,"#f39c12");
+ oval(g,0,-13,11,12,"#27324a","#111a2b");oval(g,0,-11,7.5,9,"#fff");
+ oval(g,-11,-13,3,7,"#27324a");oval(g,11,-13,3,7,"#27324a");
+ eyes(g,-19,3.5);tri(g,"#f39c12",[-3,-16,3,-16,0,-12]);
+ g.fillStyle=col;g.fillRect(-9,-11,18,3.5);
+}
+function mini(g,k,side,t,walk){
+ var col=side?"#2474d6":"#d63a2f",dark=side?"#164a8c":"#8e2019",s;
+ g.save();
+ if(k=="inf"){ /* bałwanek: skacze i się spłaszcza */
+  s=walk?Math.abs(Math.sin(t*8)):0;g.translate(0,-s*5);g.scale(1+(1-s)*(walk?.08:0),1-(1-s)*(walk?.08:0));
+  oval(g,0,-8,10,8.5,"#fff","#7f9cc0");oval(g,0,-19,7,6.5,"#fff","#7f9cc0");
+  g.fillStyle=col;g.fillRect(-7,-15,14,3.5);g.fillRect(3,-13,3.5,7);
+  eyes(g,-21,2.6);tri(g,"#f28c28",[-1,-19,6,-18,-1,-16.5]);
+  oval(g,0,-25,7,2,dark);g.fillStyle=col;g.fillRect(-4.5,-31,9,6);
+  g.strokeStyle="#dfe7f2";g.lineWidth=2.5;g.beginPath();g.moveTo(10,-10);g.lineTo(16,-22);g.stroke();
+  g.strokeStyle="#7a4a1d";g.beginPath();g.moveTo(8,-13);g.lineTo(14,-9);g.stroke();
+ }else if(k=="kni"){ /* pingwin rycerz: kołysze się */
+  if(walk)g.rotate(Math.sin(t*9)*.2);
+  penguin(g,col);
+  g.beginPath();g.arc(0,-22,8.5,Math.PI,0);g.fillStyle="#b9c3d1";g.fill();g.strokeStyle="#5d6a7e";g.lineWidth=1.2;g.stroke();
+  oval(g,1,-32,3,4,col);
+  tri(g,col,[-16,-17,-6,-17,-6,-10,-11,-4,-16,-10]);g.fillStyle="#ffd968";g.fillRect(-12,-15,2,7);
+  g.strokeStyle="#dfe7f2";g.lineWidth=2.5;g.beginPath();g.moveTo(12,-9);g.lineTo(17,-25);g.stroke();
+ }else if(k=="arc"){ /* duszek śniegu: unosi się */
+  g.translate(Math.sin(t*3)*1.5,-4-Math.sin(t*4)*3);
+  g.beginPath();g.moveTo(-10,-2);g.lineTo(-10,-16);g.arc(0,-16,10,Math.PI,0);g.lineTo(10,-2);
+  g.lineTo(6,-6);g.lineTo(2,0);g.lineTo(-3,-6);g.closePath();g.fillStyle="#e6f6ff";g.fill();g.strokeStyle="#6fb3dd";g.lineWidth=1.2;g.stroke();
+  tri(g,col,[-10,-20,0,-33,10,-20]);oval(g,0,-33,2.5,2.5,"#fff");
+  eyes(g,-16,3.5);oval(g,0,-11,2,2,"#1b2230");
+  oval(g,13,-11,4,4,"#fff",dark);
+ }else if(k=="gia"){ /* śnieżny kolos: toczy się */
+  var roll=walk?t*4*(side?-1:1):0;
+  g.translate(0,-20);g.save();g.rotate(roll);
+  oval(g,0,0,20,20,"#fff","#6e8fb8");
+  [[-11,-9,4],[12,7,5],[-6,12,3],[9,-12,2.5]].forEach(function(d){oval(g,d[0],d[1],d[2],d[2],"#cfe2f5");});
+  g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.arc(0,0,17,.2,2.2);g.stroke();g.beginPath();g.arc(0,0,17,3.4,5.2);g.stroke();
+  g.restore();
+  eyes(g,-4,6);g.strokeStyle="#1b2230";g.lineWidth=2;
+  g.beginPath();g.moveTo(-10,-10);g.lineTo(-3,-7);g.moveTo(10,-10);g.lineTo(3,-7);g.moveTo(-6,7);g.quadraticCurveTo(0,3,6,7);g.stroke();
+ }else{ /* pingwin na sankach: ślizga się */
+  if(walk){g.translate(Math.sin(t*6)*1.5,0);for(s=0;s<3;s++)oval(g,(s-1)*7,side?5+(t*30+s*5)%9:-30-(t*30+s*5)%9,2,2,"rgba(255,255,255,.9)");}
+  g.strokeStyle="#7a4a1d";g.lineWidth=2.5;g.beginPath();g.moveTo(-15,-1);g.lineTo(11,-1);g.quadraticCurveTo(18,-1,16,-8);g.stroke();
+  g.fillStyle=dark;g.fillRect(-14,-7,26,4);
+  g.translate(0,-5);g.scale(.88,.88);penguin(g,col);
+  g.strokeStyle="#7a4a1d";g.lineWidth=2;g.beginPath();g.moveTo(12,-4);g.lineTo(12,-32);g.stroke();tri(g,col,[12,-32,23,-28,12,-24]);
+ }
+ g.restore();
+}
+var PICS={};Object.keys(HEIGHT).forEach(function(k){var o=document.createElement("canvas");o.width=o.height=108;var g=o.getContext("2d"),z=k=="gia"?2.1:2.7;g.translate(54,100);g.scale(z,z);mini(g,k,1,0,false);PICS[k]=o.toDataURL();});
 var arenaImg=new Image();arenaImg.src="arena.jpg?v=67";
 var defImg=new Image();defImg.src="arena_obrona.jpg?v=67";
 /* rzeka na grafice biegnie skosem; mosty: [dolny koniec, górny koniec] */
@@ -85,7 +136,7 @@ function start(cfg){
  CARDS.forEach(function(card){
   if(card.defOnly&&G.mode!="def")return;
   var b=document.createElement("button");b.dataset.id=card.id;
-  var pic=ART[card.id]?"<img src='"+ART[card.id][0]+"_moj.webp?v=67' style='height:30px'>":card.i;
+  var pic=PICS[card.id]?"<img src='"+PICS[card.id]+"' style='height:34px'>":card.i;
   b.innerHTML="<span>"+(card.ok()?pic:"🔒")+"</span>"+(card.ok()?card.n+" "+card.cost+"⚡":card.why);
   if(!card.ok())b.className="lock";
   b.addEventListener("click",function(){if(card.ok()){G.sel=card;if(!card.spell)G.troop=card;}});
@@ -144,7 +195,7 @@ function step(dt){
   if(dist<=u.range){
    if(u.cd<=0){u.cd=1;u.atk=0.22;u.dir=t.y<u.y?-1:1;t.hp-=u.dmg;t.hit=0.15;txt(t.x+(Math.random()*20-10),t.y-t.r-12,"-"+Math.round(u.dmg),t.side?"#d8261c":"#fff");
     if(t.hp<=0){G.fx.push({x:t.x,y:t.y,puff:true,t:0.4});if(t.build){shake(12);buzz(150);}}
-    if(u.range>40)G.fx.push({x:u.x,y:u.y,tx:t.x,ty:t.y,t:0.15});}
+    if(u.range>40)G.fx.push({ball:u.k=="arc",x:u.x,y:u.y,tx:t.x,ty:t.y,t:0.15});}
   }else if(u.spd){
    var tx=t.x,ty=t.y;
    if(G.mode=="war"){
@@ -186,18 +237,15 @@ function draw2(){
  if(G.mode!="war"){c.fillStyle="#8d97a5";c.fillRect(0,480,W,14);}
  c.textAlign="center";c.textBaseline="middle";
  G.units.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(u){
-  var im=IMG[u.k+u.side],h=ART[u.k]?ART[u.k][1]:0,top=u.y-u.r-7,wide=u.r*2;
+  var h=HEIGHT[u.k],top=u.y-u.r-7,wide=u.r*2;
   c.fillStyle=u.side?"rgba(36,113,163,.45)":"rgba(192,57,43,.45)";
-  c.beginPath();c.ellipse(u.x,u.y+(u.build?0:8),u.r*1.1,u.r*(u.build?1:.55),0,0,7);c.fill();
+  c.beginPath();c.ellipse(u.x,u.y+(u.build?0:8),u.build?u.r*1.1:(u.k=="gia"?20:12),u.build?u.r:(u.k=="gia"?8:5),0,0,7);c.fill();
   c.save();
-  if(u.hit)c.filter="brightness(1.9)";
+  if(u.hit)c.filter="brightness(1.6)";
   var lunge=u.atk?Math.sin(u.atk/0.22*Math.PI)*7*(u.dir||-1):0;
-  if(im&&im.complete&&im.naturalWidth){
-   var w=h*im.naturalWidth/im.naturalHeight,sh=WALK[u.k+u.side],step8=u.walk&&sh&&sh.complete&&sh.naturalWidth,bob=u.walk&&!step8?Math.abs(Math.sin(G.clock*9+u.max))*4:0;
-   c.translate(u.x,u.y+12+lunge-bob);if(u.walk&&!step8)c.rotate(Math.sin(G.clock*9+u.max)*0.05);
-   if(step8){var fw=sh.naturalWidth/8;c.drawImage(sh,Math.floor((G.clock*11+(u.ph||0))%8)*fw,0,fw,sh.naturalHeight,-w/2,-h,w,h);}
-   else c.drawImage(im,-w/2,-h,w,h);
-   top=u.y+8-h;wide=Math.max(28,w*0.6);
+  if(h){
+   c.translate(u.x,u.y+10+lunge);mini(c,u.k,u.side,G.clock+(u.ph||0),u.walk);
+   top=u.y+8-h-4;wide=u.k=="gia"?36:22;
   }else{
    var size=u.build?u.r*2.4:u.r*1.8;top=u.y-size/2-6;
    c.font=size+"px Arial";c.fillStyle="#000";c.fillText(u.i,u.x,u.y+1+lunge*0.3);
@@ -209,6 +257,7 @@ function draw2(){
  G.fx.forEach(function(f){
   if(f.tx!==undefined){
    var k=1-f.t/0.15,x=f.x+(f.tx-f.x)*k,y=f.y-20+(f.ty-f.y)*k,a=Math.atan2(f.ty-f.y,f.tx-f.x);
+   if(f.ball){oval(c,x,y,4.5,4.5,"#fff","#4d86b8");return;}
    c.strokeStyle="#5a3b12";c.lineWidth=3;c.beginPath();c.moveTo(x-Math.cos(a)*14,y-Math.sin(a)*14);c.lineTo(x,y);c.stroke();
   }else if(f.puff){
    c.fillStyle="rgba(120,130,145,"+f.t*1.8+")";
@@ -249,7 +298,7 @@ function reward(i,win){
  var first=i==s.campaign,loot=first?80+i*40:30,gems=first?10:2;
  s.food+=loot;s.wood+=loot;s.stone+=loot;s.gems+=gems;s.qTiles++;
  var news="";
- if(first){s.campaign++;news="<br>🔓 +2 miejsca na budynki";if(i==0)news+="<br>🔥 Nowa karta: Ognista kula";if(i==2)news+="<br>🐎 Nowa karta: Jeździec";if(i==5)news+="<br>👑 Smok pokonany! Kampania ukończona";}
+ if(first){s.campaign++;news="<br>🔓 +2 miejsca na budynki";if(i==0)news+="<br>🔥 Nowa karta: Ognista kula";if(i==2)news+="<br>🛷 Nowa karta: Sanki";if(i==5)news+="<br>👑 Smok pokonany! Kampania ukończona";}
  save();draw();
  sheet("<h3>🏆 Zwycięstwo!</h3><p>+"+loot+" 🌾 🪵 🪨<br>+"+gems+" 💎"+news+"</p>",[["Dalej",campaign,"go"],["Do miasta"]]);
 }
