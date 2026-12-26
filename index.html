@@ -96,7 +96,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 72<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 73<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -157,6 +157,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
+<script src="js/save.js?v=73"></script>
 <script>
 var RIVALS=[["xX_Dragon_Xx",950,1.0,70],["Kuba_PL",820,0.9,60],["MajaQueen",760,0.85,55],["NoScopePL",640,0.75,45],["Wojtek07",520,0.65,35],["Lena_16",410,0.55,25]];
 var BUILDINGS=[
@@ -205,7 +206,8 @@ function processBuildingImages(){
  })(t);
 }
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
-try{var old=localStorage.getItem("stonetown3");if(old){var o=JSON.parse(old);for(var k in o)s[k]=o[k];}}catch(e){}
+var loaded=StoneSave.load(),old=loaded.raw;
+if(loaded.data){for(var k in loaded.data)s[k]=loaded.data[k];}
 if(!s.owned||!s.owned.length)s.owned=["7,7"];
 if(s.army===undefined)s.army=0;
 if(s.gems===undefined)s.gems=0;
@@ -253,7 +255,7 @@ if(!s.lvl){
  }
  s.lvl=lv0;s.xp=0;
 }
-function save(){try{localStorage.setItem("stonetown3",JSON.stringify(s));}catch(e){}}
+function save(){StoneSave.write(s);}
 function cost(l){return up(l*15);}
 function soldierCost(){return Math.max(5,10-s.barracks);}
 function countBuilding(n){return s.plots.filter(function(t){return t==n;}).length;}
@@ -761,6 +763,7 @@ el("captureBtn").addEventListener("click",function(){
 });
 try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
 layoutPlots();centerCity();
+StoneSave.attachUI();
 save();draw();
 processBuildingImages();
 if(refBonusMsg)el("msg").textContent=refBonusMsg;
