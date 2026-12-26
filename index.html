@@ -159,6 +159,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 <script src="js/save.js?v=73"></script>
 <script src="js/data.js?v=73"></script>
+<script src="js/economy.js?v=73"></script>
 <script>
 function processBuildingImages(){
  for(var t in BUILD_IMG)(function(t){
@@ -224,8 +225,6 @@ if(s.qDate!=today){s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0]
 function el(id){return document.getElementById(id);}
 /* poziom miasta */
 function xpNeed(l){return l<=5?20*l:Math.round(100*Math.pow(1.045,l-6));}
-function lvMult(){return 1+((s.lvl||1)-1)*.04;}
-function up(v){return Math.round(v*lvMult());}
 if(!s.lvl){
  var lv0=1;
  if(old){
@@ -236,10 +235,6 @@ if(!s.lvl){
  s.lvl=lv0;s.xp=0;
 }
 function save(){StoneSave.write(s);}
-function cost(l){return up(l*15);}
-function soldierCost(){return Math.max(5,10-s.barracks);}
-function countBuilding(n){return s.plots.filter(function(t){return t==n;}).length;}
-function maxEnergy(){return 50+countBuilding(5)*10;}
 function isFreeBuild(j){return j>=6&&j<=8&&countBuilding(j+1)==0;}
 var plotPos=[];
 function layoutPlots(){
@@ -273,9 +268,6 @@ for(var y=0;y<MH;y++){var row=[];for(var x=0;x<MW;x++){
 terrain[7][7]=3;terrain[3][10]=3;terrain[11][3]=3;terrain[2][12]=3;terrain[12][11]=3;
 function isOwned(x,y){return s.owned.indexOf(x+","+y)>=0;}
 function bonus(t){var n=0;for(var i=0;i<s.owned.length;i++){var p=s.owned[i].split(",");if(terrain[+p[1]][+p[0]]==t)n++;}return n;}
-function yieldStone(){return up(s.mine+bonus(1));}
-function yieldWood(){return up(s.mill+bonus(0));}
-function yieldFood(){return up(s.farm+bonus(2));}
 function myScore(){
  var built=s.plots.filter(function(t){return t>0;}).length;
  return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm+s.barracks+s.tower)*30+built*50+countBuilding(6)*50;
