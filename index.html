@@ -96,7 +96,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 71<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 72<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -938,9 +938,6 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 #sideInfo{top:146px}
 #infoPop{top:402px}
 .plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
-.deco,#landmark{position:absolute;transform:translate(-50%,-85%);pointer-events:none;border:0;padding:0;background:none}
-#landmark{width:17%;pointer-events:auto;transform:translate(-50%,-90%)}
-#landmark img,.deco img{width:100%;display:block}
 #cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
 #cityPanel .lk{opacity:.5}
 #cityPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
@@ -1079,39 +1076,6 @@ var PLOT_ART={
 
 /* ===== POZIOMY ===== */
 var UNLOCKS=[["rynek",5,"Rynek"],["arena",10,"Koszary i Arena"],["klan",20,"Klan"],["karawany",30,"Karawany"],["oblezenia",40,"Oblężenia"],["mag",50,"Wieża Maga"],["smok",70,"Smok"],["legenda",100,"Tytuł Legenda"]];
-/* miejsca elementów na mapie: obrzeża królestwa, kolejność od najbliższych środkowi */
-var SPOTS=(function(){
- var c=[];
- for(var y=14;y<=97;y+=2.6)for(var x=3;x<=97;x+=2.6){
-  if(x>38&&x<73&&y<26)continue;
-  if(x>26&&x<46&&y<25)continue;
-  if(x>68&&x<87&&y>76)continue;
-  if(PLOTS.some(function(p){return Math.abs(x-p[0])/(p[2]*.5+1.6)+Math.abs(y-p[1])/(p[2]*.29+2.2)<1.25;}))continue;
-  c.push([x,y]);
- }
- function d(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
- var pick=[c.reduce(function(a,b){return d(b,[50,27])<d(a,[50,27])?b:a;})];
- while(pick.length<99&&pick.length<c.length){
-  var best=null,bv=-1;
-  c.forEach(function(q){var m=Math.min.apply(null,pick.map(function(p){return d(p,q);}));if(m>bv){bv=m;best=q;}});
-  pick.push(best);
- }
- return pick.sort(function(a,b){return d(a,[50,48])-d(b,[50,48]);});
-})();
-var layer=el("cityLayer");
-var shownDeco=1,shownEra=-1;
-function drawCity(){
- while(shownDeco<s.lvl&&shownDeco-1<SPOTS.length){
-  shownDeco++;
-  var p=SPOTS[shownDeco-2],d=document.createElement("div"),k=(shownDeco-2)%6;
-  d.className="deco";d.style.left=p[0]+"%";d.style.top=p[1]+"%";d.style.zIndex=Math.round(p[1]);d.style.width=(k==0||k==5?6:4.6)+"%";
-  d.innerHTML="<img alt='"+KINDS[k]+"' src='"+smallSrc(k,era(shownDeco))+"'>";
-  layer.appendChild(d);
- }
- var e=era(s.lvl);
- if(e!=shownEra){shownEra=e;el("landmark").innerHTML="<img alt='"+ERAS[e]+"' src='"+landmarkSrc(e)+"'>";}
-}
-var lm=document.createElement("button");lm.id="landmark";lm.style.left="33%";lm.style.top="23%";lm.style.zIndex=40;layer.appendChild(lm);
 var bar=document.createElement("button");bar.id="xpBar";el("map").appendChild(bar);
 function drawBar(){
  var max=s.lvl>=100,need=xpNeed(s.lvl);
@@ -1143,10 +1107,9 @@ function showLevel(){
  if(!pending||(window.warState&&warState()))return;
  var p=pending;pending=null;
  var news=UNLOCKS.filter(function(u){return u[1]>p.from&&u[1]<=s.lvl;}).map(function(u){return "🔓 Nowość: "+u[2];});
- var added=[];for(var L=p.from+1;L<=Math.min(s.lvl,p.from+4);L++)added.push(KINDS[(L-2)%6]);
  el("lvT").textContent="🎉 Poziom "+s.lvl+"!"+(era(s.lvl)!=era(p.from)?" Nowa era: "+ERAS[era(s.lvl)]:"");
  el("lvI").src=sceneFull(s.lvl);
- el("lvX").textContent="Nagroda: +"+p.res+" 🌾 🪵 🪨 i +"+p.gems+" 💎\nW mieście przybyło: "+added.join(", ")+(news.length?"\n"+news.join("\n"):"");
+ el("lvX").textContent="Nagroda: +"+p.res+" 🌾 🪵 🪨 i +"+p.gems+" 💎"+(news.length?"\n"+news.join("\n"):"");
  modal.style.display="flex";fireworks();
 }
 window.addXP=function(n,why){
@@ -1250,7 +1213,7 @@ function renderCity(){
  panel.scrollTop=top;
 }
 function openCity(){el("panel").style.display="none";el("buildPanel").style.display="none";panel.style.display="block";panel.scrollTop=0;renderCity();}
-cityBtn.addEventListener("click",openCity);bar.addEventListener("click",openCity);lm.addEventListener("click",openCity);
+cityBtn.addEventListener("click",openCity);bar.addEventListener("click",openCity);
 el("bCastle").addEventListener("click",function(){panel.style.display="none";});
 
 var oldRank=drawRanking;
@@ -1263,7 +1226,7 @@ draw=function(){
  var bb=el("bBattle"),lk=s.lvl<10;
  bb.classList.toggle("lockd",lk);bb.lastChild.textContent=lk?"Bitwa 🔒 poz. 10":"Bitwa";
  el("uBarracks").disabled=lk;if(lk)el("uBarracks").textContent="🔒 🏕️ Koszary · od poziomu 10";
- checkXP();drawBar();drawCity();showLevel();
+ checkXP();drawBar();showLevel();
 };
 for(var t in PLOT_ART)BUILD_IMG[t]=PLOT_ART[t];
 for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
