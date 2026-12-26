@@ -86,7 +86,7 @@ function start(cfg){
   var pic=ART[card.id]?"<img src='"+ART[card.id][0]+"_moj.webp?v=67' style='height:30px'>":card.i;
   b.innerHTML="<span>"+(card.ok()?pic:"🔒")+"</span>"+(card.ok()?card.n+" "+card.cost+"⚡":card.why);
   if(!card.ok())b.className="lock";
-  b.addEventListener("click",function(){if(card.ok())G.sel=card;});
+  b.addEventListener("click",function(){if(card.ok()){G.sel=card;if(!card.spell)G.troop=card;}});
   box.appendChild(b);
  });
  G.sel=CARDS[0];resize();G.last=performance.now();requestAnimationFrame(loop);
@@ -100,9 +100,11 @@ window.addEventListener("resize",function(){if(G)resize();});
 cv.addEventListener("pointerdown",function(e){
  if(!G||G.over||!G.sel)return;
  var r=cv.getBoundingClientRect(),x=((e.clientX-r.left)*view.d-view.x)/view.s,y=((e.clientY-r.top)*view.d-view.y)/view.s;
- if(x<0||x>W||y<0||y>H||G.energy<G.sel.cost)return;
+ if(x<0||x>W||y<0||y>H)return;
+ if(G.energy<G.sel.cost){G.nums=G.nums.filter(function(n){return !n.warn;});G.nums.push({x:Math.max(90,Math.min(W-90,x)),y:y,s:G.sel.n+": za mało ⚡ ("+Math.floor(G.energy)+"/"+G.sel.cost+")",c:"#ffd968",t:1,warn:1});return;}
  if(!G.sel.spell)y=Math.max(y,G.mode=="war"?riverY(x)+35:200);
  G.energy-=G.sel.cost;play(1,G.sel,x,y,G.sel.pow()*armyBonus());
+ if(G.sel.spell)G.sel=G.troop||CARDS[0];
 });
 function step(dt){
  G.time-=dt;G.energy=Math.min(10,G.energy+dt/1.6);
