@@ -7,11 +7,12 @@
      stonetown3.preimport stan sprzed importu lub przywrócenia kopii
      stonetown3.broken    uszkodzony zapis, nietknięty
      stonetown3.przed-8-0 pierwszy poprawny zapis widziany przez wersję 8.0, sprzed jakichkolwiek
-                          zmian (nigdy nie nadpisywany ani nie usuwany) */
+                          zmian (nigdy nie nadpisywany ani nie usuwany)
+     stonetown3.przed-naprawa surowy zapis sprzed pierwszej naprawy typów danych (nie nadpisywany) */
 window.StoneSave=(function(){
 "use strict";
 var KEY="stonetown3",VERSION=1,MAX_TEXT=200000;
-var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame",first:KEY+".przed-8-0"};
+var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame",first:KEY+".przed-8-0",unfixed:KEY+".przed-naprawa"};
 var COPIES=[["bak","Ostatnia kopia"],["session","Początek ostatniej gry"],["pre","Stan sprzed importu"],["legacy","Zapis sprzed aktualizacji"],["first","Zapis sprzed 8.0"]];
 var locked=false,epoch=null,warned=false;
 
@@ -43,6 +44,106 @@ function parse(text){
  var p=problem(o);
  return p?{error:p,data:o}:{data:o};
 }
+/* ===== typy danych (etap 8.0) ===== */
+var RES=["wood","stone","food"];
+/* liczba zapisana tekstem, np. "500" -> 500; wszystko inne -> undefined */
+function toNum(v){
+ if(isNum(v))return v;
+ if(typeof v=="string"&&/^\s*-?\d+(\.\d+)?([eE]\+?\d+)?\s*$/.test(v)&&isFinite(+v))return +v;
+}
+/* Naprawa przy wczytaniu. Niczego nie odrzuca i nie zmienia poprawnych liczb. Tekst z liczbą
+   staje się liczbą; wartość, której nie da się odczytać, jest pomijana (oryginał zostaje w
+   stonetown3.przed-naprawa). */
+function repair(o){
+ function field(obj,k){
+  var v=obj[k];
+  if(v===undefined||v===null||isNum(v))return;
+  var n=toNum(v);
+  if(n===undefined)delete obj[k];else obj[k]=n;
+ }
+ /* obiekt z samymi liczbami; zły pojemnik jest usuwany w całości */
+ function map(obj,k){
+  var m=obj[k];
+  if(m===undefined)return;
+  if(!isObj(m)){delete obj[k];return;}
+  Object.keys(m).forEach(function(n){field(m,n);});
+ }
+ /* surowce zostają (pustymi są uzupełniane domyślne), więc tylko zamiana tekstu */
+ NUMS.forEach(function(k){if(RES.indexOf(k)<0&&k!="saveVersion")field(o,k);});
+ ["store","waiting","pending","wip","bubbleAt","rivalPenalty","rivalCd","cd"].forEach(function(k){map(o,k);});
+ if(Array.isArray(o.plots))o.plots=o.plots.map(function(t){return typeof t=="string"?toNum(t)||0:t;});
+
+ /* poziomy budynków: tekst w "v", "l", "n" albo "t" nie może wyzerować poziomu */
+ var b=o.bld;
+ if(isObj(b)){
+  field(b,"v");
+  if(b.v===undefined&&isObj(b.p))b.v=1;
+  if(b.v===1){
+   if(isObj(b.p))Object.keys(b.p).forEach(function(i){
+    var e=b.p[i];if(!isObj(e))return;
+    ["t","n","l"].forEach(function(k){field(e,k);if(isNum(e[k])&&e[k]>=1)e[k]=Math.floor(e[k]);});
+   });
+   ["keep","mirror"].forEach(function(k){
+    map(b,k);
+    if(b[k])Object.keys(b[k]).forEach(function(n){if(b[k][n]>=1)b[k][n]=Math.floor(b[k][n]);});
+   });
+  }
+ }
+
+ /* zadania dzienne: odebrane pozostaje odebrane */
+ if(o.qDone!==undefined&&o.qDone!==null)o.qDone=[0,1,2].map(function(i){
+  var v=Array.isArray(o.qDone)?o.qDone[i]:0;
+  return v&&v!=="0"?1:0;
+ });
+ /* migawka do naliczania XP: bez "day" i "gift" same liczby; gdy zła, gra zrobi nową */
+ if(o.best!==undefined){
+  var x=o.best;
+  if(isObj(x))["built","up","tiles","qa","qd"].forEach(function(k){
+   var n=toNum(x[k]);
+   if(x[k]!==undefined){if(n===undefined)x=null;else x[k]=n;}
+  });
+  if(!isObj(x))delete o.best;
+ }
+ /* zadania rozwojowe, osiągnięcia, Tawerna */
+ var p=o.prog;
+ if(isObj(p)){
+  field(p,"recz");
+  if(p.claimed!==undefined&&!Array.isArray(p.claimed))delete p.claimed;
+  if(isObj(p.tav)){field(p.tav,"ms");field(p.tav,"n");}
+ }
+ return o;
+}
+
+/* import: te same pola muszą już mieć właściwe typy */
+function typed(o){
+ function amount(v){return v===undefined||v===null||(isNum(v)&&v>=0&&v<=1e15);}
+ function whole(v){return isNum(v)&&v>=1&&v<=1e15&&v%1===0;}
+ function amounts(m){return isObj(m)&&Object.keys(m).every(function(n){return amount(m[n]);});}
+ var k,i,names=["store","waiting"];
+ for(i=0;i<names.length;i++){
+  k=names[i];
+  if(o[k]===null)delete o[k];
+  if(o[k]!==undefined&&!amounts(o[k]))return k=="store"?"błędna zawartość Schowka":"błędna kolejka surowców";
+ }
+ if(o.plots!==undefined&&!o.plots.every(function(t){return t===null||isNum(t);}))return "błędna lista budynków";
+ var b=o.bld;
+ if(b!==undefined){
+  var ok=isObj(b)&&whole(b.v);
+  if(ok&&b.v===1)ok=isObj(b.p)&&Object.keys(b.p).every(function(n){var e=b.p[n];return isObj(e)&&whole(e.t)&&whole(e.n)&&whole(e.l);})&&
+   (b.keep===undefined||(isObj(b.keep)&&Object.keys(b.keep).every(function(n){return whole(b.keep[n]);})))&&
+   (b.mirror===undefined||amounts(b.mirror));
+  if(!ok)return "błędne poziomy budynków";
+ }
+ var p=o.prog;
+ if(p!==undefined&&!(isObj(p)&&amount(p.recz)&&
+  (p.claimed===undefined||(Array.isArray(p.claimed)&&p.claimed.every(function(c){return typeof c=="string";})))&&
+  (p.tav===undefined||(isObj(p.tav)&&amount(p.tav.ms)&&amount(p.tav.n)&&(p.tav.day===undefined||typeof p.tav.day=="string")))))
+  return "błędne zadania lub osiągnięcia";
+ var x=o.best;
+ if(x!==undefined&&!["built","up","tiles","qa","qd"].every(function(n){return amount(x[n]);}))return "błędne pole „best”";
+ return "";
+}
+
 /* Sprawdzenie ścisłe dla importu: typy i zakresy wszystkich znanych pól. */
 var NUMS="stone wood food energy wall mine mill farm army gems barracks tower refClaimed qStone qTiles qArmy nextAtk atkPower revengeDef bossHp bossAt campaign lvl xp maxOwned grid lastSeen trades saveVersion".split(" ");
 var STRS="qDate nick color atkRival revenge tradeDay clanDay giftDay petDay clan".split(" ");
@@ -73,7 +174,7 @@ function strict(o){
  if(o.unlocks!==undefined&&!(Array.isArray(o.unlocks)&&o.unlocks.every(function(u){return typeof u=="string";})))return "błędne odblokowania";
  if(o.best!==undefined&&!(isObj(o.best)&&Object.keys(o.best).every(function(n){var x=o.best[n];return x===null||isNum(x)||typeof x=="string";})))return "błędne pole „best”";
  if((o.plots&&o.plots.length>256)||(o.owned&&o.owned.length>225))return "za długa lista pól";
- return "";
+ return typed(o);
 }
 
 /* ===== odczyt przy starcie ===== */
@@ -99,6 +200,13 @@ function load(){
  if(get(K.first)===null)put(K.first,raw); /* surowy tekst, przed wszelkimi zmianami */
  if(r.data.saveVersion===undefined&&get(K.legacy)===null)put(K.legacy,raw);
  put(K.session,raw);
+ try{
+  var before=JSON.stringify(r.data),fixed=repair(JSON.parse(before));
+  if(JSON.stringify(fixed)!==before){
+   if(get(K.unfixed)===null)put(K.unfixed,raw);
+   if(get(K.unfixed)!==null)r.data=fixed; /* bez kopii oryginału niczego nie naprawiamy */
+  }
+ }catch(e){}
  return {raw:raw,data:r.data};
 }
 

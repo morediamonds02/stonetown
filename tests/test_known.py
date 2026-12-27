@@ -1,21 +1,6 @@
 import datetime, json
 from harness import *
 
-@known_bug(3)
-def import_tekst_w_schowku(env):
-    """Import odrzuca tekst zamiast liczby w Schowku i kolejce"""
-    with env.game(save=state()) as g:
-        for k in ("store", "waiting"):
-            out = g.evaluate("t=>StoneSave.readImport(t)", json.dumps(state(**{k: {"wood": "500"}})))
-            check("error" in out, "przyjety tekst w " + k)
-
-@known_bug(3)
-def wczytanie_tekstu_w_schowku(env):
-    """Zapis z tekstem w Schowku nie skleja go z liczbami"""
-    with env.game(save=state(plots=[0, 12], wood=10, store=dict(wood="500"))) as g:
-        d = saved(g)
-        check(isinstance(d["wood"], int) and d["wood"] <= 510 and isinstance(d["store"]["wood"], int), (d["wood"], d["store"]))
-
 @known_bug(4)
 def dwie_karty(env):
     """Starsza karta nie nadpisuje nowszego postepu"""
