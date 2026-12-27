@@ -107,6 +107,11 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bld2"></button>
 <button id="bld3"></button>
 <button id="bld4"></button>
+<button id="bld5"></button>
+<button id="bld6"></button>
+<button id="bld7"></button>
+<button id="bld8"></button>
+<button id="bld9"></button>
 <button id="demolishBtn" class="boss" style="display:none">💥 Zburz budynek</button>
 <button id="closeBuild">❌ Zamknij</button>
 </div>
@@ -158,11 +163,12 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
 <script src="js/save.js?v=73"></script>
-<script src="js/data.js?v=73"></script>
+<script src="js/data.js?v=74"></script>
 <script src="js/economy.js?v=73"></script>
+<script src="js/progress.js?v=77"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
-<script src="js/buildings.js?v=73"></script>
+<script src="js/buildings.js?v=74"></script>
 <script>
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 var loaded=StoneSave.load(),old=loaded.raw;
@@ -516,7 +522,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
     b.style.left=plotPos[i][0]+"%";b.style.top=(plotPos[i][1]-2.2)+"%";
     b.addEventListener("click",function(){
      var k=KIND[s.plots[i]];if(!k)return;
-     var n=k[2]()*3;s[k[0]]+=n;if(k[0]=="stone")s.qStone+=n;
+     var n=k[2]()*3;s[k[0]]+=n;addManual(n);if(k[0]=="stone")s.qStone+=n;
      s.bubbleAt[i]=Date.now()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
     });
     el("cityLayer").appendChild(b);bubbles[i]=b;
@@ -612,8 +618,10 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 #infoPop{top:402px}
 .plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
 #cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
-#cityPanel .lk{opacity:.5}
-#cityPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
+#cityPanel .lk,#questPanel .lk{opacity:.5}
+#questPanel h4{margin:12px 0 2px;text-align:center;font-size:14px}
+#questPanel button.on{background:#ffd968;color:#222}
+#cityPanel p,#questPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
 #cityPanel input{width:100%;padding:11px;border-radius:12px;border:1px solid #55637f;background:#0d1119;color:#fff;font-size:15px}
 .bottom button.lockd{opacity:.45}
 #fw{position:fixed;inset:0;width:100%;height:100%;z-index:230;pointer-events:none;display:none}
@@ -660,7 +668,7 @@ var pending=null;
 function showLevel(){
  if(!pending||(window.warState&&warState()))return;
  var p=pending;pending=null;
- var news=UNLOCKS.filter(function(u){return u[1]>p.from&&u[1]<=s.lvl;}).map(function(u){return "🔓 Nowość: "+u[2];});
+ var news=UNLOCKS.filter(function(u){return u[1]>p.from&&u[1]<=s.lvl;}).map(function(u){return "🔓 Nowość: "+u[2];}).concat(unlockNews(p.from,s.lvl));
  el("lvT").textContent="🎉 Poziom "+s.lvl+"!"+(era(s.lvl)!=era(p.from)?" Nowa era: "+ERAS[era(s.lvl)]:"");
  el("lvI").src=sceneFull(s.lvl);
  el("lvX").textContent="Nagroda: +"+p.res+" 🌾 🪵 🪨 i +"+p.gems+" 💎"+(news.length?"\n"+news.join("\n"):"");
@@ -786,6 +794,7 @@ for(var t in PLOT_ART)BUILD_IMG[t]=PLOT_ART[t];
 for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
 setInterval(function(){if(panel.style.display=="block"&&document.activeElement.tagName!="INPUT"&&(left("car")||left("siege")||left("mag")))renderCity();showLevel();},1000);
 window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
+initQuests();
 save();draw();
 })();
 </script>
