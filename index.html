@@ -163,6 +163,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
 <script src="js/save.js?v=73"></script>
+<script src="js/levels.js?v=1"></script>
 <script src="js/data.js?v=74"></script>
 <script src="js/economy.js?v=73"></script>
 <script src="js/progress.js?v=77"></script>
@@ -194,6 +195,7 @@ if(!old){
  s.owned=["7,7","6,7","7,8","10,3","12,2"];
  s.nick="StoneKing";s.color="#2471a3";
 }
+if(window.StoneLevels)StoneLevels.init(s,loaded); /* bez levels.js gra dziala jak dotad */
 var refName="",refBonusMsg="";
 try{
  refName=new URLSearchParams(location.search).get("ref")||"";
