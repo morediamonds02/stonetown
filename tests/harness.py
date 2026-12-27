@@ -46,9 +46,9 @@ class Env:
             tar.extractall(dst, filter="data")
 
     @contextlib.contextmanager
-    def game(self, ver="now", save=None, at=T0):
+    def game(self, ver="now", save=None, at=T0, tz="Europe/Warsaw"):
         """Uruchamia gre na emulowanym telefonie. save: slownik albo tekst wstawiany raz do stonetown3."""
-        ctx = self.browser.new_context(**self.pw.devices["Pixel 7"], timezone_id="Europe/Warsaw")
+        ctx = self.browser.new_context(**self.pw.devices["Pixel 7"], timezone_id=tz)
         ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
         ctx.add_init_script("(function(){var a=12345;Math.random=function(){a=(a*16807)%2147483647;return a/2147483647}})();")
         if save is not None:

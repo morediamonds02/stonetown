@@ -205,8 +205,6 @@ try{
   refBonusMsg="🎁 Bonus od "+refName+": +20💎 +50🌾. Zmień nick w panelu Zamek!";
  }
 }catch(e){}
-var today=new Date().toDateString();
-if(s.qDate!=today){s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0];}
 function el(id){return document.getElementById(id);}
 /* poziom miasta */
 function xpNeed(l){return l<=5?20*l:Math.round(100*Math.pow(1.045,l-6));}
@@ -410,9 +408,45 @@ el("cGold").addEventListener("click",function(){setColor("#c9a227","złoty 🟡"
 el("cRed").addEventListener("click",function(){setColor("#c0392b","czerwony 🔴");});
 el("cBlue").addEventListener("click",function(){setColor("#2471a3","niebieski 🔵");});
 el("cPurple").addEventListener("click",function(){setColor("#7d3c98","fioletowy 🟣");});
-el("q1").addEventListener("click",function(){if(!s.qDone[0]&&s.qStone>=30){s.qDone[0]=1;s.energy=Math.min(maxEnergy(),s.energy+20);el("msg").textContent="Nagroda: +20⚡";save();draw();}});
-el("q2").addEventListener("click",function(){if(!s.qDone[1]&&s.qTiles>=1){s.qDone[1]=1;s.wood+=30;s.stone+=30;el("msg").textContent="Nagroda: +30🪵 +30🪨";save();draw();}});
-el("q3").addEventListener("click",function(){if(!s.qDone[2]&&s.qArmy>=5){s.qDone[2]=1;s.food+=50;el("msg").textContent="Nagroda: +50🌾";save();draw();}});
+/* ===== zadania dzienne ===== */
+/* [licznik, cel, nagroda (zwraca jej opis)] */
+var DAILY=[
+ ["qStone",30,function(){s.energy=Math.min(maxEnergy(),s.energy+20);return "+20⚡";}],
+ ["qTiles",1,function(){s.wood+=30;s.stone+=30;return "+30🪵 +30🪨";}],
+ ["qArmy",5,function(){s.food+=50;return "+50🌾";}]
+];
+/* przyznaje nagrode tylko raz: gdy zadanie jest spelnione i jeszcze nieodebrane */
+function claimDaily(i){
+ if(s.qDone[i]||!(s[DAILY[i][0]]>=DAILY[i][1]))return "";
+ s.qDone[i]=1;
+ return DAILY[i][2]();
+}
+/* data z zapisu ("Wed Jun 10 2026") jako liczba 20260610; 0, gdy brak albo nieczytelna */
+function questDay(text){
+ var m=/^\w{3} (\w{3}) (\d\d) (\d{4,})$/.exec(text||""),n=m?"JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]):-1;
+ return n<0?0:+m[3]*10000+(n/3+1)*100+(+m[2]);
+}
+/* nowy dzien liczy sie tylko do przodu: cofniecie zegara albo zmiana strefy nie daje drugich zadan */
+function refreshQuests(){
+ var today=new Date().toDateString(),last=questDay(s.qDate);
+ if(last&&questDay(today)<=last)return false;
+ var got=[];
+ if(last)[0,1,2].forEach(function(i){
+  var t=claimDaily(i);
+  if(t){got.push(t);draw();} /* draw nalicza XP po kazdej nagrodzie, jak przy klikaniu */
+ });
+ s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0];
+ if(got.length)el("msg").textContent="📜 Za wczorajsze zadania: "+got.join(" · ");
+ save();draw();
+ return true;
+}
+[0,1,2].forEach(function(i){
+ el("q"+(i+1)).addEventListener("click",function(){
+  refreshQuests(); /* klikniecie tuz po polnocy nie moze odebrac nagrody drugi raz */
+  var got=claimDaily(i);
+  if(got){el("msg").textContent="Nagroda: "+got;save();draw();}
+ });
+});
 function floatText(txt,x,y){var d=document.createElement("div");d.className="float";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);setTimeout(function(){d.remove();},900);}
 function openPanel(){el("panel").style.display="block";draw();}
 el("tCastle").addEventListener("click",openPanel);
@@ -800,6 +834,10 @@ window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
 initQuests();
 initWaiting();
 save();draw();
+/* polnoc w trakcie gry, uspienie telefonu, powrot do karty */
+refreshQuests();
+setInterval(refreshQuests,1000);
+["visibilitychange","pageshow","focus"].forEach(function(n){(n=="visibilitychange"?document:window).addEventListener(n,function(){refreshQuests();});});
 })();
 </script>
 </body>

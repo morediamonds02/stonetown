@@ -1,13 +1,6 @@
 import datetime, json
 from harness import *
 
-@known_bug(5)
-def zadania_po_polnocy(env):
-    """Zadania dzienne odnawiaja sie po polnocy bez restartu"""
-    with env.game(save=state(qDate="Wed Jun 10 2026", qDone=[1, 1, 1])) as g:
-        g.clock.fast_forward(13 * 3600 * 1000); g.clock.run_for(3000)
-        eq(g.evaluate("s.qDone"), [0, 0, 0], "zadania nowego dnia")
-
 @known_bug(6)
 def nick_bez_html(env):
     """Nick nie jest wstawiany do rankingu jako HTML"""
