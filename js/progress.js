@@ -239,9 +239,11 @@ function initQuests(){
   panel.style.display="block";shown="";render();panel.scrollTop=0;
  });
  /* otwarcie innego okna zamyka zadania */
- ["bCastle","bWorld","bBattle","tCastle","tWall","gemsBtn","cityBtn","xpBar"].forEach(function(id){
+ ["bCastle","bWorld","tCastle","tWall","gemsBtn","cityBtn","xpBar"].forEach(function(id){
   var b=el(id);if(b)b.addEventListener("click",close,true);
  });
+ /* Bitwa: wojna.js zatrzymuje dalsze zdarzenia na przycisku, wiec lapiemy klikniecie wyzej */
+ document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#bBattle"))close();},true);
  var baseBuild=openBuild;
  openBuild=function(i){close();baseBuild(i);};
  var baseDraw=draw;
