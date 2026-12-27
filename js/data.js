@@ -13,6 +13,9 @@ var BUILDINGS=[
 ["🧱 Mur","obrona +5",60,60,0]
 ];
 var BUILD_ORDER=[6,7,8,0,1,4,2,5,3,9];
+/* ulepszenie budynku z poziomu L: [drewno, kamien, zboze] razy L, potem mnoznik krolestwa.
+   Dom (typ 1) nie ma ulepszen. */
+var UPGRADE_COST={2:[30,30,0],3:[40,40,25],4:[40,40,50],5:[35,35,0],6:[50,50,50],7:[15,0,0],8:[0,15,0],9:[15,15,0],10:[30,30,0]};
 var BUILD_IMG={
 7:"kopalnia.png",
 8:"tartak.png",

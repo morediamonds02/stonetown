@@ -1,4 +1,5 @@
-/* Stone Town - indywidualne poziomy budynkow (7A: dane i migracja; 7B: poziomy Kopalni, Tartaku i Farmy).
+/* Stone Town - indywidualne poziomy budynkow (7A: dane i migracja; 7B: poziomy Kopalni, Tartaku i Farmy;
+   7C: poziomy pozostalych budynkow poza Domem i zasada poziomu 10).
    Nowe dane sa w jednym polu zapisu, s.bld:
      p      {numer pola: {t: typ, n: numer budynku w typie, l: poziom}}
      keep   {"typ-numer": poziom}  poziomy budynkow zburzonych (albo jeszcze niepostawionych)
@@ -8,7 +9,7 @@
    Ladowac zaraz po save.js; StoneLevels.init() wywoluje index.html przed produkcja offline. */
 window.StoneLevels=(function(){
 "use strict";
-var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"},MAX=30;
+var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"},MAX=30,NEXT=10,NO_LEVEL={1:1};
 var active=false;
 
 function isObj(o){return !!o&&typeof o=="object"&&!Array.isArray(o);}
@@ -109,25 +110,37 @@ function entry(s,i){
  var e=active&&s.bld&&s.bld.p[i];
  return e&&e.t===s.plots[i]?e:null;
 }
-/* poziom Kopalni, Tartaku lub Farmy na polu; bez danych: wspolny poziom jak dawniej */
+/* poziom budynku na polu; bez danych: wspolny poziom jak dawniej (K/T/F) albo 1 */
 function level(s,i){
  var e=entry(s,i),t=s.plots[i];
- return e?e.l:s[RECORD[t]];
+ return e?e.l:RECORD[t]?s[RECORD[t]]:1;
 }
-/* poziom, z jakim stanie nowy budynek typu 7-9 */
+/* poziom, z jakim stanie nowy budynek danego typu */
 function newLevel(s,t){
- if(!active||!s.bld)return s[RECORD[t]];
+ if(!active||!s.bld)return RECORD[t]?s[RECORD[t]]:1;
  return s.bld.keep[t+"-"+freeNumber(s.bld,t)]||1;
 }
 /* podnosi o 1 poziom tylko tego budynku (do MAX); koszt pobiera wywolujacy */
 function upgrade(s,i){
  sync(s);
  var e=entry(s,i);
- if(!e||!RECORD[e.t]||e.l>=MAX)return false;
+ if(!e||NO_LEVEL[e.t]||e.l>=MAX)return false;
  e.l++;
- if(e.l>record(s,e.t))s[RECORD[e.t]]=e.l;
- s.bld.mirror[e.t]=record(s,e.t);
+ if(RECORD[e.t]){
+  if(e.l>record(s,e.t))s[RECORD[e.t]]=e.l;
+  s.bld.mirror[e.t]=record(s,e.t);
+ }
  return true;
+}
+/* nowy budynek numer N wymaga, by numer N-1 mial poziom 10; null = mozna budowac */
+function blocker(s,t){
+ if(!active||!s.bld||NO_LEVEL[t])return null;
+ var n=freeNumber(s.bld,t),i,e;
+ for(i in s.bld.p){
+  e=s.bld.p[i];
+  if(e.t===t&&e.n===n-1&&e.l<NEXT)return {n:e.n,level:e.l};
+ }
+ return null;
 }
 
 /* kazdy zapis (budowa, zburzenie, ulepszenie) najpierw dopasowuje s.bld */
@@ -137,5 +150,5 @@ StoneSave.write=function(state){
  return write(state);
 };
 
-return {init:init,sync:sync,entry:entry,level:level,newLevel:newLevel,upgrade:upgrade,MAX:MAX,BACKUP:BACKUP};
+return {init:init,sync:sync,entry:entry,level:level,newLevel:newLevel,upgrade:upgrade,blocker:blocker,MAX:MAX,NEXT:NEXT,BACKUP:BACKUP};
 })();

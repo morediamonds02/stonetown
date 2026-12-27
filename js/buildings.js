@@ -5,11 +5,13 @@
 var plotPos=[],selPlot=0;
 /* typ: pole rekordu, surowiec, ikona, zbior, napis przycisku, surowce na ulepszenie */
 var PROD={
-7:["mine","stone","🪨",yieldStone,"⛏️ Zbierz kamień",["wood"]],
-8:["mill","wood","🪵",yieldWood,"🪓 Zbierz drewno",["stone"]],
-9:["farm","food","🌾",yieldFood,"🌾 Zbierz zboże",["wood","stone"]]
+7:["mine","stone","🪨",yieldStone,"⛏️ Zbierz kamień"],
+8:["mill","wood","🪵",yieldWood,"🪓 Zbierz drewno"],
+9:["farm","food","🌾",yieldFood,"🌾 Zbierz zboże"]
 };
-var RES_ICON={wood:"🪵",stone:"🪨"};
+var RES=["wood","stone","food"],RES_ICON={wood:"🪵",stone:"🪨",food:"🌾"};
+function blockedBy(type){return window.StoneLevels?StoneLevels.blocker(s,type):null;}
+function levelText(t,i){return !UPGRADE_COST[t]?"":PROD[t]?levelAt(i,PROD[t][0])+" ":window.StoneLevels?StoneLevels.level(s,i)+" ":"";}
 /* drugie dotkniecie podwojnego tapniecia w budynek nie moze trafic w przycisk menu */
 var menuAt=0,MENU_GUARD=350;
 function menuFresh(){return performance.now()-menuAt<MENU_GUARD;}
@@ -56,7 +58,7 @@ function drawPlots(){
  for(var i=0;i<s.plots.length;i++){
   var b=el("plot"+i),t=s.plots[i];
   var lvl="";
-  if(PROD[t])lvl=levelAt(i,PROD[t][0])+" ";
+  if(t>0)lvl=levelText(t,i);
   var sig=t+"|"+lvl+"|"+(BUILD_IMG[t]&&BUILD_IMG[t].length>200?"p":"");
   if(b.dataset.sig==sig)continue;
   b.dataset.sig=sig;
@@ -74,9 +76,9 @@ function openBuild(i){
  for(var n=0;n<BUILD_ORDER.length;n++){
   var j=BUILD_ORDER[n],b=BUILDINGS[j];
   var price=isFreeBuild(j)?"ZA DARMO":"koszt "+up(b[2])+"🪵 "+up(b[3])+"🪨"+(b[4]?" "+up(b[4])+"🌾":"");
-  if(PROD[j+1]){
-   var from=window.StoneLevels?StoneLevels.newLevel(s,j+1):s[PROD[j+1][0]];
-   price+=" · od poziomu "+from;
+  if(UPGRADE_COST[j+1]){
+   var from=window.StoneLevels?StoneLevels.newLevel(s,j+1):PROD[j+1]?s[PROD[j+1][0]]:1;
+   if(PROD[j+1]||from>1)price+=" · od poziomu "+from;
   }
   el("bld"+n).textContent=b[0]+" · "+b[1]+" · "+price;
   el("bld"+n).style.display=t>0?"none":"block";
@@ -85,34 +87,52 @@ function openBuild(i){
   if(!max)el("bld"+n).textContent="🔒 "+b[0]+" · od poziomu "+more;
   else if(lk)el("bld"+n).textContent="🔒 "+b[0]+" · limit "+have+"/"+max+(more?" · więcej od poziomu "+more:"");
   else if(max<Infinity)el("bld"+n).textContent=b[0]+" "+have+"/"+max+" · "+b[1]+" · "+price;
+  var need=!lk&&blockedBy(type);
+  if(need){
+   el("bld"+n).disabled=true;
+   el("bld"+n).textContent="🔒 "+b[0]+" · najpierw nr "+need.n+" na poziom "+StoneLevels.NEXT+" (teraz "+need.level+")";
+  }
  }
- if(t==3)el("buildTitle").textContent+=" · "+tavernInfo();
- el("collectBtn").style.display=el("upBtn").style.display=PROD[t]?"block":"none";
+ el("buildInfo").style.display=t>0&&!PROD[t]?"block":"none";
+ el("collectBtn").style.display=PROD[t]?"block":"none";
+ el("upBtn").style.display=UPGRADE_COST[t]?"block":"none";
  el("demolishBtn").style.display=t>0?"block":"none";
  if(el("buildPanel").style.display!="block")menuAt=performance.now();
  el("buildPanel").style.display="block";
  drawBuildMenu();
 }
-/* cena ulepszenia tego budynku: ta sama formula co dawniej w panelu Zamek */
+/* cena ulepszenia tego budynku (kazdy surowiec osobno razy mnoznik krolestwa) */
 function upgradeInfo(i){
- var p=PROD[s.plots[i]],l=levelAt(i,p[0]),c=cost(l),missing=[];
- p[5].forEach(function(r){if(s[r]<c)missing.push((c-s[r])+RES_ICON[r]);});
- return {level:l,cost:c,pay:p[5],missing:missing,
-  price:p[5].map(function(r){return c+" "+RES_ICON[r];}).join(" i ")};
+ var t=s.plots[i],l=window.StoneLevels?StoneLevels.level(s,i):PROD[t]?s[PROD[t][0]]:1,pay={},missing=[],price=[];
+ RES.forEach(function(r,n){
+  if(!UPGRADE_COST[t][n])return;
+  var c=pay[r]=up(UPGRADE_COST[t][n]*l);
+  price.push(c+" "+RES_ICON[r]);
+  if(s[r]<c)missing.push((c-s[r])+RES_ICON[r]);
+ });
+ return {level:l,pay:pay,missing:missing,price:price.join(" i ")};
+}
+/* co daje poziom budynku bez zbioru recznego (premie produkcji jeszcze nie ma) */
+function upgradeNote(t){
+ if(t==3)return "na razie bez efektu";
+ return "bez premii produkcji · od poziomu "+(window.StoneLevels?StoneLevels.NEXT:10)+" można stawiać kolejny";
 }
 /* odswiezane takze przez draw(), gdy menu jest otwarte */
 function drawBuildMenu(){
  var i=selPlot,t=s.plots[i],p=PROD[t];
- if(!p||el("buildPanel").style.display!="block")return;
- var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
+ if(!t||el("buildPanel").style.display!="block")return;
  var e=window.StoneLevels?StoneLevels.entry(s,i):null;
- el("buildTitle").textContent=BUILDINGS[t-1][0]+(e?" nr "+e.n:"")+" · poziom "+l;
- el("collectBtn").textContent=p[4]+" +"+p[3](i)+p[2]+" · masz "+s.energy+"⚡";
+ var name=BUILDINGS[t-1][0]+(e?" nr "+e.n:"");
+ if(!p)el("buildInfo").textContent=BUILDINGS[t-1][1]+(t==3?" · "+tavernInfo():"");
+ if(!UPGRADE_COST[t]){el("buildTitle").textContent=name;return;}
+ var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
+ el("buildTitle").textContent=name+" · poziom "+l;
+ if(p)el("collectBtn").textContent=p[4]+" +"+p[3](i)+p[2]+" · masz "+s.energy+"⚡";
  var b=el("upBtn");
  b.disabled=!e||l>=max;
  if(l>=max)b.textContent="⭐ Poziom "+l+" · maksimum";
  else if(!e)b.textContent="Ulepszanie chwilowo niedostępne · odśwież grę";
- else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · zbiór +"+up(l+1+bonus(t==7?1:t==8?0:2))+p[2]+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
+ else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · "+(p?"zbiór +"+up(l+1+bonus(t==7?1:t==8?0:2))+p[2]:upgradeNote(t))+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
 }
 function bindPlot(i){
  var b=el("plot"+i);
@@ -150,11 +170,11 @@ el("collectBtn").addEventListener("click",function(e){
 });
 el("upBtn").addEventListener("click",function(){
  var t=s.plots[selPlot];
- if(!PROD[t]||!window.StoneLevels||menuFresh())return;
+ if(!UPGRADE_COST[t]||!window.StoneLevels||menuFresh())return;
  var u=upgradeInfo(selPlot);
  if(u.missing.length)el("msg").textContent="Brakuje "+u.missing.join(" i ")+" na ulepszenie";
  else if(StoneLevels.upgrade(s,selPlot)){
-  u.pay.forEach(function(r){s[r]-=u.cost;});
+  for(var r in u.pay)s[r]-=u.pay[r];
   el("msg").textContent=BUILDINGS[t-1][0]+" poziom "+(u.level+1);
  }
  save();draw();
@@ -162,7 +182,7 @@ el("upBtn").addEventListener("click",function(){
 for(var bi=0;bi<BUILD_ORDER.length;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
   var j=BUILD_ORDER[n],b=BUILDINGS[j],free=isFreeBuild(j);
-  if(countBuilding(j+1)>=buildLimit(j+1,s.lvl))return;
+  if(countBuilding(j+1)>=buildLimit(j+1,s.lvl)||blockedBy(j+1))return;
   var pw=up(b[2]),ps=up(b[3]),pf=up(b[4]);
   if(free||(s.wood>=pw&&s.stone>=ps&&s.food>=pf)){
    if(!free){s.wood-=pw;s.stone-=ps;s.food-=pf;}
