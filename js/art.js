@@ -119,7 +119,10 @@ var PLOT_ART={
 4:bsvg(shadow(50,88,44)+'<ellipse cx="50" cy="72" rx="42" ry="17" fill="url(#stone)"/><ellipse cx="50" cy="69" rx="32" ry="11" fill="#d9b879"/>'+[14,32,68,86].map(function(x){return R(x-3,44,6,28,G("stone"));}).join("")+flag(14,44,"#d63a2f")+flag(78,44,"#2474d6")+'<path d="M36 72L64 38M64 72L36 38" stroke="#e8eef7" stroke-width="5" stroke-linecap="round"/><path d="M33 62l12 12M67 62l-12 12" stroke="#c8890f" stroke-width="5" stroke-linecap="round"/>'),
 5:bsvg(house(18,86,64,38,"marble","blue")+C(50,36,11,"#fff")+R(47,29,6,14,"#d63a2f")+R(43,33,14,6,"#d63a2f")),
 6:bsvg(shadow(50,90,44)+R(16,48,68,38,G("marble"))+P('10,48 50,22 90,48',G("gold"))+[22,36,58,72].map(function(x){return R(x,50,7,34,G("marble"),2)+R(x-1,48,9,3,"#c8890f");}).join("")+door(44,86,12,24)+R(10,84,80,6,G("stone"))+flag(50,26,"#7b45d6",.8)),
-10:bsvg(wallRow(14,86,72,30)+tower(6,88,18,46,"stone","blue",1)+tower(76,88,18,46,"stone","blue",1))
+10:bsvg(wallRow(14,86,72,30)+tower(6,88,18,46,"stone","blue",1)+tower(76,88,18,46,"stone","blue",1)),
+11:bsvg(shadow(50,90,44)+R(18,42,5,46,"#6e4524")+R(77,42,5,46,"#6e4524")+P('8,44 20,20 80,20 92,44',G("red"))+[24,48,72].map(function(x){return P(x+',20 '+(x+10)+',20 '+(x+12)+',44 '+(x-2)+',44',"#fff");}).join("")+R(14,62,72,26,G("wood"),3)+C(30,58,8,"#d63a2f")+C(46,58,8,"#f0a830")+C(62,58,8,"#6fae3a")+R(68,48,12,14,G("gold"),2)),
+12:bsvg(house(18,86,64,36,"wood","thatch")+R(38,58,24,28,"#4a2c14",2)+R(40,62,20,3,"#5b6170")+R(40,76,20,3,"#5b6170")+C(50,70,4,G("gold"))+R(8,70,16,16,G("wood"),2)+R(76,72,16,14,G("wood"),2)),
+13:bsvg(shadow(50,90,44)+P('10,86 50,28 90,86',G("red"))+P('36,86 50,50 64,86',"#4a2c14")+R(48,12,3,20,"#4a2c14")+flag(51,14,"#2474d6",.8)+'<path d="M12 46L30 86M88 46L70 86" stroke="#8a93a5" stroke-width="3" stroke-linecap="round"/>')
 };
 return {ERAS:ERAS,era:era,landmarkSrc:landmarkSrc,smallSrc:smallSrc,sceneFull:sceneFull,PLOT_ART:PLOT_ART};
 })();

@@ -10,7 +10,10 @@ var BUILDINGS=[
 ["⛏️ Kopalnia","klikasz i zbierasz kamień, +5🪨 co minutę",20,20,0],
 ["🪓 Tartak","klikasz i zbierasz drewno, +5🪵 co minutę",20,20,0],
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
-["🧱 Mur","obrona +5",60,60,0]
+["🧱 Mur","obrona +5",60,60,0],
+["🏪 Targowisko","handel nadwyżkami w przyszłości (jeszcze niedostępny)",50,50,0],
+["🗄️ Schowek","przyszłe powiększenie magazynu (jeszcze bez efektu)",60,60,0],
+["🏕️ Koszary","przyszły rozwój armii (jeszcze bez efektu), osobne od Koszar w Zamku",80,80,100]
 ];
 var BUILD_ORDER=[6,7,8,0,1,4,2,5,3,9];
 var BUILD_IMG={
