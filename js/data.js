@@ -10,7 +10,11 @@ var BUILDINGS=[
 ["⛏️ Kopalnia","klikasz i zbierasz kamień, +5🪨 co minutę",20,20,0],
 ["🪓 Tartak","klikasz i zbierasz drewno, +5🪵 co minutę",20,20,0],
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
-["🧱 Mur","obrona +5",60,60,0]
+["🧱 Mur","obrona +5",60,60,0],
+/* wersja awaryjna: budynki z nowszej wersji sa tylko pokazywane (brak ich w BUILD_ORDER) */
+["🏪 Targowisko","z nowej wersji gry",100,100,100],
+["🗄️ Schowek","z nowej wersji gry",100,100,0],
+["🏕️ Koszary","z nowej wersji gry",80,80,100]
 ];
 var BUILD_ORDER=[6,7,8,0,1,4,2,5,3,9];
 var BUILD_IMG={

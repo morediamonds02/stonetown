@@ -53,6 +53,9 @@ function drawPlots(){
    if(t==9)lvl=s.farm+" ";
    seen[t]=1;
   }
+  /* zapis z poziomami budynkow: kazdy budynek pokazuje swoj poziom */
+  var own=window.StoneLevels&&StoneLevels.entry(s,i);
+  if(own&&t!=1&&t!=11)lvl=own.l+" ";
   var sig=t+"|"+lvl+"|"+(BUILD_IMG[t]&&BUILD_IMG[t].length>200?"p":"");
   if(b.dataset.sig==sig)continue;
   b.dataset.sig=sig;
@@ -79,12 +82,15 @@ function openBuild(i){
   else if(max<Infinity)el("bld"+n).textContent=b[0]+" "+have+"/"+max+" · "+b[1]+" · "+price;
  }
  if(t==3)el("buildTitle").textContent+=" · "+tavernInfo();
+ var own=window.StoneLevels&&StoneLevels.entry(s,i);
+ if(own&&t!=1&&t!=11)el("buildTitle").textContent+=" · poziom "+own.l;
  var cb=el("collectBtn");
  if(t==7){cb.style.display="block";cb.textContent="⛏️ Zbierz kamień +"+yieldStone()+"🪨 · poziom "+s.mine;}
  else if(t==8){cb.style.display="block";cb.textContent="🪓 Zbierz drewno +"+yieldWood()+"🪵 · poziom "+s.mill;}
  else if(t==9){cb.style.display="block";cb.textContent="🌾 Zbierz zboże +"+yieldFood()+"🌾 · poziom "+s.farm;}
  else cb.style.display="none";
- el("demolishBtn").style.display=t>0?"block":"none";
+ /* budynkow z nowej wersji nie mozna tu postawic od nowa, wiec nie wolno ich burzyc */
+ el("demolishBtn").style.display=t>0&&t<=10?"block":"none";
  el("buildPanel").style.display="block";
 }
 function bindPlot(i){

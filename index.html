@@ -96,7 +96,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="gemsBtn">💎 <span id="rGems">0</span></button>
 <button id="shareBtn">📤 Zaproś</button>
 </div>
-<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 73<br><span id="atkInfo"></span>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja awaryjna 8.0<br><span id="atkInfo"></span>
 <div class="barbg"><div class="bar" id="energyBar"></div></div></div>
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
@@ -162,13 +162,14 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
-<script src="js/save.js?v=73"></script>
-<script src="js/data.js?v=74"></script>
+<script src="js/save.js?v=90"></script>
+<script src="js/levels.js?v=90"></script>
+<script src="js/data.js?v=90"></script>
 <script src="js/economy.js?v=73"></script>
 <script src="js/progress.js?v=77"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
-<script src="js/buildings.js?v=74"></script>
+<script src="js/buildings.js?v=90"></script>
 <script>
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 var loaded=StoneSave.load(),old=loaded.raw;
@@ -194,6 +195,8 @@ if(!old){
  s.owned=["7,7","6,7","7,8","10,3","12,2"];
  s.nick="StoneKing";s.color="#2471a3";
 }
+/* poziomy budynkow tylko dla zapisow, ktore juz je maja; starsze zapisy zostaja bez zmian */
+if(window.StoneLevels&&s.bld&&loaded.data)StoneLevels.init(s,loaded);
 var refName="",refBonusMsg="";
 try{
  refName=new URLSearchParams(location.search).get("ref")||"";
@@ -607,6 +610,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 })();
 </script>
 <script src="wojna.js?v=71"></script>
+<script src="js/zapas.js?v=90"></script>
 <style>
 #xpBar{position:absolute;top:4px;left:8px;right:8px;height:34px;z-index:71;background:rgba(15,20,32,.92);border:1px solid #ffd968;border-radius:12px;color:#fff;padding:3px 10px;text-align:left}
 #xpBar div{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;white-space:nowrap}
@@ -631,7 +635,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 #lvlModal img{width:100%;border-radius:12px}
 #lvlModal button{width:100%;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
 </style>
-<script src="js/art.js?v=73"></script>
+<script src="js/art.js?v=90"></script>
 <script>
 (function(){
 var ERAS=CityArtKit.ERAS,era=CityArtKit.era,landmarkSrc=CityArtKit.landmarkSrc,smallSrc=CityArtKit.smallSrc,sceneFull=CityArtKit.sceneFull,PLOT_ART=CityArtKit.PLOT_ART;
@@ -795,6 +799,7 @@ for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
 setInterval(function(){if(panel.style.display=="block"&&document.activeElement.tagName!="INPUT"&&(left("car")||left("siege")||left("mag")))renderCity();showLevel();},1000);
 window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
 initQuests();
+initZapas();
 save();draw();
 })();
 </script>
