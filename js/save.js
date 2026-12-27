@@ -5,12 +5,14 @@
      stonetown3.session   stan z początku ostatniego uruchomienia
      stonetown3.v72       pierwszy zapis sprzed wersjonowania (nigdy nie nadpisywany)
      stonetown3.preimport stan sprzed importu lub przywrócenia kopii
-     stonetown3.broken    uszkodzony zapis, nietknięty */
+     stonetown3.broken    uszkodzony zapis, nietknięty
+     stonetown3.przed-8-0 pierwszy poprawny zapis widziany przez wersję 8.0, sprzed jakichkolwiek
+                          zmian (nigdy nie nadpisywany ani nie usuwany) */
 window.StoneSave=(function(){
 "use strict";
 var KEY="stonetown3",VERSION=1,MAX_TEXT=200000;
-var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame"};
-var COPIES=[["bak","Ostatnia kopia"],["session","Początek ostatniej gry"],["pre","Stan sprzed importu"],["legacy","Zapis sprzed aktualizacji"]];
+var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame",first:KEY+".przed-8-0"};
+var COPIES=[["bak","Ostatnia kopia"],["session","Początek ostatniej gry"],["pre","Stan sprzed importu"],["legacy","Zapis sprzed aktualizacji"],["first","Zapis sprzed 8.0"]];
 var locked=false,epoch=null,warned=false;
 
 function get(k){return localStorage.getItem(k);}
@@ -94,6 +96,7 @@ function load(){
   locked=true;put(K.broken,raw);recovery(raw,r.error);
   return {raw:raw,data:null};
  }
+ if(get(K.first)===null)put(K.first,raw); /* surowy tekst, przed wszelkimi zmianami */
  if(r.data.saveVersion===undefined&&get(K.legacy)===null)put(K.legacy,raw);
  put(K.session,raw);
  return {raw:raw,data:r.data};
