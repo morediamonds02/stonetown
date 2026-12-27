@@ -1,4 +1,4 @@
-/* Stone Town - rozwoj krolestwa (etap 6): limity budynkow, Tawerna i zadania.
+/* Stone Town - rozwoj krolestwa (etap 6): limity budynkow, Tawerna, zadania i osiagniecia.
    Uzywa globali: s, el, save, draw, countBuilding, BUILDINGS i produceOnline (economy.js).
    initQuests() wywoluje index.html po zdefiniowaniu addXP.
    Nowe dane trzyma w jednym polu zapisu: s.prog. */
@@ -137,22 +137,89 @@ function questReward(q){
  var xp=q[5]&&s.lvl<100?Math.round(q[5]*(1+(s.lvl-1)*.05)):0;
  return "+"+q[3]+" 🌾 🪵 🪨"+(q[4]?" · +"+q[4]+" 💎":"")+(xp?" · +"+xp+" XP":"");
 }
+/* ===== Osiagniecia (etap 6C): 5 kategorii po 3 progi, nagrody tylko w diamentach ===== */
+/* klucz identyfikatora, nazwa, postep, progi */
+var ACH=[
+["bud","🏘️ Budynki",function(){return builtCount();},[10,20,35]],
+["poz","⭐ Poziom królestwa",function(){return s.lvl;},[10,20,30]],
+["pola","🗺️ Zdobyte pola",function(){return s.owned.length;},[10,20,40]],
+["prod","⚒️ Suma poziomów Kopalni, Tartaku i Farmy",function(){return s.mine+s.mill+s.farm;},[15,30,60]],
+["recz","✋ Ręcznie zebrane surowce",function(){return manualTotal();},[1000,10000,50000]]
+];
+var ACH_GEMS=[3,5,10];
+function achId(a,i){return "a-"+a[0]+"-"+(i+1);}
+/* ręczne zbiory (klikanie i bąbelki), liczone od wdrożenia */
+function manualTotal(){
+ var p=progState();
+ if(!(p.recz>=0&&p.recz<=1e15))p.recz=0;
+ return p.recz;
+}
+function addManual(n){var v=manualTotal();if(n>0)s.prog.recz=v+n;}
+/* najnizszy nieodebrany prog kategorii (3 = wszystko odebrane) */
+function achTier(a){
+ var c=claimedList(),i=0;
+ while(i<3&&c.indexOf(achId(a,i))>=0)i++;
+ return i;
+}
+function achReady(a){var i=achTier(a);return i<3&&a[2]()>=a[3][i];}
+/* odbiera tylko najnizszy nieodebrany, osiagniety prog o podanym id */
+function claimAch(id){
+ for(var k=0;k<ACH.length;k++){
+  var a=ACH[k],i=achTier(a);
+  if(i<3&&achId(a,i)===id&&achReady(a)){
+   claimedList().push(id);s.gems+=ACH_GEMS[i];
+   el("msg").textContent="🏆 Osiągnięcie: "+a[1]+" · +"+ACH_GEMS[i]+"💎";
+   save();draw();
+   return true;
+  }
+ }
+ return false;
+}
 function initQuests(){
+ /* klikniecie w Kopalnie, Tartak lub Farme; licznik przed zapisem w mine() */
+ var baseMine=mine;
+ mine=function(kind,label,amount,ev){if(s.energy>=1)addManual(amount);baseMine(kind,label,amount,ev);};
  var panel=document.createElement("div");panel.className="panel";panel.id="questPanel";el("map").appendChild(panel);
  ["pointerdown","pointermove","pointerup"].forEach(function(n){panel.addEventListener(n,function(e){e.stopPropagation();});});
  var open=document.createElement("button");open.id="questBtn";el("sideInfo").appendChild(open);
- var shown="";
+ var shown="",tab="q";
  function add(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;panel.appendChild(e);return e;}
  function close(){panel.style.display="none";}
  function render(){
   var q=currentQuest(),p=q?q[2]():[0,0];
-  open.textContent=q&&questReady(q)?"📜 Odbierz!":"📜 Zadania";
+  var qr=!!q&&questReady(q),ar=ACH.some(achReady);
+  open.textContent=qr||ar?"📜 Odbierz!":"📜 Zadania";
   if(panel.style.display!="block"){shown="";return;}
-  var sig=(q?q[0]:"-")+"|"+p+"|"+s.lvl;
+  var sig=tab+"|"+(q?q[0]:"-")+"|"+p+"|"+s.lvl+"|"+ACH.map(function(a){return achTier(a)+":"+a[2]();});
   if(sig==shown)return;
   shown=sig;
   var top=panel.scrollTop,done=claimedList();
   panel.innerHTML="";
+  [["q","📜 Zadania"+(qr?" ❗":"")],["a","🏆 Osiągnięcia"+(ar?" ❗":"")]].forEach(function(x){
+   var t=add("button",x[1],x[0]==tab?"on":"");t.id="tab-"+x[0];
+   t.addEventListener("click",function(){tab=x[0];shown="";render();panel.scrollTop=0;});
+  });
+  if(tab=="a")renderAch();else renderQuests(q,p,done);
+  add("button","❌ Zamknij").addEventListener("click",close);
+  panel.scrollTop=top;
+ }
+ function renderAch(){
+  var total=0;ACH.forEach(function(a){total+=achTier(a);});
+  add("h3","🏆 Osiągnięcia · "+total+"/15");
+  ACH.forEach(function(a){
+   var i=achTier(a),v=a[2]();
+   add("h4",a[1]);
+   add("p",a[3].map(function(g,j){return (j<i?"✅ ":v>=g?"🎁 ":"🔒 ")+g+" ("+ACH_GEMS[j]+"💎)";}).join("  "));
+   if(i<3){
+    var r=v>=a[3][i];
+    var b=add("button",r?"🎁 Odbierz +"+ACH_GEMS[i]+"💎":"⏳ "+Math.min(v,a[3][i])+" / "+a[3][i],r?"ready":"lk");
+    b.id="claim-"+a[0];b.disabled=!r;
+    b.addEventListener("click",function(){claimAch(achId(a,i));});
+   }
+  });
+  add("p","Ręczne zbiory to klikanie i bąbelki, liczone od tej aktualizacji.");
+ }
+ function renderQuests(q,p,done){
   var n=QUESTS.filter(function(x){return done.indexOf(x[0])>=0;}).length;
   add("h3","📜 Zadania rozwojowe · "+n+"/"+QUESTS.length);
   if(q){
@@ -166,8 +233,6 @@ function initQuests(){
    var ok=done.indexOf(x[0])>=0;
    add("p",(ok?"✅ ":x===q?"▶️ ":"🔒 ")+(i+1)+". "+x[1],ok||x===q?"":"lk");
   });
-  add("button","❌ Zamknij").addEventListener("click",close);
-  panel.scrollTop=top;
  }
  open.addEventListener("click",function(){
   ["panel","buildPanel","cityPanel"].forEach(function(id){el(id).style.display="none";});

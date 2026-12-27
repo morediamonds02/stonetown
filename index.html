@@ -165,7 +165,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <script src="js/save.js?v=73"></script>
 <script src="js/data.js?v=74"></script>
 <script src="js/economy.js?v=73"></script>
-<script src="js/progress.js?v=75"></script>
+<script src="js/progress.js?v=76"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
 <script src="js/buildings.js?v=74"></script>
@@ -522,7 +522,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
     b.style.left=plotPos[i][0]+"%";b.style.top=(plotPos[i][1]-2.2)+"%";
     b.addEventListener("click",function(){
      var k=KIND[s.plots[i]];if(!k)return;
-     var n=k[2]()*3;s[k[0]]+=n;if(k[0]=="stone")s.qStone+=n;
+     var n=k[2]()*3;s[k[0]]+=n;addManual(n);if(k[0]=="stone")s.qStone+=n;
      s.bubbleAt[i]=Date.now()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
     });
     el("cityLayer").appendChild(b);bubbles[i]=b;
@@ -619,6 +619,8 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 .plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
 #cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
 #cityPanel .lk,#questPanel .lk{opacity:.5}
+#questPanel h4{margin:12px 0 2px;text-align:center;font-size:14px}
+#questPanel button.on{background:#ffd968;color:#222}
 #cityPanel p,#questPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
 #cityPanel input{width:100%;padding:11px;border-radius:12px;border:1px solid #55637f;background:#0d1119;color:#fff;font-size:15px}
 .bottom button.lockd{opacity:.45}
