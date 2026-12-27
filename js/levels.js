@@ -1,5 +1,5 @@
 /* Stone Town - indywidualne poziomy budynkow (7A: dane i migracja; 7B: poziomy Kopalni, Tartaku i Farmy;
-   7C: poziomy pozostalych budynkow poza Domem i zasada poziomu 10).
+   7C: poziomy pozostalych budynkow poza Domem i Targowiskiem, takze Schowka i Koszar i zasada poziomu 10).
    Nowe dane sa w jednym polu zapisu, s.bld:
      p      {numer pola: {t: typ, n: numer budynku w typie, l: poziom}}
      keep   {"typ-numer": poziom}  poziomy budynkow zburzonych (albo jeszcze niepostawionych)
@@ -9,7 +9,7 @@
    Ladowac zaraz po save.js; StoneLevels.init() wywoluje index.html przed produkcja offline. */
 window.StoneLevels=(function(){
 "use strict";
-var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"},MAX=30,NEXT=10,NO_LEVEL={1:1};
+var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"},MAX=30,NEXT=10,NO_LEVEL={1:1,11:1};
 var active=false;
 
 function isObj(o){return !!o&&typeof o=="object"&&!Array.isArray(o);}
@@ -24,11 +24,11 @@ function clean(s){
  if(!isObj(b.mirror))b.mirror={};
  Object.keys(b.p).forEach(function(i){
   var e=b.p[i];
-  if(!/^\d{1,3}$/.test(i)||!isObj(e)||!(e.t>=1&&e.t<=10&&e.t%1===0)||!isLvl(e.n)||!isLvl(e.l)||used[e.t+"-"+e.n])delete b.p[i];
+  if(!/^\d{1,3}$/.test(i)||!isObj(e)||!(e.t>=1&&e.t<=13&&e.t%1===0)||!isLvl(e.n)||!isLvl(e.l)||used[e.t+"-"+e.n])delete b.p[i];
   else used[e.t+"-"+e.n]=1;
  });
  Object.keys(b.keep).forEach(function(k){
-  if(!/^([1-9]|10)-\d{1,3}$/.test(k)||!isLvl(b.keep[k]))delete b.keep[k];
+  if(!/^([1-9]|1[0-3])-\d{1,3}$/.test(k)||!isLvl(b.keep[k]))delete b.keep[k];
  });
 }
 /* najnizszy wolny numer budynku danego typu */

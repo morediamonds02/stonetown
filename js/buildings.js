@@ -123,7 +123,7 @@ function drawBuildMenu(){
  if(!t||el("buildPanel").style.display!="block")return;
  var e=window.StoneLevels?StoneLevels.entry(s,i):null;
  var name=BUILDINGS[t-1][0]+(e?" nr "+e.n:"");
- if(!p)el("buildInfo").textContent=BUILDINGS[t-1][1]+(t==3?" · "+tavernInfo():"");
+ if(!p)el("buildInfo").textContent=BUILDINGS[t-1][1]+(t==3?" · "+tavernInfo():"")+(t==1?" · nie można już budować nowych Domów, zburzonego nie odbudujesz":"");
  if(!UPGRADE_COST[t]){el("buildTitle").textContent=name;return;}
  var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
  el("buildTitle").textContent=name+" · poziom "+l;

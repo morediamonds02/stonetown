@@ -13,9 +13,12 @@ var LIMITS={
 7:[[1,2],[6,3],[12,4],[18,5],[24,6]],
 8:[[1,2],[6,3],[12,4],[18,5],[24,6]],
 9:[[1,2],[6,3],[12,4],[18,5],[24,6]],
-10:[[1,Infinity]]
+10:[[1,Infinity]],
+11:[[3,1]],
+12:[[6,1],[12,2],[18,3],[24,4]],
+13:[[9,1],[18,2],[27,3]]
 };
-var GROW={1:1,2:1,7:1,8:1,9:1};
+var GROW={1:1,2:1,7:1,8:1,9:1,12:1};
 function buildLimit(type,lvl){
  var n=0;
  LIMITS[type].forEach(function(r){if(lvl>=r[0])n=r[1];});
@@ -28,7 +31,7 @@ function nextLimitLevel(type,lvl){
  return 0;
 }
 function unlockNews(from,to){
- return [1,2,5,3,6].filter(function(t){var l=LIMITS[t][0][0];return l>from&&l<=to;})
+ return [11,2,12,5,13,3,6].filter(function(t){var l=LIMITS[t][0][0];return l>from&&l<=to;})
   .map(function(t){return "🔓 Nowy budynek: "+BUILDINGS[t-1][0];});
 }
 
@@ -95,7 +98,7 @@ function upTo(v,max){return Math.min(v,max);}
 var QUESTS=[
 ["q01","Postaw Kopalnię, Tartak i Farmę",function(){return [[7,8,9].filter(function(t){return countBuilding(t)>0;}).length,3];},40,0,50],
 ["q02","Osiągnij poziom 3",function(){return [s.lvl,3];},60,2,50],
-["q03","Postaw Dom",function(){return [countBuilding(1),1];},80,0,50],
+["q03","Postaw Targowisko",function(){return [countBuilding(1)||countBuilding(11)?1:0,1];},80,0,50],
 ["q04","Ulepsz Kopalnię do poziomu 5",function(){return [s.mine,5];},100,2,50],
 ["q05","Osiągnij poziom 6",function(){return [s.lvl,6];},120,0,50],
 ["q06","Postaw Skrytkę",function(){return [countBuilding(2),1];},140,3,50],

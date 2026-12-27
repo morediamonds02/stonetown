@@ -28,7 +28,7 @@ function problem(o){
  }
  var core=["stone","wood","food"];
  for(var i=0;i<core.length;i++)if(o[core[i]]!==null&&!isNum(o[core[i]]))return "brak surowców w zapisie";
- if(o.plots!==undefined&&!(Array.isArray(o.plots)&&o.plots.every(function(t){return t===null||(t>=0&&t<=10&&t%1===0);})))return "błędna lista budynków";
+ if(o.plots!==undefined&&!(Array.isArray(o.plots)&&o.plots.every(function(t){return t===null||(t>=0&&t<=13&&t%1===0);})))return "błędna lista budynków";
  if(o.owned!==undefined&&!(Array.isArray(o.owned)&&o.owned.every(function(t){
   var m=typeof t=="string"&&/^(\d{1,2}),(\d{1,2})$/.exec(t);return !!m&&+m[1]<15&&+m[2]<15;})))return "błędna lista pól";
  if(o.cities!==undefined&&o.cities!==null&&!(Array.isArray(o.cities)&&o.cities.every(function(c){return !!c&&typeof c=="object";})))return "błędne dane dzielnic";
