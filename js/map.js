@@ -2,6 +2,7 @@
    Uzywa globali: s, el, save, draw, myDefense. initWorldMap() wywoluje glowny skrypt index.html. */
 var MW=15,MH=15,terrain=[],sel=null,offX=0,offY=60,zoom=0.9,drag=null,moved=0;
 var mapImg=new Image(),cv;
+var HOME="7,7"; /* zamek startowy gracza */
 var names=["Las 🌲","Góry ⛰️","Pole 🌾","Królestwo 🏰"];
 var bonusTxt=["+1🪵 za klik","+1🪨 za klik","+1🌾 za klik","obcy zamek"];
 var defense={"10,3":8,"3,11":12,"12,2":16,"11,12":20};
@@ -32,6 +33,14 @@ function drawWorld(){
   if(terrain[y][x]==3){c.font=(zoom>0.55?24:15)+"px Arial";c.textAlign="center";c.fillText("🏰",cx,cy+7);}
   if(sel&&sel[0]==x&&sel[1]==y){c.beginPath();c.moveTo(cx,cy-th/2);c.lineTo(cx+tw/2,cy);c.lineTo(cx,cy+th/2);c.lineTo(cx-tw/2,cy);c.closePath();c.strokeStyle="#fff2a6";c.lineWidth=3;c.stroke();c.lineWidth=1;}
  }
+ /* podpisy wlasnych zamkow: po wszystkich polach, zeby nic ich nie zakrylo */
+ c.font="bold 11px Arial";c.textAlign="center";c.lineWidth=3;c.strokeStyle="#0a101a";c.fillStyle="#ffe27a";
+ for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){
+  if(terrain[y][x]!=3||!(x+","+y==HOME||isOwned(x,y)))continue;
+  var q=center(x,y),txt=x+","+y==HOME?"TWÓJ ZAMEK":"TWÓJ";
+  c.strokeText(txt,q[0],q[1]+19);c.fillText(txt,q[0],q[1]+19);
+ }
+ c.lineWidth=1;
  c.fillStyle="rgba(10,16,26,0.75)";c.fillRect(0,0,cv.width,82);
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
@@ -63,7 +72,10 @@ cv.addEventListener("pointerup",function(e){
  var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,best=null,bd=1e9;
  for(var y=0;y<MH;y++)for(var x=0;x<MW;x++){var p=center(x,y);var d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=[x,y];}}
  if(bd<tileW()*0.6){sel=best;var t=terrain[best[1]][best[0]],key=best[0]+","+best[1];
-  if(t==3&&!isOwned(best[0],best[1])){
+  if(t==3&&(key==HOME||isOwned(best[0],best[1]))){
+   el("tileInfo").textContent=key==HOME?"🏰 Twój zamek ("+nickText()+") · stolica Twojego królestwa":"🏰 Twój zdobyty zamek · pole "+key;
+   el("captureBtn").textContent="⚔️ Zajmij pole: 5⚡ i 10🌾";
+  }else if(t==3){
    el("tileInfo").textContent="Obcy zamek 🏰 · obrona "+defense[key]+" · Twoja armia "+s.army+"⚔️ · łup "+(defense[key]*5)+" każdego surowca i +10💎";
    el("captureBtn").textContent="⚔️ ATAKUJ ZAMEK";
   }else{
