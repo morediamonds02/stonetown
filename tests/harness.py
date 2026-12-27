@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # starsze wydania, z ktorymi sprawdzamy zgodnosc zapisu (pobierane z historii gita)
 VERSIONS = {"main": "15ee8057253c3f2c13086c823ed5b1f5e32b009f",   # opublikowana (etap 6)
+            "awaryjna": "etap-8-0-awaryjna",  # main + odczyt nowych zapisow
             "v72": "origin/kopia-v72",
             "v73": "origin/kopia-v73"}
 T0 = datetime.datetime(2026, 6, 10, 12, 0, 0)
@@ -38,6 +39,8 @@ class Env:
         if ref is None:  # biezace pliki robocze
             shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "tests", "__pycache__"))
             return
+        if subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "-q", ref], capture_output=True).returncode:
+            ref = "origin/" + ref
         data = subprocess.run(["git", "-C", REPO, "archive", ref], capture_output=True, check=True).stdout
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             tar.extractall(dst, filter="data")
