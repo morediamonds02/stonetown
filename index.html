@@ -162,13 +162,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
-<script src="js/save.js?v=88"></script>
+<script src="js/save.js?v=89"></script>
 <script src="js/levels.js?v=4"></script>
 <script src="js/data.js?v=85"></script>
 <script src="js/economy.js?v=85"></script>
 <script src="js/storage.js?v=2"></script>
 <script src="js/progress.js?v=82"></script>
-<script src="js/map.js?v=73"></script>
+<script src="js/map.js?v=89"></script>
 <script src="js/citymap.js?v=73"></script>
 <script src="js/buildings.js?v=85"></script>
 <script>
@@ -199,7 +199,7 @@ if(!old){
 if(window.StoneLevels)StoneLevels.init(s,loaded); /* bez levels.js gra dziala jak dotad */
 var refName="",refBonusMsg="";
 try{
- refName=new URLSearchParams(location.search).get("ref")||"";
+ refName=StoneSave.name(new URLSearchParams(location.search).get("ref")||"");
  if(refName&&!s.refClaimed&&!old){
   s.refClaimed=1;s.gems+=20;s.food+=50;
   refBonusMsg="🎁 Bonus od "+refName+": +20💎 +50🌾. Zmień nick w panelu Zamek!";
@@ -280,14 +280,17 @@ function attackRival(i){
  save();draw();
 }
 window.attackRival=attackRival;
+/* nick i nazwy z zapisu do pokazania na ekranie */
+function nickText(){return StoneSave.name(s.nick)||"StoneKing";}
+function rivalText(v){return StoneSave.name(v,24);}
 function drawRanking(){
  var daySeed=new Date().getDate()*37+new Date().getMonth()*101;
  var list=RIVALS.map(function(b,i){return [b[0],b[1]+((daySeed*(i+3))%180)-(s.rivalPenalty[b[0]]||0),0,i];});
- list.push([s.nick+" 🏰",myScore(),1,-1]);
+ list.push([nickText()+" 🏰",myScore(),1,-1]);
  list.sort(function(a,b){return b[1]-a[1];});
  var medals=["🥇","🥈","🥉","4.","5.","6.","7."],html="";
  for(var i=0;i<list.length;i++){
-  var label=medals[i]+" "+list[i][0]+" · "+list[i][1]+" pkt";
+  var label=medals[i]+" "+StoneSave.esc(list[i][0])+" · "+list[i][1]+" pkt";
   if(list[i][2])label="<b style='color:#ffd968'>"+label+"</b>";
   html+="<div class='rankRow'><span>"+label+"</span>";
   if(!list[i][2]){
@@ -316,10 +319,10 @@ function draw(){
  el("rEnergyMax").textContent=maxEnergy();el("rEnergyMax2").textContent=maxEnergy();
  el("energyBar").style.width=Math.min(100,s.energy*100/maxEnergy())+"%";
  el("atkShort").textContent=fmtTime(s.nextAtk-Date.now());
- el("atkInfo").textContent="⚔️ "+s.atkRival+" atakuje za "+fmtTime(s.nextAtk-Date.now())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
- el("nickBtn").textContent="👑 "+s.nick+" · kliknij, aby zmienić nick";
+ el("atkInfo").textContent="⚔️ "+rivalText(s.atkRival)+" atakuje za "+fmtTime(s.nextAtk-Date.now())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
+ el("nickBtn").textContent="👑 "+nickText()+" · kliknij, aby zmienić nick";
  if(s.revenge){el("revengeBtn").style.display="block";
-  el("revengeBtn").textContent="🔥 ZEMSTA na "+s.revenge+" · jego obrona "+s.revengeDef+" · Twoja armia "+s.army+"⚔️";}
+  el("revengeBtn").textContent="🔥 ZEMSTA na "+rivalText(s.revenge)+" · jego obrona "+s.revengeDef+" · Twoja armia "+s.army+"⚔️";}
  else el("revengeBtn").style.display="none";
  if(s.bossHp>0)el("bossBtn").textContent="🐉 SMOK · życie "+s.bossHp+" · ATAKUJ armią "+s.army+"⚔️";
  else el("bossBtn").textContent="🐉 Smok pokonany · następny za "+fmtTime(s.bossAt-Date.now());
@@ -343,8 +346,8 @@ el("energyBtn").addEventListener("click",togglePop);
 el("atkBtn").addEventListener("click",togglePop);
 el("gemsBtn").addEventListener("click",function(){openPanel();});
 function shareGame(){
- var link="https://morediamonds02.github.io/stonetown/?ref="+encodeURIComponent(s.nick);
- var text="🏰 Gram w Stone Town jako "+s.nick+" i mam "+myScore()+" pkt! Zbuduj swoje królestwo, zdobywaj zamki na mapie i spróbuj mnie dogonić. Z mojego linku dostajesz na start +20💎 i +50🌾: "+link;
+ var link="https://morediamonds02.github.io/stonetown/?ref="+encodeURIComponent(nickText());
+ var text="🏰 Gram w Stone Town jako "+nickText()+" i mam "+myScore()+" pkt! Zbuduj swoje królestwo, zdobywaj zamki na mapie i spróbuj mnie dogonić. Z mojego linku dostajesz na start +20💎 i +50🌾: "+link;
  if(navigator.share){
   navigator.share({title:"Stone Town",text:text,url:link}).catch(function(){});
  }else if(navigator.clipboard){
@@ -400,8 +403,9 @@ el("bossBtn").addEventListener("click",function(){
  save();draw();
 });
 el("nickBtn").addEventListener("click",function(){
- var n=prompt("Wpisz nick królestwa:",s.nick);
- if(n&&n.trim()){s.nick=n.trim().slice(0,16);el("msg").textContent="👑 "+s.nick;save();draw();}
+ var n=prompt("Wpisz nick królestwa:",nickText());
+ var v=StoneSave.name((n||"").trim());
+ if(v){s.nick=v;el("msg").textContent="👑 "+v;save();draw();}
 });
 function setColor(c,label){s.color=c;el("msg").textContent="Kolor królestwa: "+label;save();draw();}
 el("cGold").addEventListener("click",function(){setColor("#c9a227","złoty 🟡");});
@@ -643,7 +647,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  offline();save();draw();
 })();
 </script>
-<script src="wojna.js?v=71"></script>
+<script src="wojna.js?v=89"></script>
 <style>
 #xpBar{position:absolute;top:4px;left:8px;right:8px;height:34px;z-index:71;background:rgba(15,20,32,.92);border:1px solid #ffd968;border-radius:12px;color:#fff;padding:3px 10px;text-align:left}
 #xpBar div{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;white-space:nowrap}
@@ -769,8 +773,8 @@ rynek:function(){
 },
 arena:function(){note("Koszary ulepszysz w panelu Zamek, a Arenę postawisz na polu. Przycisk Bitwa jest otwarty.");},
 klan:function(){
- note(s.clan?"Klan: "+s.clan:"Załóż własny klan (na razie tylko na tym telefonie).");
- btn(s.clan?"✏️ Zmień nazwę klanu":"🛡️ Załóż klan",function(){var n=prompt("Nazwa klanu:",s.clan||"");if(n&&n.trim())s.clan=n.trim().slice(0,18);});
+ note(s.clan?"Klan: "+StoneSave.name(s.clan,18):"Załóż własny klan (na razie tylko na tym telefonie).");
+ btn(s.clan?"✏️ Zmień nazwę klanu":"🛡️ Załóż klan",function(){var n=prompt("Nazwa klanu:",s.clan||"");var v=StoneSave.name((n||"").trim(),18);if(v)s.clan=v;});
  var done=s.clanDay==today();
  btn(done?"✅ Zbiórka klanu odebrana":"🤝 Zbiórka klanu: +"+up(40)+" każdego",function(){s.clanDay=today();var a=up(40);s.food+=a;s.wood+=a;s.stone+=a;addXP(40);say("Klan przyniósł po "+a);},done||!s.clan);
 },
@@ -821,7 +825,7 @@ var oldDraw=draw;
 draw=function(){
  oldDraw();
  el("rLevel").textContent=s.lvl;
- if(s.lvl>=100)el("nickBtn").textContent="👑 "+s.nick+" · Legenda · kliknij, aby zmienić nick";
+ if(s.lvl>=100)el("nickBtn").textContent="👑 "+nickText()+" · Legenda · kliknij, aby zmienić nick";
  var bb=el("bBattle"),lk=s.lvl<10;
  bb.classList.toggle("lockd",lk);bb.lastChild.textContent=lk?"Bitwa 🔒 poz. 10":"Bitwa";
  el("uBarracks").disabled=lk;if(lk)el("uBarracks").textContent="🔒 🏕️ Koszary · od poziomu 10";

@@ -36,7 +36,7 @@ function drawWorld(){
  c.fillStyle="#f4e8c8";c.font="bold 20px Arial";c.textAlign="left";
  c.fillText("MAPA ŚWIATA",14,30);
  c.font="14px Arial";
- c.fillText(s.nick+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Obrona: "+myDefense(),14,52);
+ c.fillText(nickText()+" · Pola: "+s.owned.length+"/225 · Armia: "+s.army+"⚔️ · Obrona: "+myDefense(),14,52);
  c.fillText("Bonusy: +"+bonus(1)+"🪨 +"+bonus(0)+"🪵 +"+bonus(2)+"🌾",14,72);
 }
 function initWorldMap(){

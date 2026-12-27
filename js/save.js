@@ -31,6 +31,20 @@ function randomPart(){
  try{return crypto.getRandomValues(new Uint32Array(2)).join("-");}catch(e){return String(Math.random()).slice(2);}
 }
 
+/* ===== teksty od gracza (nick, klan, nazwy z zapisu) ===== */
+/* do wyswietlania i wpisywania: bez znakow sterujacych, odwracajacych kierunek tekstu i polowek emoji,
+   najwyzej max znakow. Zapisanej wartosci nie zmienia. */
+function cleanName(v,max){
+ return Array.from(typeof v=="string"?v:"").filter(function(ch){
+  var c=ch.codePointAt(0);
+  return !(c<32||(c>=127&&c<160)||(c>=0x2028&&c<=0x202E)||(c>=0x2066&&c<=0x2069)||(c>=0xD800&&c<=0xDFFF));
+ }).slice(0,max||16).join("").trim();
+}
+/* obowiazkowe wszedzie, gdzie tekst trafia do innerHTML */
+function escapeHtml(v){
+ return String(v).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});
+}
+
 /* ===== dwie karty ===== */
 /* true, gdy inna karta przejęła zapis albo zmieniła go za naszymi plecami (np. starsza wersja gry) */
 function outdated(){
@@ -203,8 +217,8 @@ function strict(o){
   if(v===null){delete o[k];continue;}
   if(v!==undefined&&!(typeof v=="string"&&v.length<=100))return "niedozwolona wartość pola „"+k+"”";
  }
- /* nick trafia do rankingu jako HTML */
- if(o.nick!==undefined)o.nick=o.nick.replace(/[<>]/g,"").slice(0,16);
+ /* nick jest wyswietlany jako zwykly tekst, wiec znakow nie usuwamy; tylko limit dlugosci */
+ if(o.nick!==undefined)o.nick=cleanName(o.nick,16);
  if(o.color!==undefined&&!/^#[0-9a-fA-F]{6}$/.test(o.color))return "niedozwolony kolor";
  for(i=0;i<MAPS.length;i++){
   k=MAPS[i];v=o[k];
@@ -328,7 +342,7 @@ function tryImport(text,back){
  var r=readImport(text);
  if(r.error)return dialog("Nie wczytano zapisu",r.error+". Twój obecny zapis został bez zmian.",[["Wróć",back]]);
  r.data.lastSeen=Date.now();
- confirmBox("Zastąpić obecny zapis?","W pliku: "+(r.data.nick||"?")+"\n"+describe(r.data),function(){apply(r.data);},back);
+ confirmBox("Zastąpić obecny zapis?","W pliku: "+(cleanName(r.data.nick)||"?")+"\n"+describe(r.data),function(){apply(r.data);},back);
 }
 function download(text,name){
  var a=document.createElement("a");
@@ -436,5 +450,5 @@ function attachUI(){
  });
 }
 
-return {load:load,write:write,attachUI:attachUI,parse:parse,readImport:readImport,exportText:exportText,keys:K,version:VERSION};
+return {load:load,write:write,name:cleanName,esc:escapeHtml,attachUI:attachUI,parse:parse,readImport:readImport,exportText:exportText,keys:K,version:VERSION};
 })();

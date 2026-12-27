@@ -6,7 +6,7 @@ sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 import harness
 
 def main():
-    for name in ("test_start", "test_save", "test_compat", "test_economy", "test_valid", "test_tabs", "test_daily", "test_known"):
+    for name in ("test_start", "test_save", "test_compat", "test_economy", "test_valid", "test_tabs", "test_daily", "test_nick", "test_known"):
         importlib.import_module(name)
     only = sys.argv[1] if len(sys.argv) > 1 else ""
     bad = passed = known = 0

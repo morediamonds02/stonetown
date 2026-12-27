@@ -320,13 +320,13 @@ var autoAttack=enemyAttack,asking=false;
 enemyAttack=function(){
  if(asking||G||el("sheet").style.display=="flex"){s.nextAtk=Date.now()+30000;return;}
  asking=true;s.nextAtk=Date.now()+600000;
- var atk=s.atkPower,rival=s.atkRival;
+ var atk=s.atkPower,rival=rivalText(s.atkRival);
  function resolve(win){
   asking=false;
   if(win!==null)s.atkPower=win?Math.min(atk,myDefense()):Math.max(atk,myDefense()+1);
   autoAttack();
  }
- sheet("<h3>🚨 "+rival+" atakuje!</h3><p>Siła wroga: "+atk+" · Twoja obrona: "+myDefense()+"</p>",[
+ sheet("<h3>🚨 "+StoneSave.esc(rival)+" atakuje!</h3><p>Siła wroga: "+atk+" · Twoja obrona: "+myDefense()+"</p>",[
   ["🛡️ Bronię muru",function(){start({mode:"def",title:"Obrona przed "+rival,atk:atk,power:Math.max(0.7,Math.min(1.5,atk/(myDefense()+1)+0.3)),done:resolve});},"go"],
   ["Niech walczy załoga",function(){resolve(null);}]
  ]);

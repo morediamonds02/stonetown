@@ -1,13 +1,6 @@
 import datetime, json
 from harness import *
 
-@known_bug(6)
-def nick_bez_html(env):
-    """Nick nie jest wstawiany do rankingu jako HTML"""
-    with env.game(save=state()) as g:
-        g.evaluate("s.nick='<i id=x1>a</i>';openPanel()")
-        check(not g.evaluate("!!document.getElementById('x1')"), "nick dziala jako HTML")
-
 @known_bug(8)
 def powtarzane_przestawianie_zegara(env):
     """Zegar w przod, cofniety i znowu w przod nie daje drugiej porcji zbiorow"""
