@@ -93,8 +93,7 @@ function openBuild(i){
    el("bld"+n).textContent="🔒 "+b[0]+" · najpierw nr "+need.n+" na poziom "+StoneLevels.NEXT+" (teraz "+need.level+")";
   }
  }
- el("buildInfo").style.display=t>0&&!PROD[t]?"block":"none";
- el("collectBtn").style.display=PROD[t]?"block":"none";
+ el("buildInfo").style.display=t>0?"block":"none";
  el("upBtn").style.display=UPGRADE_COST[t]?"block":"none";
  el("demolishBtn").style.display=t>0?"block":"none";
  if(el("buildPanel").style.display!="block")menuAt=performance.now();
@@ -127,12 +126,12 @@ function drawBuildMenu(){
  if(!UPGRADE_COST[t]){el("buildTitle").textContent=name;return;}
  var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
  el("buildTitle").textContent=name+" · poziom "+l;
- if(p)el("collectBtn").textContent=p[4]+" +"+p[3](i)+p[2]+" · masz "+s.energy+"⚡";
+ if(p)el("buildInfo").textContent="Surowce odbierasz bąbelkiem nad budynkiem: +"+p[3](i)*3+p[2]+" co minutę · produkcja +5"+p[2]+" na minutę";
  var b=el("upBtn");
  b.disabled=!e||l>=max;
  if(l>=max)b.textContent="⭐ Poziom "+l+" · maksimum";
  else if(!e)b.textContent="Ulepszanie chwilowo niedostępne · odśwież grę";
- else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · "+(p?"zbiór +"+up(l+1+bonus(t==7?1:t==8?0:2))+p[2]:upgradeNote(t))+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
+ else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · "+(p?"bąbelek +"+up(l+1+bonus(t==7?1:t==8?0:2))*3+p[2]:upgradeNote(t))+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
 }
 function bindPlot(i){
  var b=el("plot"+i);
@@ -163,11 +162,7 @@ function drawUpgradeLabels(){
  el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+up(10+s.wall*10)+" 🪨 i "+up(10+s.wall*10)+" 🪵 · obrona +3";
 }
 function initBuildings(){
-/* menu zostaje otwarte, zeby dalo sie zbierac kolejnymi dotknieciami */
-el("collectBtn").addEventListener("click",function(e){
- var p=PROD[s.plots[selPlot]];
- if(p&&!menuFresh())mine(p[1],p[2],p[3](selPlot),e);
-});
+/* surowce recznie tylko z babelkow; w menu nie ma przycisku zbierania */
 el("upBtn").addEventListener("click",function(){
  var t=s.plots[selPlot];
  if(!UPGRADE_COST[t]||!window.StoneLevels||menuFresh())return;
