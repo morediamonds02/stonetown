@@ -8,19 +8,59 @@
      stonetown3.broken    uszkodzony zapis, nietknięty
      stonetown3.przed-8-0 pierwszy poprawny zapis widziany przez wersję 8.0, sprzed jakichkolwiek
                           zmian (nigdy nie nadpisywany ani nie usuwany)
-     stonetown3.przed-naprawa surowy zapis sprzed pierwszej naprawy typów danych (nie nadpisywany) */
+     stonetown3.przed-naprawa surowy zapis sprzed pierwszej naprawy typów danych (nie nadpisywany)
+   Dwie karty (etap 8.0): prawo zapisu ma ostatnio uruchomiona (albo odświeżona) karta. Jej numer
+   leży w stonetown3.owner. Starsza karta niczego już nie zapisuje i prosi o odświeżenie.
+   Nie ma limitów czasu, więc po restarcie nic nie zostaje zablokowane. */
 window.StoneSave=(function(){
 "use strict";
 var KEY="stonetown3",VERSION=1,MAX_TEXT=200000;
-var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame",first:KEY+".przed-8-0",unfixed:KEY+".przed-naprawa"};
+var K={bak:KEY+".bak",session:KEY+".session",legacy:KEY+".v72",pre:KEY+".preimport",broken:KEY+".broken",epoch:KEY+".epoch",fresh:KEY+".newgame",first:KEY+".przed-8-0",unfixed:KEY+".przed-naprawa",owner:KEY+".owner"};
 var COPIES=[["bak","Ostatnia kopia"],["session","Początek ostatniej gry"],["pre","Stan sprzed importu"],["legacy","Zapis sprzed aktualizacji"],["first","Zapis sprzed 8.0"]];
 var locked=false,epoch=null,warned=false;
+/* numer tej karty; claimed=false, gdy nie dało się go zapisać (wtedy pilnujemy tylko treści) */
+var TAB=Date.now().toString(36)+"-"+randomPart(),claimed=false,stale=false;
+var known=null; /* treść głównego zapisu, którą ta karta ostatnio odczytała albo zapisała */
 
 function get(k){return localStorage.getItem(k);}
 function put(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 function isObj(o){return !!o&&typeof o=="object"&&!Array.isArray(o);}
 function isNum(v){return typeof v=="number"&&isFinite(v);}
 function safeKey(k,v){return k=="__proto__"||k=="constructor"||k=="prototype"?undefined:v;}
+function randomPart(){
+ try{return crypto.getRandomValues(new Uint32Array(2)).join("-");}catch(e){return String(Math.random()).slice(2);}
+}
+
+/* ===== dwie karty ===== */
+/* true, gdy inna karta przejęła zapis albo zmieniła go za naszymi plecami (np. starsza wersja gry) */
+function outdated(){
+ if(stale)return true;
+ try{
+  if((claimed&&get(K.owner)!==TAB)||get(KEY)!==known){
+   stale=true;locked=true;staleScreen();
+  }
+ }catch(e){}
+ return stale;
+}
+/* osobne okno nad wszystkim: inne okienka gry nie mogą go zastąpić ani zamknąć */
+function staleScreen(){
+ if(document.getElementById("ssStale")||!document.body)return;
+ close();
+ var o=document.createElement("div");o.id="ssStale";
+ o.style.cssText="position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:18px";
+ var b=document.createElement("div");
+ b.style.cssText="background:#141a26;color:#fff;border:2px solid #ffd968;border-radius:18px;padding:16px;width:100%;max-width:360px;text-align:center;line-height:1.45;font-family:Arial,sans-serif";
+ var h=document.createElement("h3");h.textContent="⚠️ Odśwież grę";b.appendChild(h);
+ var p=document.createElement("p");p.textContent="Gra została otwarta lub zmieniona w innej karcie. Ta karta ma starszy stan i niczego już nie zapisze. Odśwież, aby wczytać najnowszy zapis.";b.appendChild(p);
+ var n=document.createElement("button");n.textContent="🔄 Odśwież grę";
+ n.style.cssText="display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px";
+ n.addEventListener("click",function(){location.reload();});b.appendChild(n);
+ o.appendChild(b);document.body.appendChild(o);
+}
+/* od razu po przejęciu przez drugą kartę, bez czekania na próbę zapisu */
+window.addEventListener("storage",function(e){if(e.key===null||e.key===K.owner||e.key===KEY)outdated();});
+window.addEventListener("pageshow",function(e){if(e.persisted)outdated();});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState=="visible")outdated();});
 
 /* Sprawdzenie łagodne: czy gra może to bezpiecznie wczytać. Zwraca "" albo powód. */
 function problem(o){
@@ -180,7 +220,8 @@ function strict(o){
 /* ===== odczyt przy starcie ===== */
 function load(){
  var raw;
- try{raw=get(KEY);epoch=get(K.epoch);}catch(e){
+ claimed=put(K.owner,TAB); /* najpierw przejmujemy zapis, potem go czytamy */
+ try{raw=known=get(KEY);epoch=get(K.epoch);}catch(e){
   locked=true;
   dialog("Zapis niedostępny","Przeglądarka blokuje pamięć gry. Możesz grać, ale postęp nie zostanie zapisany.",[["Gram bez zapisu"]]);
   return {raw:null,data:null};
@@ -212,7 +253,7 @@ function load(){
 
 /* ===== zapis ===== */
 function write(state){
- if(locked)return false;
+ if(locked||outdated())return false;
  try{
   if(get(K.epoch)!==epoch){locked=true;location.reload();return false;} /* import w innej karcie */
   state.saveVersion=VERSION;
@@ -224,6 +265,7 @@ function write(state){
    if(parse(prev).error)put(K.broken,prev);else put(K.bak,prev);
   }
   localStorage.setItem(KEY,next);
+  known=next;
   localStorage.removeItem(K.fresh);
   return true;
  }catch(e){
@@ -234,6 +276,7 @@ function write(state){
 
 /* podmiana całego zapisu (import, przywrócenie) i ponowne uruchomienie */
 function apply(data){
+ if(outdated())return;
  var cur=get(KEY);
  if(cur!==null&&!parse(cur).error&&!put(K.pre,cur))return fail("Brak miejsca na kopię. Nic nie zmieniłem.");
  data.saveVersion=VERSION;
@@ -361,6 +404,7 @@ function recovery(raw,why){
  buttons.push(["⬆️ Importuj zapis",function(){importMenu(again);}]);
  if(why.indexOf("nowszej")<0)buttons.push(["🆕 Zacznij od nowa",function(){
   confirmBox("Na pewno nowa gra?","Uszkodzony zapis zostanie w pamięci jako kopia.",function(){
+   if(outdated())return;
    var c=copies()[0];
    if(c&&!put(K.pre,JSON.stringify(c.data)))return fail("Brak miejsca na kopię.");
    localStorage.removeItem(KEY);put(K.fresh,"1");put(K.epoch,String(Date.now()));location.reload();
@@ -377,6 +421,7 @@ function attachUI(){
  function add(tag,text,fn){
   var n=document.createElement(tag);n.textContent=text;
   if(fn)n.addEventListener("click",function(){
+   if(outdated())return;
    if(locked)return fail("Zapis jest zablokowany. Uruchom grę ponownie.");
    save();fn();
   });

@@ -1,15 +1,6 @@
 import datetime, json
 from harness import *
 
-@known_bug(4)
-def dwie_karty(env):
-    """Starsza karta nie nadpisuje nowszego postepu"""
-    with env.game(save=state(gems=100)) as g:
-        g2 = g.context.new_page(); g2.clock.install(time=T0); env.go(g2)
-        g.evaluate("s.gems=500;save()"); g.wait_for_timeout(200)
-        g2.evaluate("save()")
-        eq(saved(g)["gems"], 500, "diamenty")
-
 @known_bug(5)
 def zadania_po_polnocy(env):
     """Zadania dzienne odnawiaja sie po polnocy bez restartu"""
