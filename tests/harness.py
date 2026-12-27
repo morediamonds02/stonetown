@@ -6,6 +6,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # starsze wydania, z ktorymi sprawdzamy zgodnosc zapisu (pobierane z historii gita)
 VERSIONS = {"main": "15ee8057253c3f2c13086c823ed5b1f5e32b009f",   # opublikowana (etap 6)
             "awaryjna": "etap-8-0-awaryjna",  # main + odczyt nowych zapisow
+            "poprzednia": "8bd05f0256f381c69e1ddb64ffad034f29ccbe96",  # przed punktem 8
             "v72": "origin/kopia-v72",
             "v73": "origin/kopia-v73"}
 T0 = datetime.datetime(2026, 6, 10, 12, 0, 0)

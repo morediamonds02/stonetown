@@ -318,8 +318,8 @@ el("bBattle").addEventListener("click",function(e){e.stopImmediatePropagation();
 /* obrona muru na żywo */
 var autoAttack=enemyAttack,asking=false;
 enemyAttack=function(){
- if(asking||G||el("sheet").style.display=="flex"){s.nextAtk=Date.now()+30000;return;}
- asking=true;s.nextAtk=Date.now()+600000;
+ if(asking||G||el("sheet").style.display=="flex"){s.nextAtk=gameNow()+30000;return;}
+ asking=true;s.nextAtk=gameNow()+600000;
  var atk=s.atkPower,rival=rivalText(s.atkRival);
  function resolve(win){
   asking=false;

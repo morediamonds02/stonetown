@@ -162,12 +162,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <button id="bWorld"><span class="i">🗺️</span>Mapa</button>
 <button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
 </div>
-<script src="js/save.js?v=89"></script>
+<script src="js/save.js?v=90"></script>
+<script src="js/clock.js?v=90"></script>
 <script src="js/levels.js?v=4"></script>
 <script src="js/data.js?v=85"></script>
 <script src="js/economy.js?v=85"></script>
 <script src="js/storage.js?v=2"></script>
-<script src="js/progress.js?v=82"></script>
+<script src="js/progress.js?v=90"></script>
 <script src="js/map.js?v=90"></script>
 <script src="js/citymap.js?v=73"></script>
 <script src="js/buildings.js?v=85"></script>
@@ -232,7 +233,7 @@ function fmtTime(ms){
 function scheduleAttack(){
  var r=RIVALS[Math.floor(Math.random()*RIVALS.length)];
  s.atkRival=r[0];
- s.nextAtk=Date.now()+45*60*1000;
+ s.nextAtk=gameNow()+45*60*1000;
  s.atkPower=Math.max(6,Math.round(myDefense()*0.75*r[2])+Math.floor(Math.random()*6));
 }
 if(!s.nextAtk||!s.atkRival)scheduleAttack();
@@ -265,9 +266,9 @@ function enemyAttack(){
 }
 function attackRival(i){
  var r=RIVALS[i],name=r[0],def=r[3];
- if(s.rivalCd[name]&&Date.now()<s.rivalCd[name]){el("msg").textContent=name+" wraca za "+fmtTime(s.rivalCd[name]-Date.now());return;}
+ if(s.rivalCd[name]&&gameNow()<s.rivalCd[name]){el("msg").textContent=name+" wraca za "+fmtTime(s.rivalCd[name]-gameNow());return;}
  if(s.army<1){el("msg").textContent="Nie masz armii";return;}
- s.rivalCd[name]=Date.now()+30*60*1000;
+ s.rivalCd[name]=gameNow()+30*60*1000;
  if(s.army>def){
   var lost=Math.ceil(def*0.5),loot=30+def;
   s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.gems+=5;
@@ -295,7 +296,7 @@ function drawRanking(){
   html+="<div class='rankRow'><span>"+label+"</span>";
   if(!list[i][2]){
    var idx=list[i][3],name=RIVALS[idx][0],cd=s.rivalCd[name]||0;
-   if(Date.now()<cd)html+="<button disabled>⏳ "+fmtTime(cd-Date.now())+"</button>";
+   if(gameNow()<cd)html+="<button disabled>⏳ "+fmtTime(cd-gameNow())+"</button>";
    else html+="<button onclick='attackRival("+idx+")'>⚔️ ATAKUJ · obr. "+RIVALS[idx][3]+"</button>";
   }
   html+="</div>";
@@ -318,14 +319,14 @@ function draw(){
  el("rEnergy").textContent=s.energy;el("rEnergy2").textContent=s.energy;
  el("rEnergyMax").textContent=maxEnergy();el("rEnergyMax2").textContent=maxEnergy();
  el("energyBar").style.width=Math.min(100,s.energy*100/maxEnergy())+"%";
- el("atkShort").textContent=fmtTime(s.nextAtk-Date.now());
- el("atkInfo").textContent="⚔️ "+rivalText(s.atkRival)+" atakuje za "+fmtTime(s.nextAtk-Date.now())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
+ el("atkShort").textContent=fmtTime(s.nextAtk-gameNow());
+ el("atkInfo").textContent="⚔️ "+rivalText(s.atkRival)+" atakuje za "+fmtTime(s.nextAtk-gameNow())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
  el("nickBtn").textContent="👑 "+nickText()+" · kliknij, aby zmienić nick";
  if(s.revenge){el("revengeBtn").style.display="block";
   el("revengeBtn").textContent="🔥 ZEMSTA na "+rivalText(s.revenge)+" · jego obrona "+s.revengeDef+" · Twoja armia "+s.army+"⚔️";}
  else el("revengeBtn").style.display="none";
  if(s.bossHp>0)el("bossBtn").textContent="🐉 SMOK · życie "+s.bossHp+" · ATAKUJ armią "+s.army+"⚔️";
- else el("bossBtn").textContent="🐉 Smok pokonany · następny za "+fmtTime(s.bossAt-Date.now());
+ else el("bossBtn").textContent="🐉 Smok pokonany · następny za "+fmtTime(s.bossAt-gameNow());
  el("shopEnergy").textContent="⚡ Pełna energia · koszt 5💎 · masz "+s.gems+"💎";
  el("shopRes").textContent="📦 +50🪨 +50🪵 +50🌾 · koszt 5💎";
  el("shopArmy").textContent="⚔️ +10 żołnierzy · koszt 10💎";
@@ -389,12 +390,12 @@ el("revengeBtn").addEventListener("click",function(){
  save();draw();
 });
 el("bossBtn").addEventListener("click",function(){
- if(s.bossHp<=0){el("msg").textContent="Smok wróci za "+fmtTime(s.bossAt-Date.now());return;}
+ if(s.bossHp<=0){el("msg").textContent="Smok wróci za "+fmtTime(s.bossAt-gameNow());return;}
  if(s.army<1){el("msg").textContent="Nie masz armii na smoka";return;}
  var dmg=s.army,lost=Math.min(s.army,Math.ceil(s.bossHp/10));
  s.bossHp-=dmg;s.army-=lost;
  if(s.bossHp<=0){
-  s.bossHp=0;s.bossAt=Date.now()+60*60*1000;
+  s.bossHp=0;s.bossAt=gameNow()+60*60*1000;
   s.stone+=100;s.wood+=100;s.food+=100;s.energy=maxEnergy();s.gems+=20;
   el("msg").textContent="🐉 SMOK POKONANY! Łup +100🪨 +100🪵 +100🌾 +20💎 i pełna energia. Straty "+lost+"⚔️";
  }else{
@@ -432,7 +433,7 @@ function questDay(text){
 }
 /* nowy dzien liczy sie tylko do przodu: cofniecie zegara albo zmiana strefy nie daje drugich zadan */
 function refreshQuests(){
- var today=new Date().toDateString(),last=questDay(s.qDate);
+ var today=gameDate().toDateString(),last=questDay(s.qDate);
  if(last&&questDay(today)<=last)return false;
  var got=[];
  if(last)[0,1,2].forEach(function(i){
@@ -461,7 +462,7 @@ el("bBattle").addEventListener("click",function(){
  var best=-1;
  for(var i=0;i<RIVALS.length;i++){
   var name=RIVALS[i][0];
-  if(s.rivalCd[name]&&Date.now()<s.rivalCd[name])continue;
+  if(s.rivalCd[name]&&gameNow()<s.rivalCd[name])continue;
   if(s.army>RIVALS[i][3])best=i;
  }
  if(best<0){
@@ -477,8 +478,8 @@ initUpgrades();
 initCityMap();
 setInterval(function(){
  tick++;
- if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
- if(Date.now()>=s.nextAtk){enemyAttack();return;}
+ if(s.bossHp<=0&&gameNow()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
+ if(gameNow()>=s.nextAtk){enemyAttack();return;}
  produceOnline();
  if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
  save();draw();
@@ -534,8 +535,8 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  if(!s.pending)s.pending={food:0,wood:0,stone:0,mins:0};
  var asking=false;
  function offline(){
-  var now=Date.now(),gap=s.lastSeen?now-s.lastSeen:0;
-  s.lastSeen=now;
+  var now=gameNow(),gap=s.lastSeen?now-s.lastSeen:0;
+  clockMark(now);
   if(gap>90000){
    accrueOffline(gap);
   }
@@ -549,7 +550,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
   }
  }
  var oldSave=save;
- save=function(){if(!s.lastSeen||Date.now()-s.lastSeen<90000)s.lastSeen=Date.now();oldSave();};
+ save=function(){var now=gameNow();if(!s.lastSeen||now-s.lastSeen<90000)clockMark(now);oldSave();};
 
  /* 2. bąbelki z surowcami i śnieg */
  var KIND={7:["stone","🪨",yieldStone],8:["wood","🪵",yieldWood],9:["food","🌾",yieldFood]};
@@ -557,14 +558,14 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  var bubbles={};
  function drawBubbles(){
   for(var i=0;i<s.plots.length;i++)(function(i){
-   var t=s.plots[i],ready=KIND[t]&&!s.wip[i]&&Date.now()>=(s.bubbleAt[i]||0);
+   var t=s.plots[i],ready=KIND[t]&&!s.wip[i]&&gameNow()>=(s.bubbleAt[i]||0);
    if(ready&&!bubbles[i]){
     var b=document.createElement("button");b.className="bubble";b.textContent=KIND[t][1];
     b.style.left=plotPos[i][0]+"%";b.style.top=(plotPos[i][1]-2.2)+"%";
     b.addEventListener("click",function(){
      var k=KIND[s.plots[i]];if(!k)return;
      var n=k[2](i)*3;s[k[0]]+=n;addManual(n);if(k[0]=="stone")s.qStone+=n;
-     s.bubbleAt[i]=Date.now()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
+     s.bubbleAt[i]=gameNow()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
     });
     el("cityLayer").appendChild(b);bubbles[i]=b;
    }else if(!ready&&bubbles[i]){bubbles[i].remove();delete bubbles[i];}
@@ -584,13 +585,13 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  var oldPlots=drawPlots;
  drawPlots=function(){
   for(var i=0;i<s.plots.length;i++){
-   if(!prev[i]&&s.plots[i])s.wip[i]=Date.now()+BUILD_MS;
+   if(!prev[i]&&s.plots[i])s.wip[i]=gameNow()+BUILD_MS;
    if(!s.plots[i])delete s.wip[i];
    prev[i]=s.plots[i];
   }
   oldPlots();
   for(var j=0;j<s.plots.length;j++){
-   var b=el("plot"+j),t=s.plots[j],left=(s.wip[j]||0)-Date.now();
+   var b=el("plot"+j),t=s.plots[j],left=(s.wip[j]||0)-gameNow();
    if(s.wip[j]&&left<=0)delete s.wip[j];
    b.querySelectorAll(".prog,.stars").forEach(function(x){x.remove();});
    b.classList.toggle("wip",left>0);
@@ -602,7 +603,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  };
  el("cityLayer").addEventListener("click",function(e){
   var b=e.target.closest(".plot");
-  if(b&&s.wip[b.id.slice(4)]>Date.now()){e.stopPropagation();el("msg").textContent="🏗️ Budowa w toku...";}
+  if(b&&s.wip[b.id.slice(4)]>gameNow()){e.stopPropagation();el("msg").textContent="🏗️ Budowa w toku...";}
  },true);
 
  /* 4. okienko po bitwie */
@@ -626,11 +627,11 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 
  /* 5. świąteczny prezent */
  var gift=document.createElement("button");gift.id="giftBtn";el("sideInfo").appendChild(gift);
- function giftReady(){return s.giftDay!=new Date().toDateString();}
+ function giftReady(){return !dayDone(s.giftDay);}
  function openGift(){
   if(!giftReady()){popup("🎁","Prezent już odebrany","Wróć jutro po następny!");return;}
   var a=50+Math.floor(Math.random()*51);
-  s.giftDay=new Date().toDateString();s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.energy=maxEnergy();
+  s.giftDay=gameDate().toDateString();s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.energy=maxEnergy();
   save();draw();
   popup("🎁","Wesołych Świąt!","+"+a+" 🌾 🪵 🪨\n+5 💎\nPełna energia ⚡");
  }
@@ -647,7 +648,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
  offline();save();draw();
 })();
 </script>
-<script src="wojna.js?v=89"></script>
+<script src="wojna.js?v=90"></script>
 <style>
 #xpBar{position:absolute;top:4px;left:8px;right:8px;height:34px;z-index:71;background:rgba(15,20,32,.92);border:1px solid #ffd968;border-radius:12px;color:#fff;padding:3px 10px;text-align:left}
 #xpBar div{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;white-space:nowrap}
@@ -756,15 +757,15 @@ function say(t){el("msg").textContent=t;var m=el("cMsg");if(m)m.textContent=t;}
 function btn(text,fn,off){var b=document.createElement("button");b.textContent=text;b.disabled=!!off;if(off)b.className="lk";b.addEventListener("click",function(){fn();save();draw();renderCity();});panel.appendChild(b);return b;}
 function head(t){var h=document.createElement("h3");h.textContent=t;panel.appendChild(h);}
 function note(t){var p=document.createElement("p");p.textContent=t;panel.appendChild(p);return p;}
-function left(k){return Math.max(0,(s.cd[k]||0)-Date.now());}
-function today(){return new Date().toDateString();}
+function left(k){return Math.max(0,(s.cd[k]||0)-gameNow());}
+function today(){return gameDate().toDateString();}
 var SECTIONS={
 rynek:function(){
  [["food","🌾","wood","🪵"],["wood","🪵","stone","🪨"],["stone","🪨","food","🌾"]].forEach(function(t){
   btn("🔁 "+up(30)+t[1]+" → "+up(20)+t[3],function(){
    if(s[t[0]]<up(30)){say("Brakuje "+t[1]);return;}
    s[t[0]]-=up(30);s[t[2]]+=up(20);say("Wymieniono");
-   if(s.tradeDay!=today()){s.tradeDay=today();s.trades=0;}
+   if(!dayDone(s.tradeDay)){s.tradeDay=today();s.trades=0;}
    if(s.trades++<10)addXP(10);
   });
  });
@@ -775,11 +776,11 @@ arena:function(){note("Koszary ulepszysz w panelu Zamek, a Arenę postawisz na p
 klan:function(){
  note(s.clan?"Klan: "+StoneSave.name(s.clan,18):"Załóż własny klan (na razie tylko na tym telefonie).");
  btn(s.clan?"✏️ Zmień nazwę klanu":"🛡️ Załóż klan",function(){var n=prompt("Nazwa klanu:",s.clan||"");var v=StoneSave.name((n||"").trim(),18);if(v)s.clan=v;});
- var done=s.clanDay==today();
+ var done=dayDone(s.clanDay);
  btn(done?"✅ Zbiórka klanu odebrana":"🤝 Zbiórka klanu: +"+up(40)+" każdego",function(){s.clanDay=today();var a=up(40);s.food+=a;s.wood+=a;s.stone+=a;addXP(40);say("Klan przyniósł po "+a);},done||!s.clan);
 },
 karawany:function(){
- if(!s.cd.car)btn("🐫 Wyślij karawanę za "+up(40)+"🌾 (10 min)",function(){if(s.food<up(40)){say("Brakuje zboża");return;}s.food-=up(40);s.cd.car=Date.now()+600000;say("Karawana wyruszyła");});
+ if(!s.cd.car)btn("🐫 Wyślij karawanę za "+up(40)+"🌾 (10 min)",function(){if(s.food<up(40)){say("Brakuje zboża");return;}s.food-=up(40);s.cd.car=gameNow()+600000;say("Karawana wyruszyła");});
  else if(left("car"))note("Karawana wróci za "+fmtTime(left("car")));
  else btn("🎁 Odbierz karawanę: +"+up(70)+"🪵 🪨",function(){delete s.cd.car;var a=up(70);s.wood+=a;s.stone+=a;addXP(60);say("Karawana wróciła");});
 },
@@ -787,17 +788,17 @@ oblezenia:function(){
  var need=40+s.lvl*2;
  btn(left("siege")?"⏳ Następne oblężenie za "+fmtTime(left("siege")):"🏹 Oblężenie: potrzeba "+need+"⚔️ (stracisz "+Math.ceil(need*.3)+")",function(){
   if(s.army<need){say("Za mała armia: "+s.army+"/"+need);return;}
-  s.army-=Math.ceil(need*.3);var a=up(150);s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.cd.siege=Date.now()+1800000;addXP(150);say("Twierdza zdobyta! +"+a+" każdego i +5💎");
+  s.army-=Math.ceil(need*.3);var a=up(150);s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.cd.siege=gameNow()+1800000;addXP(150);say("Twierdza zdobyta! +"+a+" każdego i +5💎");
  },left("siege"));
 },
 mag:function(){
  btn(left("mag")?"⏳ Zaklęcie za "+fmtTime(left("mag")):"🔮 Zaklęcie obfitości: energia + 10 minut produkcji",function(){
-  s.energy=maxEnergy();s.food+=up((countBuilding(1)+countBuilding(9))*50);s.stone+=up(countBuilding(2)*30+countBuilding(7)*50);s.wood+=up(countBuilding(2)*30+countBuilding(8)*50);s.cd.mag=Date.now()+3600000;addXP(50);say("Zaklęcie rzucone!");
+  s.energy=maxEnergy();s.food+=up((countBuilding(1)+countBuilding(9))*50);s.stone+=up(countBuilding(2)*30+countBuilding(7)*50);s.wood+=up(countBuilding(2)*30+countBuilding(8)*50);s.cd.mag=gameNow()+3600000;addXP(50);say("Zaklęcie rzucone!");
  },left("mag"));
 },
 smok:function(){
  note("Twój smok strzeże miasta: obrona +50.");
- var done=s.petDay==today();
+ var done=dayDone(s.petDay);
  btn(done?"✅ Smok nakarmiony":"🐲 Nakarm smoka: "+up(50)+"🌾 → +10💎",function(){if(s.food<up(50)){say("Brakuje zboża");return;}s.food-=up(50);s.petDay=today();s.gems+=10;addXP(100);say("Smok dziękuje: +10💎");},done);
 },
 legenda:function(){note("👑 Jesteś Legendą. Tytuł widać przy Twoim nicku i w rankingu.");}

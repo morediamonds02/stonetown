@@ -54,7 +54,7 @@ function tavState(){
  return t;
 }
 function dayKey(){
- var d=new Date();
+ var d=gameDate();
  function two(v){return (v<10?"0":"")+v;}
  return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
 }
@@ -65,7 +65,7 @@ function tavDay(){
  return t;
 }
 function hasTavern(){
- return s.plots.some(function(v,i){return v==3&&!(s.wip&&s.wip[i]>Date.now());});
+ return s.plots.some(function(v,i){return v==3&&!(s.wip&&s.wip[i]>gameNow());});
 }
 function tavernStep(ms){
  var t=tavDay();

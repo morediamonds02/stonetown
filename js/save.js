@@ -315,10 +315,16 @@ function restoreButtons(list,back){
  return list.map(function(c){
   return ["↩️ "+c.name+": "+describe(c.data),function(){
    /* starsza kopia nie może dawać zbiorów za czas, który już był rozegrany */
-   if(c.id!="bak")c.data.lastSeen=Date.now();
+   if(c.id!="bak")c.data.lastSeen=latestTime();
    confirmBox("Przywrócić tę kopię?",c.name+"\n"+describe(c.data),function(){apply(c.data);},back);
   }];
  });
+}
+
+/* czas gry po przywroceniu lub imporcie: nie wczesniejszy niz w obecnym zapisie */
+function latestTime(){
+ var t=0;try{t=+JSON.parse(get(KEY)).lastSeen||0;}catch(e){}
+ return Math.max(Date.now(),t);
 }
 
 /* ===== eksport i import ===== */
@@ -341,7 +347,7 @@ function readImport(text){
 function tryImport(text,back){
  var r=readImport(text);
  if(r.error)return dialog("Nie wczytano zapisu",r.error+". Twój obecny zapis został bez zmian.",[["Wróć",back]]);
- r.data.lastSeen=Date.now();
+ r.data.lastSeen=latestTime();
  confirmBox("Zastąpić obecny zapis?","W pliku: "+(cleanName(r.data.nick)||"?")+"\n"+describe(r.data),function(){apply(r.data);},back);
 }
 function download(text,name){
