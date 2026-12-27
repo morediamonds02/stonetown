@@ -3,6 +3,16 @@
    Funkcje musza zostac globalne: openBuild i drawPlots sa pozniej nadpisywane.
    initBuildings() i initUpgrades() wywoluje glowny skrypt index.html. */
 var plotPos=[],selPlot=0;
+/* typ: pole rekordu, surowiec, ikona, zbior, napis przycisku, surowce na ulepszenie */
+var PROD={
+7:["mine","stone","🪨",yieldStone,"⛏️ Zbierz kamień",["wood"]],
+8:["mill","wood","🪵",yieldWood,"🪓 Zbierz drewno",["stone"]],
+9:["farm","food","🌾",yieldFood,"🌾 Zbierz zboże",["wood","stone"]]
+};
+var RES_ICON={wood:"🪵",stone:"🪨"};
+/* drugie dotkniecie podwojnego tapniecia w budynek nie moze trafic w przycisk menu */
+var menuAt=0,MENU_GUARD=350;
+function menuFresh(){return performance.now()-menuAt<MENU_GUARD;}
 var pressTimer=null,longPressed=false;
 function processBuildingImages(){
  for(var t in BUILD_IMG)(function(t){
@@ -43,16 +53,10 @@ function layoutPlots(){
  });
 }
 function drawPlots(){
- var seen={};
  for(var i=0;i<s.plots.length;i++){
   var b=el("plot"+i),t=s.plots[i];
   var lvl="";
-  if(t>0&&!seen[t]){
-   if(t==7)lvl=s.mine+" ";
-   if(t==8)lvl=s.mill+" ";
-   if(t==9)lvl=s.farm+" ";
-   seen[t]=1;
-  }
+  if(PROD[t])lvl=levelAt(i,PROD[t][0])+" ";
   var sig=t+"|"+lvl+"|"+(BUILD_IMG[t]&&BUILD_IMG[t].length>200?"p":"");
   if(b.dataset.sig==sig)continue;
   b.dataset.sig=sig;
@@ -69,7 +73,11 @@ function openBuild(i){
  el("buildTitle").textContent=t>0?BUILDINGS[t-1][0]+" · "+BUILDINGS[t-1][1]:"🔨 Pole budowy · wybierz budynek";
  for(var n=0;n<BUILD_ORDER.length;n++){
   var j=BUILD_ORDER[n],b=BUILDINGS[j];
-  var price=isFreeBuild(j)?"ZA DARMO, już masz poziom "+(j==6?s.mine:j==7?s.mill:s.farm):"koszt "+up(b[2])+"🪵 "+up(b[3])+"🪨"+(b[4]?" "+up(b[4])+"🌾":"");
+  var price=isFreeBuild(j)?"ZA DARMO":"koszt "+up(b[2])+"🪵 "+up(b[3])+"🪨"+(b[4]?" "+up(b[4])+"🌾":"");
+  if(PROD[j+1]){
+   var from=window.StoneLevels?StoneLevels.newLevel(s,j+1):s[PROD[j+1][0]];
+   price+=" · od poziomu "+from;
+  }
   el("bld"+n).textContent=b[0]+" · "+b[1]+" · "+price;
   el("bld"+n).style.display=t>0?"none":"block";
   var type=j+1,max=buildLimit(type,s.lvl),have=countBuilding(type),lk=have>=max,more=nextLimitLevel(type,s.lvl);
@@ -79,13 +87,32 @@ function openBuild(i){
   else if(max<Infinity)el("bld"+n).textContent=b[0]+" "+have+"/"+max+" · "+b[1]+" · "+price;
  }
  if(t==3)el("buildTitle").textContent+=" · "+tavernInfo();
- var cb=el("collectBtn");
- if(t==7){cb.style.display="block";cb.textContent="⛏️ Zbierz kamień +"+yieldStone()+"🪨 · poziom "+s.mine;}
- else if(t==8){cb.style.display="block";cb.textContent="🪓 Zbierz drewno +"+yieldWood()+"🪵 · poziom "+s.mill;}
- else if(t==9){cb.style.display="block";cb.textContent="🌾 Zbierz zboże +"+yieldFood()+"🌾 · poziom "+s.farm;}
- else cb.style.display="none";
+ el("collectBtn").style.display=el("upBtn").style.display=PROD[t]?"block":"none";
  el("demolishBtn").style.display=t>0?"block":"none";
+ if(el("buildPanel").style.display!="block")menuAt=performance.now();
  el("buildPanel").style.display="block";
+ drawBuildMenu();
+}
+/* cena ulepszenia tego budynku: ta sama formula co dawniej w panelu Zamek */
+function upgradeInfo(i){
+ var p=PROD[s.plots[i]],l=levelAt(i,p[0]),c=cost(l),missing=[];
+ p[5].forEach(function(r){if(s[r]<c)missing.push((c-s[r])+RES_ICON[r]);});
+ return {level:l,cost:c,pay:p[5],missing:missing,
+  price:p[5].map(function(r){return c+" "+RES_ICON[r];}).join(" i ")};
+}
+/* odswiezane takze przez draw(), gdy menu jest otwarte */
+function drawBuildMenu(){
+ var i=selPlot,t=s.plots[i],p=PROD[t];
+ if(!p||el("buildPanel").style.display!="block")return;
+ var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
+ var e=window.StoneLevels?StoneLevels.entry(s,i):null;
+ el("buildTitle").textContent=BUILDINGS[t-1][0]+(e?" nr "+e.n:"")+" · poziom "+l;
+ el("collectBtn").textContent=p[4]+" +"+p[3](i)+p[2]+" · masz "+s.energy+"⚡";
+ var b=el("upBtn");
+ b.disabled=!e||l>=max;
+ if(l>=max)b.textContent="⭐ Poziom "+l+" · maksimum";
+ else if(!e)b.textContent="Ulepszanie chwilowo niedostępne · odśwież grę";
+ else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · zbiór +"+up(l+1+bonus(t==7?1:t==8?0:2))+p[2]+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
 }
 function bindPlot(i){
  var b=el("plot"+i);
@@ -98,10 +125,7 @@ function bindPlot(i){
  b.addEventListener("click",function(e){
   if(longPressed){longPressed=false;return;}
   var t=s.plots[i];
-  if(t==7)mine("stone","🪨",yieldStone(),e);
-  else if(t==8)mine("wood","🪵",yieldWood(),e);
-  else if(t==9)mine("food","🌾",yieldFood(),e);
-  else openBuild(i);
+  openBuild(i);
  });
 }
 function mine(kind,label,amount,ev){
@@ -113,20 +137,27 @@ function mine(kind,label,amount,ev){
  save();draw();
 }
 function drawUpgradeLabels(){
+ drawBuildMenu();
  el("uBarracks").textContent="🏕️ Koszary poz. "+(s.barracks+1)+" · żołnierz tańszy o 1🌾 · koszt "+up(40+s.barracks*30)+" 🪵 i "+up(40+s.barracks*30)+" 🪨";
  el("uTower").textContent="🗼 Wieża poz. "+(s.tower+1)+" · obrona +10 · koszt "+up(40+s.tower*30)+" 🪨 i "+up(40+s.tower*30)+" 🪵";
- el("uMine").textContent="⛏️ Kopalnia poz. "+(s.mine+1)+" · teraz +"+yieldStone()+" za klik · koszt "+cost(s.mine)+" 🪵";
- el("uMill").textContent="🪓 Tartak poz. "+(s.mill+1)+" · teraz +"+yieldWood()+" za klik · koszt "+cost(s.mill)+" 🪨";
- el("uFarm").textContent="🌾 Farma poz. "+(s.farm+1)+" · teraz +"+yieldFood()+" za klik · koszt "+cost(s.farm)+" 🪵 i "+cost(s.farm)+" 🪨";
  el("uWall").textContent="🧱 Mur poz. "+(s.wall+1)+" · koszt "+up(10+s.wall*10)+" 🪨 i "+up(10+s.wall*10)+" 🪵 · obrona +3";
 }
 function initBuildings(){
+/* menu zostaje otwarte, zeby dalo sie zbierac kolejnymi dotknieciami */
 el("collectBtn").addEventListener("click",function(e){
+ var p=PROD[s.plots[selPlot]];
+ if(p&&!menuFresh())mine(p[1],p[2],p[3](selPlot),e);
+});
+el("upBtn").addEventListener("click",function(){
  var t=s.plots[selPlot];
- el("buildPanel").style.display="none";
- if(t==7)mine("stone","🪨",yieldStone(),e);
- if(t==8)mine("wood","🪵",yieldWood(),e);
- if(t==9)mine("food","🌾",yieldFood(),e);
+ if(!PROD[t]||!window.StoneLevels||menuFresh())return;
+ var u=upgradeInfo(selPlot);
+ if(u.missing.length)el("msg").textContent="Brakuje "+u.missing.join(" i ")+" na ulepszenie";
+ else if(StoneLevels.upgrade(s,selPlot)){
+  u.pay.forEach(function(r){s[r]-=u.cost;});
+  el("msg").textContent=BUILDINGS[t-1][0]+" poziom "+(u.level+1);
+ }
+ save();draw();
 });
 for(var bi=0;bi<BUILD_ORDER.length;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
@@ -149,6 +180,7 @@ for(var bi=0;bi<BUILD_ORDER.length;bi++)(function(n){
  });
 })(bi);
 el("demolishBtn").addEventListener("click",function(){
+ if(menuFresh())return;
  el("msg").textContent="💥 Zburzono: "+BUILDINGS[s.plots[selPlot]-1][0];
  s.plots[selPlot]=0;
  el("buildPanel").style.display="none";
@@ -159,8 +191,5 @@ el("closeBuild").addEventListener("click",function(){el("buildPanel").style.disp
 function initUpgrades(){
 el("uBarracks").addEventListener("click",function(){if(s.lvl<10)return;var c=up(40+s.barracks*30);if(s.wood>=c&&s.stone>=c){s.wood-=c;s.stone-=c;s.barracks++;el("msg").textContent="🏕️ Koszary poziom "+s.barracks+", żołnierz kosztuje "+soldierCost()+"🌾";}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uTower").addEventListener("click",function(){var c=up(40+s.tower*30);if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.tower++;el("msg").textContent="🗼 Wieża poziom "+s.tower+", obrona "+myDefense();}else el("msg").textContent="Brakuje kamienia lub drewna";save();draw();});
-el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-=cost(s.mine);s.mine++;el("msg").textContent="Kopalnia poziom "+s.mine;}else el("msg").textContent="Brakuje drewna 🪵";save();draw();});
-el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
-el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=up(10+s.wall*10);if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
 }

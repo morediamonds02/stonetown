@@ -1,14 +1,14 @@
-/* Stone Town - indywidualne poziomy budynkow (etap 7A: same dane i migracja, bez zmian w grze).
+/* Stone Town - indywidualne poziomy budynkow (7A: dane i migracja; 7B: poziomy Kopalni, Tartaku i Farmy).
    Nowe dane sa w jednym polu zapisu, s.bld:
      p      {numer pola: {t: typ, n: numer budynku w typie, l: poziom}}
      keep   {"typ-numer": poziom}  poziomy budynkow zburzonych (albo jeszcze niepostawionych)
      mirror {"7","8","9"}          s.mine, s.mill, s.farm z ostatniego zapisu
-   s.mine, s.mill i s.farm zostaja bez zmian jako rekordowe poziomy typu; ten plik ich nie zmienia.
+   s.mine, s.mill i s.farm to rekordowe poziomy typu: rosna tylko przy upgrade() i nigdy nie maleja.
    Przed pierwsza migracja surowy zapis trafia do "stonetown3.przed-poziomami" (nigdy nie nadpisywany).
    Ladowac zaraz po save.js; StoneLevels.init() wywoluje index.html przed produkcja offline. */
 window.StoneLevels=(function(){
 "use strict";
-var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"};
+var BACKUP="stonetown3.przed-poziomami",RECORD={7:"mine",8:"mill",9:"farm"},MAX=30;
 var active=false;
 
 function isObj(o){return !!o&&typeof o=="object"&&!Array.isArray(o);}
@@ -104,6 +104,32 @@ function init(s,loaded){
  return true;
 }
 
+/* wpis budynku na polu; null, gdy poziomy sa w tym uruchomieniu wylaczone */
+function entry(s,i){
+ var e=active&&s.bld&&s.bld.p[i];
+ return e&&e.t===s.plots[i]?e:null;
+}
+/* poziom Kopalni, Tartaku lub Farmy na polu; bez danych: wspolny poziom jak dawniej */
+function level(s,i){
+ var e=entry(s,i),t=s.plots[i];
+ return e?e.l:s[RECORD[t]];
+}
+/* poziom, z jakim stanie nowy budynek typu 7-9 */
+function newLevel(s,t){
+ if(!active||!s.bld)return s[RECORD[t]];
+ return s.bld.keep[t+"-"+freeNumber(s.bld,t)]||1;
+}
+/* podnosi o 1 poziom tylko tego budynku (do MAX); koszt pobiera wywolujacy */
+function upgrade(s,i){
+ sync(s);
+ var e=entry(s,i);
+ if(!e||!RECORD[e.t]||e.l>=MAX)return false;
+ e.l++;
+ if(e.l>record(s,e.t))s[RECORD[e.t]]=e.l;
+ s.bld.mirror[e.t]=record(s,e.t);
+ return true;
+}
+
 /* kazdy zapis (budowa, zburzenie, ulepszenie) najpierw dopasowuje s.bld */
 var write=StoneSave.write;
 StoneSave.write=function(state){
@@ -111,5 +137,5 @@ StoneSave.write=function(state){
  return write(state);
 };
 
-return {init:init,sync:sync,BACKUP:BACKUP};
+return {init:init,sync:sync,entry:entry,level:level,newLevel:newLevel,upgrade:upgrade,MAX:MAX,BACKUP:BACKUP};
 })();
