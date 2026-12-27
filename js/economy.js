@@ -13,9 +13,8 @@ function yieldFood(i){return up(levelAt(i,"farm")+bonus(2));}
 function produceOnline(){
  if(tick%5==0&&s.energy<maxEnergy())s.energy++;
  if(tick%60==0){
-  s.food+=up(countBuilding(1)*5+countBuilding(9)*5);
-  s.stone+=up(countBuilding(2)*3+countBuilding(7)*5);
-  s.wood+=up(countBuilding(2)*3+countBuilding(8)*5);
+  balanceStorage();
+  STORE_RES.forEach(function(r){addProduction(r,passiveRate(r));});
   s.army+=countBuilding(4);
  }
  if(tick%300==0)s.gems+=countBuilding(3);
@@ -25,8 +24,10 @@ function accrueOffline(gap){
    if(!(p.food+p.wood+p.stone))p.mins=0;
    m=Math.min(m,480-p.mins);
    p.mins+=m;
-   p.food+=m*up(countBuilding(1)*5+countBuilding(9)*5);
-   p.stone+=m*up(countBuilding(2)*3+countBuilding(7)*5);
-   p.wood+=m*up(countBuilding(2)*3+countBuilding(8)*5);
+   balanceStorage();
+   /* po zapelnieniu magazynow produkcja staje; juz naliczonych zbiorow nie zmniejszamy */
+   STORE_RES.forEach(function(r){
+    p[r]=Math.max(p[r],Math.min(p[r]+m*passiveRate(r),freeSpace(r)));
+   });
    if(s.energy<maxEnergy())s.energy=Math.min(maxEnergy(),s.energy+Math.floor(gap/5000));
 }

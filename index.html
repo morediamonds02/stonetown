@@ -101,7 +101,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <p id="msg"></p>
 <div class="panel" id="buildPanel">
 <h3 id="buildTitle">🔨 Pole budowy</h3>
-<p id="buildInfo" style="display:none;margin:0 0 6px;font-size:13px;opacity:.85"></p>
+<p id="buildInfo" style="display:none;margin:0 0 6px;font-size:13px;opacity:.85;white-space:pre-line"></p>
 <button id="upBtn" style="display:none"></button>
 <button id="bld0"></button>
 <button id="bld1"></button>
@@ -164,12 +164,13 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 </div>
 <script src="js/save.js?v=82"></script>
 <script src="js/levels.js?v=4"></script>
-<script src="js/data.js?v=84"></script>
-<script src="js/economy.js?v=80"></script>
+<script src="js/data.js?v=85"></script>
+<script src="js/economy.js?v=85"></script>
+<script src="js/storage.js?v=1"></script>
 <script src="js/progress.js?v=82"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
-<script src="js/buildings.js?v=83"></script>
+<script src="js/buildings.js?v=85"></script>
 <script>
 var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
 var loaded=StoneSave.load(),old=loaded.raw;

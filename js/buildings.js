@@ -114,7 +114,24 @@ function upgradeInfo(i){
 /* co daje poziom budynku bez zbioru recznego (premie produkcji jeszcze nie ma) */
 function upgradeNote(t){
  if(t==3)return "na razie bez efektu";
+ if(t==2)return "produkcja +10% bazowej";
+ if(t==12)return "pojemność +100 000 każdego surowca";
  return "bez premii produkcji · od poziomu "+(window.StoneLevels?StoneLevels.NEXT:10)+" można stawiać kolejny";
+}
+/* produkcja pasywna tego budynku (przed mnoznikiem krolestwa doliczamy go tutaj dla czytelnosci) */
+function productionText(i,list){
+ var l=buildingLevel(i);
+ return "produkcja ok. "+list.map(function(r){
+  return "+"+Math.round(passiveTenths(i,r)/10*lvMult())+RES_ICON[r];
+ }).join(" ")+" na minutę ("+(90+l*10)+"% bazowej)";
+}
+function num(v){return String(Math.floor(v)).replace(/\B(?=(\d{3})+(?!\d))/g," ");}
+function schowekText(i){
+ function line(label,f){return label+": "+STORE_RES.map(function(r){return f(r)+" "+RES_ICON[r];}).join(" · ");}
+ return line("Pojemność tego Schowka",function(r){return num(slotCapacity(i,r));})+"\n"+
+  line("Zapełnienie (wszystkie Schowki)",function(r){return num(stored(r))+"/"+num(storeCapacity(r));})+"\n"+
+  line("Czeka na odebranie",function(r){return num(waiting(r));})+"\n"+
+  "Gdy w magazynie (limit "+num(MAIN_CAP)+") zrobi się miejsce, Schowek uzupełni go sam, a oczekujące surowce wejdą automatycznie.";
 }
 /* odswiezane takze przez draw(), gdy menu jest otwarte */
 function drawBuildMenu(){
@@ -123,15 +140,17 @@ function drawBuildMenu(){
  var e=window.StoneLevels?StoneLevels.entry(s,i):null;
  var name=BUILDINGS[t-1][0]+(e?" nr "+e.n:"");
  if(!p)el("buildInfo").textContent=BUILDINGS[t-1][1]+(t==3?" · "+tavernInfo():"")+(t==1?" · nie można już budować nowych Domów, zburzonego nie odbudujesz":"");
+ if(t==2)el("buildInfo").textContent="Ten budynek: "+productionText(i,["stone","wood"]);
+ if(t==12)el("buildInfo").textContent=schowekText(i);
  if(!UPGRADE_COST[t]){el("buildTitle").textContent=name;return;}
  var u=upgradeInfo(i),l=u.level,max=window.StoneLevels?StoneLevels.MAX:30;
  el("buildTitle").textContent=name+" · poziom "+l;
- if(p)el("buildInfo").textContent="Surowce odbierasz bąbelkiem nad budynkiem: +"+p[3](i)*3+p[2]+" co minutę · produkcja +5"+p[2]+" na minutę";
+ if(p)el("buildInfo").textContent="Bąbelek: +"+p[3](i)*3+p[2]+" co minutę · "+productionText(i,[p[1]]);
  var b=el("upBtn");
  b.disabled=!e||l>=max;
  if(l>=max)b.textContent="⭐ Poziom "+l+" · maksimum";
  else if(!e)b.textContent="Ulepszanie chwilowo niedostępne · odśwież grę";
- else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · "+(p?"bąbelek +"+up(l+1+bonus(t==7?1:t==8?0:2))*3+p[2]:upgradeNote(t))+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
+ else b.textContent="⬆️ Ulepsz do poziomu "+(l+1)+" · "+(p?"bąbelek +"+up(l+1+bonus(t==7?1:t==8?0:2))*3+p[2]+", produkcja +10% bazowej":upgradeNote(t))+" · koszt "+u.price+(u.missing.length?" · brakuje "+u.missing.join(" i "):"");
 }
 function bindPlot(i){
  var b=el("plot"+i);

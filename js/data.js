@@ -12,7 +12,7 @@ var BUILDINGS=[
 ["🌾 Farma","bąbelek ze zbożem, +5🌾 co minutę",20,20,0],
 ["🧱 Mur","obrona +5",60,60,0],
 ["🏪 Targowisko","handel nadwyżkami w przyszłości (jeszcze niedostępny)",100,100,100],
-["🗄️ Schowek","przyszłe powiększenie magazynu (jeszcze bez efektu)",100,100,0],
+["🗄️ Schowek","przechowuje nadwyżkę ponad 500 000 surowców",100,100,0],
 ["🏕️ Koszary","przyszły rozwój armii (jeszcze bez efektu), osobne od Koszar w Zamku",80,80,100]
 ];
 /* Domu (indeks 0) nie mozna juz budowac: zastapilo go Targowisko. Stare Domy dzialaja dalej. */
@@ -20,6 +20,17 @@ var BUILD_ORDER=[6,7,8,10,1,11,4,2,5,3,12,9];
 /* ulepszenie budynku z poziomu L: [drewno, kamien, zboze] razy L, potem mnoznik krolestwa.
    Dom (typ 1) i Targowisko (typ 11) nie maja ulepszen. */
 var UPGRADE_COST={2:[30,30,0],3:[40,40,25],4:[40,40,50],5:[35,35,0],6:[50,50,50],7:[15,0,0],8:[0,15,0],9:[15,15,0],10:[30,30,0],12:[35,35,0],13:[40,40,50]};
+/* etap 7D: limit magazynu glownego (kazdy surowiec osobno) */
+var MAIN_CAP=500000;
+/* pojemnosc jednego Schowka: wiersz = poziom 1..30, liczby = [drewno, kamien, zboze] */
+var SCHOWEK_CAP=[
+ [100000,100000,100000],[200000,200000,200000],[300000,300000,300000],[400000,400000,400000],[500000,500000,500000],
+ [600000,600000,600000],[700000,700000,700000],[800000,800000,800000],[900000,900000,900000],[1000000,1000000,1000000],
+ [1100000,1100000,1100000],[1200000,1200000,1200000],[1300000,1300000,1300000],[1400000,1400000,1400000],[1500000,1500000,1500000],
+ [1600000,1600000,1600000],[1700000,1700000,1700000],[1800000,1800000,1800000],[1900000,1900000,1900000],[2000000,2000000,2000000],
+ [2100000,2100000,2100000],[2200000,2200000,2200000],[2300000,2300000,2300000],[2400000,2400000,2400000],[2500000,2500000,2500000],
+ [2600000,2600000,2600000],[2700000,2700000,2700000],[2800000,2800000,2800000],[2900000,2900000,2900000],[3000000,3000000,3000000]
+];
 var BUILD_IMG={
 7:"kopalnia.png",
 8:"tartak.png",
