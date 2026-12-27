@@ -1,5 +1,5 @@
 /* Stone Town - system budynkow (etap 5). Kod przeniesiony z index.html bez zmian w dzialaniu.
-   Uzywa globali: s, el, save, draw, floatText, myDefense, cityMoved oraz data.js i economy.js.
+   Uzywa globali: s, el, save, draw, floatText, myDefense, cityMoved oraz data.js, economy.js i progress.js.
    Funkcje musza zostac globalne: openBuild i drawPlots sa pozniej nadpisywane.
    initBuildings() i initUpgrades() wywoluje glowny skrypt index.html. */
 var plotPos=[],selPlot=0;
@@ -67,13 +67,18 @@ function openBuild(i){
  selPlot=i;
  var t=s.plots[i];
  el("buildTitle").textContent=t>0?BUILDINGS[t-1][0]+" · "+BUILDINGS[t-1][1]:"🔨 Pole budowy · wybierz budynek";
- for(var n=0;n<5;n++){
+ for(var n=0;n<BUILD_ORDER.length;n++){
   var j=BUILD_ORDER[n],b=BUILDINGS[j];
   var price=isFreeBuild(j)?"ZA DARMO, już masz poziom "+(j==6?s.mine:j==7?s.mill:s.farm):"koszt "+up(b[2])+"🪵 "+up(b[3])+"🪨"+(b[4]?" "+up(b[4])+"🌾":"");
   el("bld"+n).textContent=b[0]+" · "+b[1]+" · "+price;
   el("bld"+n).style.display=t>0?"none":"block";
-  var lk=j==3&&s.lvl<10;el("bld"+n).disabled=lk;if(lk)el("bld"+n).textContent="🔒 "+b[0]+" · od poziomu 10";
+  var type=j+1,max=buildLimit(type,s.lvl),have=countBuilding(type),lk=have>=max,more=nextLimitLevel(type,s.lvl);
+  el("bld"+n).disabled=lk;
+  if(!max)el("bld"+n).textContent="🔒 "+b[0]+" · od poziomu "+more;
+  else if(lk)el("bld"+n).textContent="🔒 "+b[0]+" · limit "+have+"/"+max+(more?" · więcej od poziomu "+more:"");
+  else if(max<Infinity)el("bld"+n).textContent=b[0]+" "+have+"/"+max+" · "+b[1]+" · "+price;
  }
+ if(t==3)el("buildTitle").textContent+=" · "+tavernInfo();
  var cb=el("collectBtn");
  if(t==7){cb.style.display="block";cb.textContent="⛏️ Zbierz kamień +"+yieldStone()+"🪨 · poziom "+s.mine;}
  else if(t==8){cb.style.display="block";cb.textContent="🪓 Zbierz drewno +"+yieldWood()+"🪵 · poziom "+s.mill;}
@@ -123,10 +128,10 @@ el("collectBtn").addEventListener("click",function(e){
  if(t==8)mine("wood","🪵",yieldWood(),e);
  if(t==9)mine("food","🌾",yieldFood(),e);
 });
-for(var bi=0;bi<5;bi++)(function(n){
+for(var bi=0;bi<BUILD_ORDER.length;bi++)(function(n){
  el("bld"+n).addEventListener("click",function(){
   var j=BUILD_ORDER[n],b=BUILDINGS[j],free=isFreeBuild(j);
-  if(j==3&&s.lvl<10)return;
+  if(countBuilding(j+1)>=buildLimit(j+1,s.lvl))return;
   var pw=up(b[2]),ps=up(b[3]),pf=up(b[4]);
   if(free||(s.wood>=pw&&s.stone>=ps&&s.food>=pf)){
    if(!free){s.wood-=pw;s.stone-=ps;s.food-=pf;}

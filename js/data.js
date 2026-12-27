@@ -3,7 +3,7 @@ var RIVALS=[["xX_Dragon_Xx",950,1.0,70],["Kuba_PL",820,0.9,60],["MajaQueen",760,
 var BUILDINGS=[
 ["🏠 Dom","+5🌾 co minutę",50,50,0],
 ["📦 Skrytka","+3🪨 i +3🪵 co minutę",60,60,0],
-["🍺 Tawerna","+1💎 co 5 minut",80,80,50],
+["🍺 Tawerna","+1💎 co 30 min gry, max 8 dziennie (liczy się jedna)",80,80,50],
 ["⚔️ Arena","+1 żołnierz co minutę",80,80,100],
 ["🏥 Szpital","max energii +10",70,70,0],
 ["🏛️ Hala","+100 pkt do rankingu",100,100,100],
@@ -12,7 +12,7 @@ var BUILDINGS=[
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
 ["🧱 Mur","obrona +5",60,60,0]
 ];
-var BUILD_ORDER=[6,7,8,3,9];
+var BUILD_ORDER=[6,7,8,0,1,4,2,5,3,9];
 var BUILD_IMG={
 7:"kopalnia.png",
 8:"tartak.png",
