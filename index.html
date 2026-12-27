@@ -161,6 +161,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <script src="js/data.js?v=73"></script>
 <script src="js/economy.js?v=73"></script>
 <script src="js/map.js?v=73"></script>
+<script src="js/citymap.js?v=73"></script>
 <script>
 function processBuildingImages(){
  for(var t in BUILD_IMG)(function(t){
@@ -248,13 +249,8 @@ function layoutPlots(){
   bindPlot(i);
  });
 }
-function centerCity(){
- var L=el("cityLayer").offsetWidth,m=el("map");
- cityScale=.8;cityX=m.clientWidth/2-L/2-L*cityScale*(PLOTS[0][0]/100-.5);cityY=m.clientHeight/2-L/2-L*cityScale*(PLOTS[0][1]/100-.5);applyCity();
-}
 function moveWalkers(){}
 var tick=0,selPlot=0;
-var cityX=0,cityY=0,cityScale=1,cityDrag=null,cityMoved=0,pointers={},pinchDist=0;
 function myScore(){
  var built=s.plots.filter(function(t){return t>0;}).length;
  return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm+s.barracks+s.tower)*30+built*50+countBuilding(6)*50;
@@ -578,52 +574,7 @@ el("uMine").addEventListener("click",function(){if(s.wood>=cost(s.mine)){s.wood-
 el("uMill").addEventListener("click",function(){if(s.stone>=cost(s.mill)){s.stone-=cost(s.mill);s.mill++;el("msg").textContent="Tartak poziom "+s.mill;}else el("msg").textContent="Brakuje kamienia 🪨";save();draw();});
 el("uFarm").addEventListener("click",function(){if(s.wood>=cost(s.farm)&&s.stone>=cost(s.farm)){s.wood-=cost(s.farm);s.stone-=cost(s.farm);s.farm++;el("msg").textContent="Farma poziom "+s.farm;}else el("msg").textContent="Brakuje drewna lub kamienia";save();draw();});
 el("uWall").addEventListener("click",function(){var c=up(10+s.wall*10);if(s.stone>=c&&s.wood>=c){s.stone-=c;s.wood-=c;s.wall++;el("msg").textContent="Mur poziom "+s.wall+", obrona "+myDefense();}else el("msg").textContent="Brakuje surowców na mur";save();draw();});
-function applyCity(){
- var m=el("map"),L=el("cityLayer").offsetWidth,S=L*cityScale,x0=(L-S)/2;
- function lim(v,view,top){return S<view?(view-S)/2-x0:Math.max(view-x0-S,Math.min(top-x0,v));}
- cityX=lim(cityX,m.clientWidth,0);cityY=lim(cityY,m.clientHeight,90);
- el("cityLayer").style.transform="translate("+cityX+"px,"+cityY+"px) scale("+cityScale+")";
-}
-var cityEl=el("map");
-cityEl.addEventListener("pointerdown",function(e){
- if(el("world").style.display=="block")return;
- if(el("panel").style.display=="block")return;
- if(el("buildPanel").style.display=="block")return;
- pointers[e.pointerId]=[e.clientX,e.clientY];
- if(Object.keys(pointers).length==1){cityDrag=[e.clientX,e.clientY];cityMoved=0;}
- if(Object.keys(pointers).length==2){pinchDist=0;cityMoved=99;}
-});
-cityEl.addEventListener("pointermove",function(e){
- if(!pointers[e.pointerId])return;
- pointers[e.pointerId]=[e.clientX,e.clientY];
- var ids=Object.keys(pointers);
- if(ids.length==2){
-  var a=pointers[ids[0]],b=pointers[ids[1]];
-  var d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-  if(pinchDist>0){
-   var ns=Math.max(el("map").clientWidth/el("cityLayer").offsetWidth,Math.min(1.8,cityScale*d/pinchDist));var L2=el("cityLayer").offsetWidth/2,hx=el("map").clientWidth/2-L2,hy=el("map").clientHeight/2-L2;cityX=hx-(hx-cityX)*ns/cityScale;cityY=hy-(hy-cityY)*ns/cityScale;cityScale=ns;
-   applyCity();
-  }
-  pinchDist=d;cityMoved=99;return;
- }
- if(!cityDrag)return;
- var dx=e.clientX-cityDrag[0],dy=e.clientY-cityDrag[1];
- cityMoved+=Math.abs(dx)+Math.abs(dy);
- cityX+=dx;
- cityY+=dy;
- cityDrag=[e.clientX,e.clientY];
- applyCity();
-});
-function endPointer(e){
- delete pointers[e.pointerId];
- if(Object.keys(pointers).length<2)pinchDist=0;
- if(Object.keys(pointers).length==0)cityDrag=null;
-}
-cityEl.addEventListener("pointerup",endPointer);
-cityEl.addEventListener("pointercancel",endPointer);
-cityEl.addEventListener("click",function(e){
- if(cityMoved>12){e.stopPropagation();e.preventDefault();cityMoved=0;}
-},true);
+initCityMap();
 setInterval(function(){
  tick++;
  if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
