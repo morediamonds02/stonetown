@@ -1,5 +1,6 @@
-/* Stone Town - rozwoj krolestwa (etap 6A): limity budynkow i Tawerna.
+/* Stone Town - rozwoj krolestwa (etap 6): limity budynkow, Tawerna i zadania.
    Uzywa globali: s, el, save, draw, countBuilding, BUILDINGS i produceOnline (economy.js).
+   initQuests() wywoluje index.html po zdefiniowaniu addXP.
    Nowe dane trzyma w jednym polu zapisu: s.prog. */
 /* typ budynku: [od poziomu, limit]; od poziomu 40 co 10 poziomow +1 dla typow z GROW */
 var LIMITS={
@@ -86,3 +87,98 @@ setInterval(function(){
  if(typeof s=="undefined"||document.visibilityState!="visible")return;
  if(tavernStep(Math.max(0,Math.min(d,2000)))){save();draw();}
 },1000);
+
+/* ===== Zadania rozwojowe (etap 6B): jeden lancuch po kolei, nagrody odbierane przyciskiem ===== */
+function builtCount(){return s.plots.filter(function(t){return t>0;}).length;}
+function upTo(v,max){return Math.min(v,max);}
+/* id, opis, postep [mam, trzeba], surowce (kazdy z trzech), diamenty, XP */
+var QUESTS=[
+["q01","Postaw Kopalnię, Tartak i Farmę",function(){return [[7,8,9].filter(function(t){return countBuilding(t)>0;}).length,3];},40,0,50],
+["q02","Osiągnij poziom 3",function(){return [s.lvl,3];},60,2,50],
+["q03","Postaw Dom",function(){return [countBuilding(1),1];},80,0,50],
+["q04","Ulepsz Kopalnię do poziomu 5",function(){return [s.mine,5];},100,2,50],
+["q05","Osiągnij poziom 6",function(){return [s.lvl,6];},120,0,50],
+["q06","Postaw Skrytkę",function(){return [countBuilding(2),1];},140,3,50],
+["q07","Ulepsz Tartak i Farmę do poziomu 6",function(){return [upTo(s.mill,6)+upTo(s.farm,6),12];},160,0,50],
+["q08","Postaw Szpital",function(){return [countBuilding(5),1];},180,3,50],
+["q09","Miej 7 pól na mapie",function(){return [s.owned.length,7];},200,0,100],
+["q10","Postaw Tawernę",function(){return [countBuilding(3),1];},250,3,100],
+["q11","Postaw Halę",function(){return [countBuilding(6),1];},300,4,100],
+["q12","Miej 15 budynków",function(){return [builtCount(),15];},350,0,100],
+["q13","Osiągnij poziom 20",function(){return [s.lvl,20];},400,5,100],
+["q14","Kopalnia, Tartak i Farma na poziomie 10",function(){return [upTo(s.mine,10)+upTo(s.mill,10)+upTo(s.farm,10),30];},500,0,100],
+["q15","Miej 25 budynków",function(){return [builtCount(),25];},600,5,100],
+["q16","Osiągnij poziom 30",function(){return [s.lvl,30];},1000,20,0]
+];
+/* identyfikatory odebranych nagrod; nieznane (np. z pozniejszej wersji) zostaja */
+function claimedList(){
+ var p=progState();
+ if(!Array.isArray(p.claimed))p.claimed=[];
+ return p.claimed;
+}
+function currentQuest(){
+ var c=claimedList();
+ for(var i=0;i<QUESTS.length;i++)if(c.indexOf(QUESTS[i][0])<0)return QUESTS[i];
+ return null;
+}
+function questReady(q){var p=q[2]();return p[0]>=p[1];}
+/* odbiera tylko biezace, spelnione zadanie o podanym id */
+function claimQuest(id){
+ var q=currentQuest();
+ if(!q||q[0]!==id||!questReady(q))return false;
+ claimedList().push(id);
+ s.food+=q[3];s.wood+=q[3];s.stone+=q[3];s.gems+=q[4];
+ el("msg").textContent="📜 Nagroda odebrana: "+q[1];
+ if(q[5]&&window.addXP)addXP(q[5]);
+ save();draw();
+ return true;
+}
+function questReward(q){
+ var xp=q[5]&&s.lvl<100?Math.round(q[5]*(1+(s.lvl-1)*.05)):0;
+ return "+"+q[3]+" 🌾 🪵 🪨"+(q[4]?" · +"+q[4]+" 💎":"")+(xp?" · +"+xp+" XP":"");
+}
+function initQuests(){
+ var panel=document.createElement("div");panel.className="panel";panel.id="questPanel";el("map").appendChild(panel);
+ ["pointerdown","pointermove","pointerup"].forEach(function(n){panel.addEventListener(n,function(e){e.stopPropagation();});});
+ var open=document.createElement("button");open.id="questBtn";el("sideInfo").appendChild(open);
+ var shown="";
+ function add(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;panel.appendChild(e);return e;}
+ function close(){panel.style.display="none";}
+ function render(){
+  var q=currentQuest(),p=q?q[2]():[0,0];
+  open.textContent=q&&questReady(q)?"📜 Odbierz!":"📜 Zadania";
+  if(panel.style.display!="block"){shown="";return;}
+  var sig=(q?q[0]:"-")+"|"+p+"|"+s.lvl;
+  if(sig==shown)return;
+  shown=sig;
+  var top=panel.scrollTop,done=claimedList();
+  panel.innerHTML="";
+  var n=QUESTS.filter(function(x){return done.indexOf(x[0])>=0;}).length;
+  add("h3","📜 Zadania rozwojowe · "+n+"/"+QUESTS.length);
+  if(q){
+   add("p","Teraz: "+q[1]+" ("+Math.min(p[0],p[1])+"/"+p[1]+")");
+   add("p","Nagroda: "+questReward(q));
+   var b=add("button",questReady(q)?"🎁 Odbierz nagrodę":"⏳ Jeszcze nie gotowe",questReady(q)?"ready":"lk");
+   b.id="questClaim";b.disabled=!questReady(q);
+   b.addEventListener("click",function(){claimQuest(q[0]);});
+  }else add("p","🏆 Wszystkie zadania wykonane. Królestwo rozwija się dalej do poziomu 100.");
+  QUESTS.forEach(function(x,i){
+   var ok=done.indexOf(x[0])>=0;
+   add("p",(ok?"✅ ":x===q?"▶️ ":"🔒 ")+(i+1)+". "+x[1],ok||x===q?"":"lk");
+  });
+  add("button","❌ Zamknij").addEventListener("click",close);
+  panel.scrollTop=top;
+ }
+ open.addEventListener("click",function(){
+  ["panel","buildPanel","cityPanel"].forEach(function(id){el(id).style.display="none";});
+  panel.style.display="block";shown="";render();panel.scrollTop=0;
+ });
+ /* otwarcie innego okna zamyka zadania */
+ ["bCastle","bWorld","bBattle","tCastle","tWall","gemsBtn","cityBtn","xpBar"].forEach(function(id){
+  var b=el(id);if(b)b.addEventListener("click",close,true);
+ });
+ var baseBuild=openBuild;
+ openBuild=function(i){close();baseBuild(i);};
+ var baseDraw=draw;
+ draw=function(){baseDraw();render();};
+}

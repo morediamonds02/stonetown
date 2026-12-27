@@ -165,7 +165,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <script src="js/save.js?v=73"></script>
 <script src="js/data.js?v=74"></script>
 <script src="js/economy.js?v=73"></script>
-<script src="js/progress.js?v=74"></script>
+<script src="js/progress.js?v=75"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
 <script src="js/buildings.js?v=74"></script>
@@ -618,8 +618,8 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 #infoPop{top:402px}
 .plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
 #cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
-#cityPanel .lk{opacity:.5}
-#cityPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
+#cityPanel .lk,#questPanel .lk{opacity:.5}
+#cityPanel p,#questPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
 #cityPanel input{width:100%;padding:11px;border-radius:12px;border:1px solid #55637f;background:#0d1119;color:#fff;font-size:15px}
 .bottom button.lockd{opacity:.45}
 #fw{position:fixed;inset:0;width:100%;height:100%;z-index:230;pointer-events:none;display:none}
@@ -792,6 +792,7 @@ for(var t in PLOT_ART)BUILD_IMG[t]=PLOT_ART[t];
 for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
 setInterval(function(){if(panel.style.display=="block"&&document.activeElement.tagName!="INPUT"&&(left("car")||left("siege")||left("mag")))renderCity();showLevel();},1000);
 window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
+initQuests();
 save();draw();
 })();
 </script>
