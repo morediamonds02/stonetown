@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<script>
+/* STRONA TESTOWA punktu 5. Caly zapis gry trafia pod przedrostek "test-p5:", prawdziwy zapis nie jest ruszany. */
+(function(){
+ var P="test-p5:",proto=Storage.prototype,get=proto.getItem,set=proto.setItem,del=proto.removeItem,safe=false;
+ try{
+  proto.getItem=function(k){return get.call(this,P+k);};
+  proto.setItem=function(k,v){return set.call(this,P+k,v);};
+  proto.removeItem=function(k){return del.call(this,P+k);};
+  localStorage.setItem("proba","1");
+  safe=get.call(localStorage,P+"proba")==="1";
+  localStorage.removeItem("proba");
+ }catch(e){}
+ if(!safe){window.stop();location.replace("about:blank");return;}
+ window.P5={realSave:function(){return get.call(localStorage,"stonetown3");},
+  wipe:function(){Object.keys(localStorage).forEach(function(k){if(k.indexOf(P)==0)del.call(localStorage,k);});}};
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stone Town</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background:#141a26}
+.map{position:relative;height:calc(100dvh - 96px);overflow:hidden;background:#dfeaf5;touch-action:none}
+#cityLayer{position:absolute;left:0;top:0;width:280%;aspect-ratio:1/1;background:url("kingdom.jpg") center/100% 100% no-repeat}
+.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;z-index:20;align-items:flex-start}
+.avatar{background:rgba(30,40,35,.92);border:3px solid #ffd968;border-radius:16px;width:56px;height:56px;font-size:34px;text-align:center;position:relative;flex:none}
+.lvl{position:absolute;left:-4px;bottom:-8px;background:#111;border-radius:8px;font-size:13px;padding:1px 7px}
+.res{flex:1;display:flex;gap:5px;align-items:flex-start}
+.pill{flex:1;background:rgba(20,24,34,.82);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:7px 2px;text-align:center;font-weight:bold;font-size:15px}
+.tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,26,38,.72);color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap;z-index:15}
+.tag:active{background:#ffd968;color:#222}
+.plot{position:absolute;transform:translate(-50%,-50%);width:19%;height:9%;border:0;background:transparent;color:#fff;font-size:24px;font-weight:bold;padding:0;line-height:1}
+.plot .hammer{position:relative;z-index:1;font-size:20px;opacity:.4}
+.plot img.bimg{position:absolute;left:50%;top:50%;transform:translate(-50%,-70%);width:88px;pointer-events:none;z-index:1}
+.plot .plvl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:rgba(20,26,38,.72);border-radius:8px;font-size:13px;padding:3px 9px;text-align:center;z-index:2;white-space:nowrap}
+.walker{display:none;position:absolute;transform:translate(-50%,-100%);font-size:12px;z-index:14;pointer-events:none;transition:left 9s linear,top 9s linear}
+#msg{position:absolute;top:74px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:21;margin:0;pointer-events:none;padding:0 10px}
+.float{position:absolute;font-size:26px;font-weight:bold;color:#ffe45c;text-shadow:0 2px 4px #000;z-index:22;pointer-events:none;animation:up .9s forwards}
+@keyframes up{to{transform:translateY(-55px);opacity:0}}
+#sideInfo{position:absolute;left:8px;top:118px;z-index:20;display:flex;flex-direction:column;gap:6px}
+#sideInfo button{width:94px;background:rgba(20,26,38,.88);color:#fff;border:1px solid #ffd968;border-radius:99px;padding:6px 8px;font-size:13px;font-weight:bold}
+#infoPop{position:absolute;left:8px;top:280px;z-index:21;background:rgba(20,26,38,.95);border:1px solid #ffd968;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;display:none;max-width:78%}
+.barbg{background:#0d1119;border-radius:99px;height:8px;overflow:hidden;margin-top:5px}
+.bar{background:linear-gradient(90deg,#2ee66b,#c6ff7a);height:100%}
+#atkInfo{color:#ff9d9d;font-weight:bold}
+.bottom{height:96px;background:#1b2231;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 8px}
+.bottom button{background:linear-gradient(#3d4a63,#2a3448);color:#fff;border:1px solid #55637f;border-radius:16px;font-size:15px;font-weight:bold}
+.bottom button:active{background:linear-gradient(#ffd968,#f5a623);color:#222}
+.bottom .i{display:block;font-size:30px}
+.panel{position:absolute;left:12px;right:12px;top:80px;z-index:30;background:rgba(20,26,38,.97);border:2px solid #ffd968;border-radius:18px;padding:14px;display:none;max-height:calc(100dvh - 200px);overflow-y:auto}
+.panel h3{margin:10px 0;text-align:center}
+.panel button{width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;background:#2a3448;color:#fff;font-size:15px;font-weight:bold;text-align:left}
+#buildPanel button{padding:12px;font-size:15px}
+.panel button:active{background:#ffd968;color:#222}
+.panel .ready{background:#2e7d32}
+.panel .boss{background:#6d1f1f}
+.panel .shop{background:#4a2a6d}
+.panel .share{background:#1565c0;text-align:center;font-size:17px}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.colors button{text-align:center;font-size:22px;padding:10px 0}
+#ranking{font-size:15px;background:#141b29;border-radius:12px;padding:8px 10px}
+.rankRow{display:flex;align-items:center;gap:6px;padding:5px 0}
+.rankRow span{flex:1}
+.rankRow button{width:auto;margin:0;padding:8px 10px;font-size:13px;background:#6d1f1f;flex:none}
+.rankRow button:disabled{background:#333;color:#999}
+#world{position:absolute;inset:0;z-index:25;background:#0a2a4a;display:none}
+#world canvas{width:100%;height:100%;display:block;touch-action:none}
+#worldInfo{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(15,20,30,.94);border:1px solid #ffd968;border-radius:16px;padding:12px;font-size:15px}
+#worldInfo button{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
+#closeWorld{position:absolute;top:10px;right:10px;z-index:2;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;padding:10px 14px;font-weight:bold}
+.zoomBtn{position:absolute;right:10px;z-index:2;width:48px;height:48px;background:rgba(15,20,30,.9);color:#fff;border:1px solid #fff;border-radius:12px;font-size:26px;font-weight:bold}
+#zoomIn{top:64px}
+#zoomOut{top:120px}
+.plot{width:8.5%;height:5%}
+.plot.locked::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(232,241,250,.93);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.plot.locked::after{content:"🔒";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;opacity:.55}
+.plot img.bimg{width:100%;transform:translate(-50%,-50.5%) scaleY(.78)}
+.plot .plvl{font-size:11px;padding:1px 6px;bottom:-10px}
+.top,#sideInfo{z-index:70}
+#infoPop,#msg{z-index:71}
+.float{z-index:72}
+.panel{z-index:80}
+#world{z-index:75}
+</style>
+</head>
+<body>
+<div class="map" id="map">
+<div id="cityLayer">
+<button class="tag" id="tCastle" style="left:54%;top:9%"><b id="castleLvl">1</b> Zamek</button>
+<button class="tag" id="tWall" style="left:36%;top:88%"><b id="wallLvl">0</b> Mur</button>
+<span class="walker" id="walk0"></span>
+<span class="walker" id="walk1"></span>
+<span class="walker" id="walk2"></span>
+<span class="walker" id="walk3"></span>
+</div>
+<div class="top">
+<div class="avatar">🧝<span class="lvl" id="rLevel">1</span></div>
+<div class="res">
+<div class="pill">🌾 <span id="rFood">0</span></div>
+<div class="pill">🪵 <span id="rWood">0</span></div>
+<div class="pill">🪨 <span id="rStone">0</span></div>
+<div class="pill">⚔️ <span id="rArmy">0</span></div>
+</div>
+</div>
+<div id="sideInfo">
+<button id="energyBtn">⚡ <span id="rEnergy">50</span>/<span id="rEnergyMax">50</span></button>
+<button id="atkBtn">⚔️ <span id="atkShort">--:--</span></button>
+<button id="gemsBtn">💎 <span id="rGems">0</span></button>
+<button id="shareBtn">📤 Zaproś</button>
+</div>
+<div id="infoPop">⚡ Energia <b id="rEnergy2">50</b>/<span id="rEnergyMax2">50</span> · Wersja 73<br><span id="atkInfo"></span>
+<div class="barbg"><div class="bar" id="energyBar"></div></div></div>
+<p id="msg"></p>
+<div class="panel" id="buildPanel">
+<h3 id="buildTitle">🔨 Pole budowy</h3>
+<p id="buildInfo" style="display:none;margin:0 0 6px;font-size:13px;opacity:.85;white-space:pre-line"></p>
+<button id="upBtn" style="display:none"></button>
+<button id="bld0"></button>
+<button id="bld1"></button>
+<button id="bld2"></button>
+<button id="bld3"></button>
+<button id="bld4"></button>
+<button id="bld5"></button>
+<button id="bld6"></button>
+<button id="bld7"></button>
+<button id="bld8"></button>
+<button id="bld9"></button>
+<button id="bld10"></button>
+<button id="bld11"></button>
+<button id="demolishBtn" class="boss" style="display:none">💥 Zburz budynek</button>
+<button id="closeBuild">❌ Zamknij</button>
+</div>
+<div class="panel" id="panel">
+<h3>👑 Twoje królestwo</h3>
+<button id="shareBtn2" class="share">📤 Zaproś znajomego do gry</button>
+<button id="nickBtn"></button>
+<div class="colors">
+<button id="cGold">🟡</button>
+<button id="cRed">🔴</button>
+<button id="cBlue">🔵</button>
+<button id="cPurple">🟣</button>
+</div>
+<button id="revengeBtn" class="boss" style="display:none"></button>
+<button id="bossBtn" class="boss"></button>
+<h3>💎 Sklep z klejnotami</h3>
+<button id="shopEnergy" class="shop"></button>
+<button id="shopRes" class="shop"></button>
+<button id="shopArmy" class="shop"></button>
+<h3>📋 Zadania dzienne</h3>
+<button id="q1"></button>
+<button id="q2"></button>
+<button id="q3"></button>
+<h3>🏆 Ranking królestw</h3>
+<div id="ranking"></div>
+<h3>🏰 Ulepszenia i armia</h3>
+<button id="uArmy"></button>
+<button id="uArmy5"></button>
+<button id="uBarracks"></button>
+<button id="uTower"></button>
+<button id="uWall"></button>
+<button id="closePanel">❌ Zamknij</button>
+</div>
+<div id="world">
+<button id="closeWorld">❌ Miasto</button>
+<button class="zoomBtn" id="zoomIn">+</button>
+<button class="zoomBtn" id="zoomOut">−</button>
+<canvas id="cv"></canvas>
+<div id="worldInfo"><span id="tileInfo">Kliknij pole albo obcy zamek 🏰.</span>
+<button id="captureBtn">⚔️ Zajmij pole: 5⚡ i 10🌾</button></div>
+</div>
+</div>
+<div class="bottom">
+<button id="bCastle"><span class="i">🏰</span>Zamek</button>
+<button id="bWorld"><span class="i">🗺️</span>Mapa</button>
+<button id="bBattle"><span class="i">⚔️</span>Bitwa</button>
+</div>
+<script src="js/save.js?v=88"></script>
+<script src="js/levels.js?v=4"></script>
+<script src="js/data.js?v=85"></script>
+<script src="js/economy.js?v=85"></script>
+<script src="js/storage.js?v=2"></script>
+<script src="js/progress.js?v=82"></script>
+<script src="js/map.js?v=73"></script>
+<script src="js/citymap.js?v=73"></script>
+<script src="js/buildings.js?v=85"></script>
+<script>
+var s={stone:0,wood:0,food:0,energy:50,wall:0,mine:1,mill:1,farm:1,army:0,gems:0,barracks:0,tower:0,refClaimed:0,plots:[],owned:["7,7"],qDate:"",qStone:0,qTiles:0,qArmy:0,qDone:[0,0,0],nick:"StoneKing",color:"#2471a3",nextAtk:0,atkPower:0,atkRival:"",revenge:"",revengeDef:0,rivalPenalty:{},rivalCd:{},bossHp:60,bossAt:0};
+var loaded=StoneSave.load(),old=loaded.raw;
+if(loaded.data){for(var k in loaded.data)s[k]=loaded.data[k];}
+if(!s.owned||!s.owned.length)s.owned=["7,7"];
+if(s.army===undefined)s.army=0;
+if(s.gems===undefined)s.gems=0;
+if(s.barracks===undefined)s.barracks=0;
+if(s.tower===undefined)s.tower=0;
+var flat=s.plots||[];
+if(s.cities){flat=[];s.cities.forEach(function(c){for(var j=0;j<16;j++)flat.push(c[j]||0);});}
+if(!s.grid){flat=flat.filter(function(t){return t>0;});s.wip={};s.bubbleAt={};s.grid=1;}
+s.plots=PLOTS.map(function(p,i){return flat[i]||0;});
+delete s.cities;delete s.city;delete s.panels;
+if(!s.qDone)s.qDone=[0,0,0];
+if(!s.nick)s.nick="StoneKing";
+if(!s.color)s.color="#2471a3";
+if(s.bossHp===undefined){s.bossHp=60;s.bossAt=0;}
+if(!s.rivalPenalty)s.rivalPenalty={};
+if(!s.rivalCd)s.rivalCd={};
+if(!old){
+ s.food=44;s.wood=92;s.stone=57;s.army=56;s.wall=7;s.mine=3;s.mill=4;s.farm=4;
+ s.owned=["7,7","6,7","7,8","10,3","12,2"];
+ s.nick="StoneKing";s.color="#2471a3";
+}
+if(window.StoneLevels)StoneLevels.init(s,loaded); /* bez levels.js gra dziala jak dotad */
+var refName="",refBonusMsg="";
+try{
+ refName=new URLSearchParams(location.search).get("ref")||"";
+ if(refName&&!s.refClaimed&&!old){
+  s.refClaimed=1;s.gems+=20;s.food+=50;
+  refBonusMsg="🎁 Bonus od "+refName+": +20💎 +50🌾. Zmień nick w panelu Zamek!";
+ }
+}catch(e){}
+function el(id){return document.getElementById(id);}
+/* poziom miasta */
+function xpNeed(l){return l<=5?20*l:Math.round(100*Math.pow(1.045,l-6));}
+if(!s.lvl){
+ var lv0=1;
+ if(old){
+  var pts=s.plots.filter(function(t){return t>0;}).length+Math.max(0,s.mine+s.mill+s.farm-3)+s.barracks+s.tower+Math.max(0,s.owned.length-1)+(s.campaign||0)*3;
+  lv0=Math.min(30,1+Math.floor(pts/2));
+  if(s.campaign>0||s.barracks>0||s.plots.indexOf(4)>=0)lv0=Math.max(10,lv0);
+ }
+ s.lvl=lv0;s.xp=0;
+}
+function save(){StoneSave.write(s);}
+function moveWalkers(){}
+var tick=0;
+function myScore(){
+ var built=s.plots.filter(function(t){return t>0;}).length;
+ return s.owned.length*100+s.army*10+s.wall*50+(s.mine+s.mill+s.farm+s.barracks+s.tower)*30+built*50+countBuilding(6)*50;
+}
+function myDefense(){return s.army+s.wall*3+s.tower*10+countBuilding(10)*5+(s.lvl>=70?50:0);}
+function fmtTime(ms){
+ var left=Math.max(0,Math.round(ms/1000)),mm=Math.floor(left/60),ss=left%60;
+ return mm+":"+(ss<10?"0":"")+ss;
+}
+function scheduleAttack(){
+ var r=RIVALS[Math.floor(Math.random()*RIVALS.length)];
+ s.atkRival=r[0];
+ s.nextAtk=Date.now()+45*60*1000;
+ s.atkPower=Math.max(6,Math.round(myDefense()*0.75*r[2])+Math.floor(Math.random()*6));
+}
+if(!s.nextAtk||!s.atkRival)scheduleAttack();
+function enemyAttack(){
+ var atk=s.atkPower,def=myDefense(),rival=s.atkRival,text;
+ s.revenge=rival;s.revengeDef=atk+10;
+ if(def>=atk){
+  var lost=Math.min(s.army,Math.ceil(atk/4)),loot=20+atk;
+  s.army-=lost;s.food+=loot;s.gems+=3;
+  text="🛡️ "+rival+" zaatakował siłą "+atk+" i przegrał! Straty "+lost+"⚔️, łup +"+loot+"🌾 i +3💎. Zemsta w panelu Zamek!";
+ }else{
+  var lost2=Math.ceil(s.army/2);s.army-=lost2;
+  var stolenS=Math.floor(s.stone*0.2),stolenW=Math.floor(s.wood*0.2),stolenF=Math.floor(s.food*0.2);
+  s.stone-=stolenS;s.wood-=stolenW;s.food-=stolenF;
+  var lostTile="";
+  var candidates=s.owned.filter(function(key){
+   var p=key.split(",");return key!="7,7"&&terrain[+p[1]][+p[0]]!=3;
+  });
+  if(candidates.length){
+   var gone=candidates[Math.floor(Math.random()*candidates.length)];
+   s.owned.splice(s.owned.indexOf(gone),1);lostTile=", straciłeś pole "+gone;
+  }
+  text="💥 "+rival+" przebił obronę "+def+" siłą "+atk+"! Straty "+lost2+"⚔️, ukradł "+stolenS+"🪨 "+stolenW+"🪵 "+stolenF+"🌾"+lostTile+". Zemsta w panelu Zamek!";
+ }
+ el("msg").textContent=text;
+ el("tileInfo").textContent=text;
+ scheduleAttack();
+ save();draw();
+ if(el("world").style.display=="block")drawWorld();
+}
+function attackRival(i){
+ var r=RIVALS[i],name=r[0],def=r[3];
+ if(s.rivalCd[name]&&Date.now()<s.rivalCd[name]){el("msg").textContent=name+" wraca za "+fmtTime(s.rivalCd[name]-Date.now());return;}
+ if(s.army<1){el("msg").textContent="Nie masz armii";return;}
+ s.rivalCd[name]=Date.now()+30*60*1000;
+ if(s.army>def){
+  var lost=Math.ceil(def*0.5),loot=30+def;
+  s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.gems+=5;
+  s.rivalPenalty[name]=(s.rivalPenalty[name]||0)+50;
+  el("msg").textContent="🏆 Pokonałeś "+name+"! Łup +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾 +5💎, straty "+lost+"⚔️, "+name+" traci 50 pkt";
+ }else{
+  var lost2=Math.ceil(s.army/2);s.army-=lost2;
+  el("msg").textContent="💥 "+name+" obronił zamek, obrona "+def+". Straty "+lost2+"⚔️";
+ }
+ save();draw();
+}
+window.attackRival=attackRival;
+function drawRanking(){
+ var daySeed=new Date().getDate()*37+new Date().getMonth()*101;
+ var list=RIVALS.map(function(b,i){return [b[0],b[1]+((daySeed*(i+3))%180)-(s.rivalPenalty[b[0]]||0),0,i];});
+ list.push([s.nick+" 🏰",myScore(),1,-1]);
+ list.sort(function(a,b){return b[1]-a[1];});
+ var medals=["🥇","🥈","🥉","4.","5.","6.","7."],html="";
+ for(var i=0;i<list.length;i++){
+  var label=medals[i]+" "+list[i][0]+" · "+list[i][1]+" pkt";
+  if(list[i][2])label="<b style='color:#ffd968'>"+label+"</b>";
+  html+="<div class='rankRow'><span>"+label+"</span>";
+  if(!list[i][2]){
+   var idx=list[i][3],name=RIVALS[idx][0],cd=s.rivalCd[name]||0;
+   if(Date.now()<cd)html+="<button disabled>⏳ "+fmtTime(cd-Date.now())+"</button>";
+   else html+="<button onclick='attackRival("+idx+")'>⚔️ ATAKUJ · obr. "+RIVALS[idx][3]+"</button>";
+  }
+  html+="</div>";
+ }
+ el("ranking").innerHTML=html;
+}
+function questBtn(id,idx,progress,goal,text,reward){
+ var b=el(id);
+ if(s.qDone[idx]){b.textContent="✅ "+text+" · odebrane";b.className="";}
+ else if(progress>=goal){b.textContent="🎁 ODBIERZ: "+reward;b.className="ready";}
+ else{b.textContent=text+" · "+Math.min(progress,goal)+"/"+goal+" → "+reward;b.className="";}
+}
+function draw(){
+ drawPlots();
+ el("rStone").textContent=s.stone;el("rWood").textContent=s.wood;
+ el("rFood").textContent=s.food;el("rArmy").textContent=s.army;
+ el("rGems").textContent=s.gems;
+ el("wallLvl").textContent=s.wall;
+ el("castleLvl").textContent=s.wall+1;el("rLevel").textContent=s.wall+1;
+ el("rEnergy").textContent=s.energy;el("rEnergy2").textContent=s.energy;
+ el("rEnergyMax").textContent=maxEnergy();el("rEnergyMax2").textContent=maxEnergy();
+ el("energyBar").style.width=Math.min(100,s.energy*100/maxEnergy())+"%";
+ el("atkShort").textContent=fmtTime(s.nextAtk-Date.now());
+ el("atkInfo").textContent="⚔️ "+s.atkRival+" atakuje za "+fmtTime(s.nextAtk-Date.now())+" · siła ok. "+s.atkPower+" · Twoja obrona "+myDefense();
+ el("nickBtn").textContent="👑 "+s.nick+" · kliknij, aby zmienić nick";
+ if(s.revenge){el("revengeBtn").style.display="block";
+  el("revengeBtn").textContent="🔥 ZEMSTA na "+s.revenge+" · jego obrona "+s.revengeDef+" · Twoja armia "+s.army+"⚔️";}
+ else el("revengeBtn").style.display="none";
+ if(s.bossHp>0)el("bossBtn").textContent="🐉 SMOK · życie "+s.bossHp+" · ATAKUJ armią "+s.army+"⚔️";
+ else el("bossBtn").textContent="🐉 Smok pokonany · następny za "+fmtTime(s.bossAt-Date.now());
+ el("shopEnergy").textContent="⚡ Pełna energia · koszt 5💎 · masz "+s.gems+"💎";
+ el("shopRes").textContent="📦 +50🪨 +50🪵 +50🌾 · koszt 5💎";
+ el("shopArmy").textContent="⚔️ +10 żołnierzy · koszt 10💎";
+ questBtn("q1",0,s.qStone,30,"⛏️ Wyklikaj 30 kamienia","+20⚡");
+ questBtn("q2",1,s.qTiles,1,"🏴 Zajmij pole lub zamek","+30🪵 +30🪨");
+ questBtn("q3",2,s.qArmy,5,"⚔️ Wyszkol 5 żołnierzy","+50🌾");
+ if(el("panel").style.display=="block")drawRanking();
+ el("uArmy").textContent="⚔️ Szkol żołnierza · koszt "+soldierCost()+" 🌾 · masz "+s.army;
+ el("uArmy5").textContent="⚔️ Szkol 5 żołnierzy · koszt "+(soldierCost()*5-5)+" 🌾";
+ drawUpgradeLabels();
+}
+initBuildings();
+function togglePop(){
+ var p=el("infoPop");
+ p.style.display=(p.style.display=="block")?"none":"block";
+}
+el("energyBtn").addEventListener("click",togglePop);
+el("atkBtn").addEventListener("click",togglePop);
+el("gemsBtn").addEventListener("click",function(){openPanel();});
+function shareGame(){
+ var link="https://morediamonds02.github.io/stonetown/?ref="+encodeURIComponent(s.nick);
+ var text="🏰 Gram w Stone Town jako "+s.nick+" i mam "+myScore()+" pkt! Zbuduj swoje królestwo, zdobywaj zamki na mapie i spróbuj mnie dogonić. Z mojego linku dostajesz na start +20💎 i +50🌾: "+link;
+ if(navigator.share){
+  navigator.share({title:"Stone Town",text:text,url:link}).catch(function(){});
+ }else if(navigator.clipboard){
+  navigator.clipboard.writeText(text).then(function(){
+   el("msg").textContent="📋 Link skopiowany, wklej go koledze";
+  }).catch(function(){prompt("Skopiuj link do gry:",link);});
+ }else{
+  prompt("Skopiuj link do gry:",link);
+ }
+}
+el("shareBtn").addEventListener("click",shareGame);
+el("shareBtn2").addEventListener("click",shareGame);
+el("shopEnergy").addEventListener("click",function(){
+ if(s.gems>=5){s.gems-=5;s.energy=maxEnergy();el("msg").textContent="⚡ Pełna energia!";}else el("msg").textContent="Brakuje klejnotów 💎, wygrywaj bitwy";
+ save();draw();
+});
+el("shopRes").addEventListener("click",function(){
+ if(s.gems>=5){s.gems-=5;s.stone+=50;s.wood+=50;s.food+=50;el("msg").textContent="📦 +50🪨 +50🪵 +50🌾";}else el("msg").textContent="Brakuje klejnotów 💎, wygrywaj bitwy";
+ save();draw();
+});
+el("shopArmy").addEventListener("click",function(){
+ if(s.gems>=10){s.gems-=10;s.army+=10;el("msg").textContent="⚔️ Armia: "+s.army;}else el("msg").textContent="Brakuje klejnotów 💎, wygrywaj bitwy";
+ save();draw();
+});
+el("revengeBtn").addEventListener("click",function(){
+ if(!s.revenge)return;
+ var rival=s.revenge,def=s.revengeDef;
+ if(s.army<1){el("msg").textContent="Nie masz armii na zemstę";return;}
+ s.revenge="";
+ if(s.army>def){
+  var lost=Math.ceil(def*0.5),loot=40+def;
+  s.army-=lost;s.stone+=loot;s.wood+=loot;s.food+=loot;s.gems+=10;
+  s.rivalPenalty[rival]=(s.rivalPenalty[rival]||0)+100;
+  el("msg").textContent="🔥 ZEMSTA UDANA! Zamek "+rival+" zdobyty. Łup +"+loot+"🪨 +"+loot+"🪵 +"+loot+"🌾 +10💎, straty "+lost+"⚔️, "+rival+" traci 100 pkt";
+ }else{
+  var lost2=Math.ceil(s.army/2);s.army-=lost2;
+  el("msg").textContent="💥 Zemsta na "+rival+" nieudana, jego obrona "+def+" była za silna. Straty "+lost2+"⚔️";
+ }
+ save();draw();
+});
+el("bossBtn").addEventListener("click",function(){
+ if(s.bossHp<=0){el("msg").textContent="Smok wróci za "+fmtTime(s.bossAt-Date.now());return;}
+ if(s.army<1){el("msg").textContent="Nie masz armii na smoka";return;}
+ var dmg=s.army,lost=Math.min(s.army,Math.ceil(s.bossHp/10));
+ s.bossHp-=dmg;s.army-=lost;
+ if(s.bossHp<=0){
+  s.bossHp=0;s.bossAt=Date.now()+60*60*1000;
+  s.stone+=100;s.wood+=100;s.food+=100;s.energy=maxEnergy();s.gems+=20;
+  el("msg").textContent="🐉 SMOK POKONANY! Łup +100🪨 +100🪵 +100🌾 +20💎 i pełna energia. Straty "+lost+"⚔️";
+ }else{
+  el("msg").textContent="🐉 Zadałeś "+dmg+" obrażeń, smokowi zostało "+s.bossHp+" życia. Straty "+lost+"⚔️";
+ }
+ save();draw();
+});
+el("nickBtn").addEventListener("click",function(){
+ var n=prompt("Wpisz nick królestwa:",s.nick);
+ if(n&&n.trim()){s.nick=n.trim().slice(0,16);el("msg").textContent="👑 "+s.nick;save();draw();}
+});
+function setColor(c,label){s.color=c;el("msg").textContent="Kolor królestwa: "+label;save();draw();}
+el("cGold").addEventListener("click",function(){setColor("#c9a227","złoty 🟡");});
+el("cRed").addEventListener("click",function(){setColor("#c0392b","czerwony 🔴");});
+el("cBlue").addEventListener("click",function(){setColor("#2471a3","niebieski 🔵");});
+el("cPurple").addEventListener("click",function(){setColor("#7d3c98","fioletowy 🟣");});
+/* ===== zadania dzienne ===== */
+/* [licznik, cel, nagroda (zwraca jej opis)] */
+var DAILY=[
+ ["qStone",30,function(){s.energy=Math.min(maxEnergy(),s.energy+20);return "+20⚡";}],
+ ["qTiles",1,function(){s.wood+=30;s.stone+=30;return "+30🪵 +30🪨";}],
+ ["qArmy",5,function(){s.food+=50;return "+50🌾";}]
+];
+/* przyznaje nagrode tylko raz: gdy zadanie jest spelnione i jeszcze nieodebrane */
+function claimDaily(i){
+ if(s.qDone[i]||!(s[DAILY[i][0]]>=DAILY[i][1]))return "";
+ s.qDone[i]=1;
+ return DAILY[i][2]();
+}
+/* data z zapisu ("Wed Jun 10 2026") jako liczba 20260610; 0, gdy brak albo nieczytelna */
+function questDay(text){
+ var m=/^\w{3} (\w{3}) (\d\d) (\d{4,})$/.exec(text||""),n=m?"JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[1]):-1;
+ return n<0?0:+m[3]*10000+(n/3+1)*100+(+m[2]);
+}
+/* nowy dzien liczy sie tylko do przodu: cofniecie zegara albo zmiana strefy nie daje drugich zadan */
+function refreshQuests(){
+ var today=new Date().toDateString(),last=questDay(s.qDate);
+ if(last&&questDay(today)<=last)return false;
+ var got=[];
+ if(last)[0,1,2].forEach(function(i){
+  var t=claimDaily(i);
+  if(t){got.push(t);draw();} /* draw nalicza XP po kazdej nagrodzie, jak przy klikaniu */
+ });
+ s.qDate=today;s.qStone=0;s.qTiles=0;s.qArmy=0;s.qDone=[0,0,0];
+ if(got.length)el("msg").textContent="📜 Za wczorajsze zadania: "+got.join(" · ");
+ save();draw();
+ return true;
+}
+[0,1,2].forEach(function(i){
+ el("q"+(i+1)).addEventListener("click",function(){
+  refreshQuests(); /* klikniecie tuz po polnocy nie moze odebrac nagrody drugi raz */
+  var got=claimDaily(i);
+  if(got){el("msg").textContent="Nagroda: "+got;save();draw();}
+ });
+});
+function floatText(txt,x,y){var d=document.createElement("div");d.className="float";d.textContent=txt;d.style.left=x+"px";d.style.top=y+"px";el("map").appendChild(d);setTimeout(function(){d.remove();},900);}
+function openPanel(){el("panel").style.display="block";draw();}
+el("tCastle").addEventListener("click",openPanel);
+el("tWall").addEventListener("click",openPanel);
+el("bCastle").addEventListener("click",openPanel);
+el("closePanel").addEventListener("click",function(){el("panel").style.display="none";});
+el("bBattle").addEventListener("click",function(){
+ var best=-1;
+ for(var i=0;i<RIVALS.length;i++){
+  var name=RIVALS[i][0];
+  if(s.rivalCd[name]&&Date.now()<s.rivalCd[name])continue;
+  if(s.army>RIVALS[i][3])best=i;
+ }
+ if(best<0){
+  if(s.army<26)el("msg").textContent="⚔️ Za słaba armia na bitwę, wyszkol żołnierzy w panelu Zamek";
+  else el("msg").textContent="⚔️ Wszyscy rywale niedostępni, poczekaj na powrót";
+  return;
+ }
+ attackRival(best);
+});
+el("uArmy").addEventListener("click",function(){var c=soldierCost();if(s.food>=c){s.food-=c;s.army++;s.qArmy++;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
+el("uArmy5").addEventListener("click",function(){var c=soldierCost()*5-5;if(s.food>=c){s.food-=c;s.army+=5;s.qArmy+=5;el("msg").textContent="Armia: "+s.army+" ⚔️";}else el("msg").textContent="Brakuje zboża 🌾";save();draw();});
+initUpgrades();
+initCityMap();
+setInterval(function(){
+ tick++;
+ if(s.bossHp<=0&&Date.now()>=s.bossAt){s.bossHp=80+s.owned.length*10;el("msg").textContent="🐉 Nowy smok przyleciał! Życie "+s.bossHp;}
+ if(Date.now()>=s.nextAtk){enemyAttack();return;}
+ produceOnline();
+ if(s.energy>0&&el("msg").textContent.indexOf("Brak energii")==0)el("msg").textContent="";
+ save();draw();
+},1000);
+initWorldMap();
+try{Telegram.WebApp.ready();Telegram.WebApp.expand();}catch(e){}
+layoutPlots();centerCity();
+StoneSave.attachUI();
+save();draw();
+processBuildingImages();
+if(refBonusMsg)el("msg").textContent=refBonusMsg;
+else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textContent="🔨 Postaw Kopalnię, Tartak i Farmę na polach";
+</script>
+<style>
+#sideInfo{top:110px}
+#infoPop{top:320px}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:68}
+#snow i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+.bubble{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:2px solid #ffd968;background:#fff;font-size:19px;padding:0;z-index:69;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{margin-top:-8px}}
+.plot.wip img.bimg{opacity:.45;filter:grayscale(1)}
+.prog{position:absolute;left:10%;right:10%;top:45%;height:14px;background:#0d1119;border:1px solid #fff;border-radius:99px;overflow:hidden;z-index:3}
+.prog b{display:block;height:100%;background:#ffd968}
+.stars{position:absolute;left:50%;bottom:-27px;transform:translateX(-50%);font-size:11px;white-space:nowrap;z-index:3}
+.plot.glow img.bimg{filter:drop-shadow(0 0 6px #ffd968)}
+#tree{position:absolute;left:66%;top:19%;transform:translate(-50%,-50%);font-size:44px;background:none;border:0;padding:0;z-index:60}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+#modal div{background:#141a26;border:2px solid #ffd968;border-radius:18px;padding:18px;text-align:center;width:100%;max-width:340px;max-height:80vh;overflow-y:auto}
+#modal .ic{font-size:56px;display:block;animation:hit .5s 3}
+@keyframes hit{50%{transform:scale(1.3) rotate(14deg)}}
+#modal p{white-space:pre-line;line-height:1.5}
+#modal button{width:100%;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
+</style>
+<div id="modal"><div><span class="ic" id="mIcon"></span><h3 id="mTitle"></h3><p id="mText"></p><button id="mOk">OK</button></div></div>
+<script>
+(function(){
+ var queue=[],shown=null;
+ function next(){
+  if(shown||!queue.length)return;
+  shown=queue.shift();
+  el("mIcon").textContent=shown[0];el("mTitle").textContent=shown[1];el("mText").textContent=shown[2];
+  el("mOk").textContent=shown[3]||"OK";el("modal").style.display="flex";
+ }
+ function popup(icon,title,text,btn,done){queue.push([icon,title,text,btn,done]);next();}
+ el("mOk").addEventListener("click",function(){
+  var done=shown&&shown[4];shown=null;el("modal").style.display="none";
+  if(done)done();
+  next();
+ });
+
+ /* 1. produkcja offline */
+ if(!s.pending)s.pending={food:0,wood:0,stone:0,mins:0};
+ var asking=false;
+ function offline(){
+  var now=Date.now(),gap=s.lastSeen?now-s.lastSeen:0;
+  s.lastSeen=now;
+  if(gap>90000){
+   accrueOffline(gap);
+  }
+  var q=s.pending;
+  if(!asking&&q.food+q.wood+q.stone>0){
+   asking=true;
+   popup("📦","Zbiory z czasu nieobecności","+"+q.food+" 🌾\n+"+q.wood+" 🪵\n+"+q.stone+" 🪨","Odbierz",function(){
+    var r=s.pending;s.food+=r.food;s.wood+=r.wood;s.stone+=r.stone;
+    s.pending={food:0,wood:0,stone:0,mins:0};asking=false;save();draw();
+   });
+  }
+ }
+ var oldSave=save;
+ save=function(){if(!s.lastSeen||Date.now()-s.lastSeen<90000)s.lastSeen=Date.now();oldSave();};
+
+ /* 2. bąbelki z surowcami i śnieg */
+ var KIND={7:["stone","🪨",yieldStone],8:["wood","🪵",yieldWood],9:["food","🌾",yieldFood]};
+ if(!s.bubbleAt)s.bubbleAt={};
+ var bubbles={};
+ function drawBubbles(){
+  for(var i=0;i<s.plots.length;i++)(function(i){
+   var t=s.plots[i],ready=KIND[t]&&!s.wip[i]&&Date.now()>=(s.bubbleAt[i]||0);
+   if(ready&&!bubbles[i]){
+    var b=document.createElement("button");b.className="bubble";b.textContent=KIND[t][1];
+    b.style.left=plotPos[i][0]+"%";b.style.top=(plotPos[i][1]-2.2)+"%";
+    b.addEventListener("click",function(){
+     var k=KIND[s.plots[i]];if(!k)return;
+     var n=k[2](i)*3;s[k[0]]+=n;addManual(n);if(k[0]=="stone")s.qStone+=n;
+     s.bubbleAt[i]=Date.now()+60000;el("msg").textContent="+"+n+" "+k[1];save();draw();
+    });
+    el("cityLayer").appendChild(b);bubbles[i]=b;
+   }else if(!ready&&bubbles[i]){bubbles[i].remove();delete bubbles[i];}
+  })(i);
+ }
+ var snow=document.createElement("div");snow.id="snow";
+ for(var n=0;n<35;n++){
+  var f=document.createElement("i"),z=3+Math.random()*4;
+  f.style.cssText="left:"+Math.random()*100+"%;width:"+z+"px;height:"+z+"px;animation-duration:"+(6+Math.random()*8)+"s;animation-delay:-"+Math.random()*14+"s";
+  snow.appendChild(f);
+ }
+ el("map").appendChild(snow);
+
+ /* 3. budowa z paskiem i gwiazdki za poziom */
+ if(!s.wip)s.wip={};
+ var prev=s.plots.slice(),BUILD_MS=10000;
+ var oldPlots=drawPlots;
+ drawPlots=function(){
+  for(var i=0;i<s.plots.length;i++){
+   if(!prev[i]&&s.plots[i])s.wip[i]=Date.now()+BUILD_MS;
+   if(!s.plots[i])delete s.wip[i];
+   prev[i]=s.plots[i];
+  }
+  oldPlots();
+  for(var j=0;j<s.plots.length;j++){
+   var b=el("plot"+j),t=s.plots[j],left=(s.wip[j]||0)-Date.now();
+   if(s.wip[j]&&left<=0)delete s.wip[j];
+   b.querySelectorAll(".prog,.stars").forEach(function(x){x.remove();});
+   b.classList.toggle("wip",left>0);
+   var lv=t==7?levelAt(j,"mine"):t==8?levelAt(j,"mill"):t==9?levelAt(j,"farm"):0,st=Math.min(3,Math.floor(lv/5));
+   b.classList.toggle("glow",st>=2);
+   if(left>0)b.insertAdjacentHTML("beforeend","<span class='prog'><b style='width:"+(100-left*100/BUILD_MS)+"%'></b></span>");
+   else if(st)b.insertAdjacentHTML("beforeend","<span class='stars'>"+"⭐".repeat(st)+"</span>");
+  }
+ };
+ el("cityLayer").addEventListener("click",function(e){
+  var b=e.target.closest(".plot");
+  if(b&&s.wip[b.id.slice(4)]>Date.now()){e.stopPropagation();el("msg").textContent="🏗️ Budowa w toku...";}
+ },true);
+
+ /* 4. okienko po bitwie */
+ function report(text){
+  var win=/przegrał|Pokonałeś|UDANA|POKONANY|WYGRANA/.test(text),lose=/przebił|obronił|nieudana|PORAŻKA/.test(text);
+  if(win&&window.addXP)addXP(80);
+  if(win||lose||/obrażeń/.test(text))popup("⚔️",win?"Zwycięstwo!":lose?"Porażka":"Starcie ze smokiem",text);
+ }
+ var oldEnemy=enemyAttack;
+ enemyAttack=function(){oldEnemy();report(el("msg").textContent);};
+ var oldAttack=attackRival;
+ attackRival=window.attackRival=function(i){var before=s.army;oldAttack(i);if(s.army!=before)report(el("msg").textContent);};
+ ["revengeBtn","bossBtn","captureBtn"].forEach(function(id){
+  var armyBefore;
+  el(id).addEventListener("pointerdown",function(){armyBefore=s.army;});
+  el(id).addEventListener("click",function(){
+   if(s.army!=armyBefore)report(el(id=="captureBtn"?"tileInfo":"msg").textContent);
+   armyBefore=s.army;
+  });
+ });
+
+ /* 5. świąteczny prezent */
+ var gift=document.createElement("button");gift.id="giftBtn";el("sideInfo").appendChild(gift);
+ function giftReady(){return s.giftDay!=new Date().toDateString();}
+ function openGift(){
+  if(!giftReady()){popup("🎁","Prezent już odebrany","Wróć jutro po następny!");return;}
+  var a=50+Math.floor(Math.random()*51);
+  s.giftDay=new Date().toDateString();s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.energy=maxEnergy();
+  save();draw();
+  popup("🎁","Wesołych Świąt!","+"+a+" 🌾 🪵 🪨\n+5 💎\nPełna energia ⚡");
+ }
+ gift.addEventListener("click",openGift);
+ var month=new Date().getMonth();
+ if(month==11||month==0){
+  var tree=document.createElement("button");tree.id="tree";tree.textContent="🎄";
+  tree.addEventListener("click",openGift);el("cityLayer").appendChild(tree);
+ }
+
+ var oldDraw=draw;
+ draw=function(){oldDraw();drawBubbles();gift.textContent=giftReady()?"🎁 Prezent!":"🎁 Jutro";};
+ setInterval(function(){offline();if(Object.keys(s.wip).length)drawPlots();},500);
+ offline();save();draw();
+})();
+</script>
+<script src="wojna.js?v=71"></script>
+<style>
+#xpBar{position:absolute;top:4px;left:8px;right:8px;height:34px;z-index:71;background:rgba(15,20,32,.92);border:1px solid #ffd968;border-radius:12px;color:#fff;padding:3px 10px;text-align:left}
+#xpBar div{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;white-space:nowrap}
+#xpBar span.tr{display:block;height:8px;margin-top:3px;background:#05070c;border-radius:9px;overflow:hidden}
+#xpBar span.tr b{display:block;height:100%;background:linear-gradient(90deg,#7b5cff,#36d6ff,#ffd968);transition:width .5s}
+.top{top:42px}
+#msg{top:112px}
+#sideInfo{top:146px}
+#infoPop{top:446px}
+.plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
+#cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
+#cityPanel .lk,#questPanel .lk{opacity:.5}
+#questPanel h4{margin:12px 0 2px;text-align:center;font-size:14px}
+#questPanel button.on{background:#ffd968;color:#222}
+#cityPanel p,#questPanel p{margin:6px 0;font-size:13px;line-height:1.45;text-align:center}
+#cityPanel input{width:100%;padding:11px;border-radius:12px;border:1px solid #55637f;background:#0d1119;color:#fff;font-size:15px}
+.bottom button.lockd{opacity:.45}
+#fw{position:fixed;inset:0;width:100%;height:100%;z-index:230;pointer-events:none;display:none}
+#lvlModal{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:22px}
+#lvlModal>div{background:#141a26;border:2px solid #ffd968;border-radius:18px;padding:16px;text-align:center;width:100%;max-width:340px;max-height:85vh;overflow-y:auto}
+#lvlModal p{white-space:pre-line;line-height:1.5}
+#lvlModal img{width:100%;border-radius:12px}
+#lvlModal button{width:100%;padding:13px;border:0;border-radius:12px;background:#ffd968;color:#222;font-weight:bold;font-size:16px}
+</style>
+<script src="js/art.js?v=82"></script>
+<script>
+(function(){
+var ERAS=CityArtKit.ERAS,era=CityArtKit.era,landmarkSrc=CityArtKit.landmarkSrc,smallSrc=CityArtKit.smallSrc,sceneFull=CityArtKit.sceneFull,PLOT_ART=CityArtKit.PLOT_ART;
+
+/* ===== POZIOMY ===== */
+var UNLOCKS=[["rynek",5,"Rynek"],["arena",10,"Koszary i Arena"],["klan",20,"Klan"],["karawany",30,"Karawany"],["oblezenia",40,"Oblężenia"],["mag",50,"Wieża Maga"],["smok",70,"Smok"],["legenda",100,"Tytuł Legenda"]];
+var bar=document.createElement("button");bar.id="xpBar";el("map").appendChild(bar);
+function drawBar(){
+ var max=s.lvl>=100,need=xpNeed(s.lvl);
+ bar.innerHTML="<div><span>⭐ Poz. "+s.lvl+" · "+ERAS[era(s.lvl)]+(max?" · 👑 Legenda":"")+"</span><span>"+(max?"MAKS.":s.xp+" / "+need+" XP")+"</span></div><span class='tr'><b style='width:"+(max?100:s.xp*100/need)+"%'></b></span>";
+}
+
+/* fajerwerki na pełnym ekranie */
+var fw=document.createElement("canvas");fw.id="fw";document.body.appendChild(fw);
+var fwOn=false;
+function fireworks(){
+ if(fwOn)return;fwOn=true;fw.style.display="block";fw.width=innerWidth;fw.height=innerHeight;
+ var c=fw.getContext("2d"),parts=[],start=performance.now(),next=0,cols=["#ff5b4d","#ffd968","#2ee66b","#36d6ff","#c45cff","#ff8ad0"];
+ (function frame(now){
+  var t=Math.max(0,now-start);
+  c.clearRect(0,0,fw.width,fw.height);
+  if(t>next&&t<2600){
+   next+=260;var x=fw.width*(.15+Math.random()*.7),y=fw.height*(.12+Math.random()*.45),col=cols[Math.floor(Math.random()*cols.length)];
+   for(var i=0;i<46;i++){var a=i/46*6.283,v=1.5+Math.random()*3.2;parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col});}
+  }
+  parts=parts.filter(function(p){return p.l>0;});
+  parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.98;p.l-=.016;c.globalAlpha=Math.max(0,p.l);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,2.6,0,7);c.fill();});
+  if(t<2600||parts.length)requestAnimationFrame(frame);else{fw.style.display="none";fwOn=false;}
+ })(start);
+}
+var modal=document.createElement("div");modal.id="lvlModal";modal.innerHTML="<div><h3 id='lvT'></h3><img id='lvI' alt=''><p id='lvX'></p><button id='lvOk'>Super!</button></div>";document.body.appendChild(modal);
+el("lvOk").addEventListener("click",function(){modal.style.display="none";});
+var pending=null;
+function showLevel(){
+ if(!pending||(window.warState&&warState()))return;
+ var p=pending;pending=null;
+ var news=UNLOCKS.filter(function(u){return u[1]>p.from&&u[1]<=s.lvl;}).map(function(u){return "🔓 Nowość: "+u[2];}).concat(unlockNews(p.from,s.lvl));
+ el("lvT").textContent="🎉 Poziom "+s.lvl+"!"+(era(s.lvl)!=era(p.from)?" Nowa era: "+ERAS[era(s.lvl)]:"");
+ el("lvI").src=sceneFull(s.lvl);
+ el("lvX").textContent="Nagroda: +"+p.res+" 🌾 🪵 🪨 i +"+p.gems+" 💎"+(news.length?"\n"+news.join("\n"):"");
+ modal.style.display="flex";fireworks();
+}
+window.addXP=function(n,why){
+ if(s.lvl>=100)return;
+ n=Math.round(n*(1+(s.lvl-1)*.05));
+ var from=s.lvl,res=0,gems=0;s.xp+=n;
+ while(s.lvl<100&&s.xp>=xpNeed(s.lvl)){
+  s.xp-=xpNeed(s.lvl);s.lvl++;
+  var big=s.lvl%10==0,r=up(big?60:20);res+=r;gems+=big?20:2;s.food+=r;s.wood+=r;s.stone+=r;s.gems+=big?20:2;
+ }
+ if(s.lvl>=100)s.xp=0;
+ if(s.lvl>from){
+  if(pending){pending.res+=res;pending.gems+=gems;}else pending={from:from,res:res,gems:gems};
+ }
+ s.unlocks=UNLOCKS.filter(function(u){return s.lvl>=u[1];}).map(function(u){return u[0];});
+ var f=document.createElement("div");f.className="float";f.textContent="+"+n+" XP";f.style.left="40%";f.style.top="44px";f.style.color="#8fe9ff";el("map").appendChild(f);setTimeout(function(){f.remove();},900);
+ save();drawBar();setTimeout(function(){draw();showLevel();},0);
+};
+
+/* XP za budowanie, ulepszenia, pola, wojsko i zadania (liczone tylko nowe rekordy, więc burzenie nic nie daje) */
+function counts(){return {built:s.plots.filter(function(t){return t>0;}).length,up:s.mine+s.mill+s.farm+s.barracks+s.tower+s.wall,tiles:s.owned.length,qa:s.qArmy,qd:s.qDone[0]+s.qDone[1]+s.qDone[2],gift:s.giftDay||""};}
+if(!s.best){s.best=counts();s.best.day=s.qDate;}
+function checkXP(){
+ var c=counts(),b=s.best,x=0;
+ if(b.day!=s.qDate){b.day=s.qDate;b.qa=0;b.qd=0;}
+ if(c.built>b.built){x+=(c.built-b.built)*30;b.built=c.built;}
+ if(c.up>b.up){x+=(c.up-b.up)*25;b.up=c.up;}
+ if(c.tiles>b.tiles){x+=(c.tiles-b.tiles)*40;b.tiles=c.tiles;}
+ if(c.qa>b.qa){x+=(c.qa-b.qa)*3;b.qa=c.qa;}
+ if(c.qd>b.qd){x+=(c.qd-b.qd)*80;b.qd=c.qd;}
+ if(c.gift!=b.gift){x+=40;b.gift=c.gift;}
+ if(x)addXP(x);
+}
+
+/* ===== PANEL MIASTA I FUNKCJE ODBLOKOWYWANE ===== */
+var panel=document.createElement("div");panel.className="panel";panel.id="cityPanel";el("map").appendChild(panel);
+["pointerdown","pointermove","pointerup"].forEach(function(n){panel.addEventListener(n,function(e){e.stopPropagation();});});
+var cityBtn=document.createElement("button");cityBtn.id="cityBtn";cityBtn.textContent="🏙️ Miasto";el("sideInfo").appendChild(cityBtn);
+if(!s.cd)s.cd={};
+function say(t){el("msg").textContent=t;var m=el("cMsg");if(m)m.textContent=t;}
+function btn(text,fn,off){var b=document.createElement("button");b.textContent=text;b.disabled=!!off;if(off)b.className="lk";b.addEventListener("click",function(){fn();save();draw();renderCity();});panel.appendChild(b);return b;}
+function head(t){var h=document.createElement("h3");h.textContent=t;panel.appendChild(h);}
+function note(t){var p=document.createElement("p");p.textContent=t;panel.appendChild(p);return p;}
+function left(k){return Math.max(0,(s.cd[k]||0)-Date.now());}
+function today(){return new Date().toDateString();}
+var SECTIONS={
+rynek:function(){
+ [["food","🌾","wood","🪵"],["wood","🪵","stone","🪨"],["stone","🪨","food","🌾"]].forEach(function(t){
+  btn("🔁 "+up(30)+t[1]+" → "+up(20)+t[3],function(){
+   if(s[t[0]]<up(30)){say("Brakuje "+t[1]);return;}
+   s[t[0]]-=up(30);s[t[2]]+=up(20);say("Wymieniono");
+   if(s.tradeDay!=today()){s.tradeDay=today();s.trades=0;}
+   if(s.trades++<10)addXP(10);
+  });
+ });
+ var i=document.createElement("input");i.placeholder="Kod handlowy";i.maxLength=24;panel.appendChild(i);
+ btn("Użyj kodu",function(){say("Kody handlowe pojawią się w przyszłej wersji.");});
+},
+arena:function(){note("Koszary ulepszysz w panelu Zamek, a Arenę postawisz na polu. Przycisk Bitwa jest otwarty.");},
+klan:function(){
+ note(s.clan?"Klan: "+s.clan:"Załóż własny klan (na razie tylko na tym telefonie).");
+ btn(s.clan?"✏️ Zmień nazwę klanu":"🛡️ Załóż klan",function(){var n=prompt("Nazwa klanu:",s.clan||"");if(n&&n.trim())s.clan=n.trim().slice(0,18);});
+ var done=s.clanDay==today();
+ btn(done?"✅ Zbiórka klanu odebrana":"🤝 Zbiórka klanu: +"+up(40)+" każdego",function(){s.clanDay=today();var a=up(40);s.food+=a;s.wood+=a;s.stone+=a;addXP(40);say("Klan przyniósł po "+a);},done||!s.clan);
+},
+karawany:function(){
+ if(!s.cd.car)btn("🐫 Wyślij karawanę za "+up(40)+"🌾 (10 min)",function(){if(s.food<up(40)){say("Brakuje zboża");return;}s.food-=up(40);s.cd.car=Date.now()+600000;say("Karawana wyruszyła");});
+ else if(left("car"))note("Karawana wróci za "+fmtTime(left("car")));
+ else btn("🎁 Odbierz karawanę: +"+up(70)+"🪵 🪨",function(){delete s.cd.car;var a=up(70);s.wood+=a;s.stone+=a;addXP(60);say("Karawana wróciła");});
+},
+oblezenia:function(){
+ var need=40+s.lvl*2;
+ btn(left("siege")?"⏳ Następne oblężenie za "+fmtTime(left("siege")):"🏹 Oblężenie: potrzeba "+need+"⚔️ (stracisz "+Math.ceil(need*.3)+")",function(){
+  if(s.army<need){say("Za mała armia: "+s.army+"/"+need);return;}
+  s.army-=Math.ceil(need*.3);var a=up(150);s.food+=a;s.wood+=a;s.stone+=a;s.gems+=5;s.cd.siege=Date.now()+1800000;addXP(150);say("Twierdza zdobyta! +"+a+" każdego i +5💎");
+ },left("siege"));
+},
+mag:function(){
+ btn(left("mag")?"⏳ Zaklęcie za "+fmtTime(left("mag")):"🔮 Zaklęcie obfitości: energia + 10 minut produkcji",function(){
+  s.energy=maxEnergy();s.food+=up((countBuilding(1)+countBuilding(9))*50);s.stone+=up(countBuilding(2)*30+countBuilding(7)*50);s.wood+=up(countBuilding(2)*30+countBuilding(8)*50);s.cd.mag=Date.now()+3600000;addXP(50);say("Zaklęcie rzucone!");
+ },left("mag"));
+},
+smok:function(){
+ note("Twój smok strzeże miasta: obrona +50.");
+ var done=s.petDay==today();
+ btn(done?"✅ Smok nakarmiony":"🐲 Nakarm smoka: "+up(50)+"🌾 → +10💎",function(){if(s.food<up(50)){say("Brakuje zboża");return;}s.food-=up(50);s.petDay=today();s.gems+=10;addXP(100);say("Smok dziękuje: +10💎");},done);
+},
+legenda:function(){note("👑 Jesteś Legendą. Tytuł widać przy Twoim nicku i w rankingu.");}
+};
+function renderCity(){
+ if(panel.style.display!="block")return;
+ var top=panel.scrollTop;panel.innerHTML="";
+ head("🏙️ "+ERAS[era(s.lvl)]+" · poziom "+s.lvl);
+ var im=document.createElement("img");im.className="scene";im.src=sceneFull(s.lvl);panel.appendChild(im);
+ note("Koszty i produkcja ×"+lvMult().toFixed(2)+" · XP: budowa, ulepszenia, pola, handel, bitwy, zadania").id="cMsg";
+ UNLOCKS.forEach(function(u){
+  if(s.lvl>=u[1]){head("🔓 "+u[2]);SECTIONS[u[0]]();}
+  else btn("🔒 "+u[2]+" · od poziomu "+u[1],function(){},true);
+ });
+ btn("❌ Zamknij",function(){panel.style.display="none";});
+ panel.scrollTop=top;
+}
+function openCity(){el("panel").style.display="none";el("buildPanel").style.display="none";panel.style.display="block";panel.scrollTop=0;renderCity();}
+cityBtn.addEventListener("click",openCity);bar.addEventListener("click",openCity);
+el("bCastle").addEventListener("click",function(){panel.style.display="none";});
+
+var oldRank=drawRanking;
+drawRanking=function(){oldRank();if(s.lvl>=100)el("ranking").innerHTML=el("ranking").innerHTML.replace(" 🏰 ·"," 👑 Legenda ·");};
+var oldDraw=draw;
+draw=function(){
+ oldDraw();
+ el("rLevel").textContent=s.lvl;
+ if(s.lvl>=100)el("nickBtn").textContent="👑 "+s.nick+" · Legenda · kliknij, aby zmienić nick";
+ var bb=el("bBattle"),lk=s.lvl<10;
+ bb.classList.toggle("lockd",lk);bb.lastChild.textContent=lk?"Bitwa 🔒 poz. 10":"Bitwa";
+ el("uBarracks").disabled=lk;if(lk)el("uBarracks").textContent="🔒 🏕️ Koszary · od poziomu 10";
+ checkXP();drawBar();showLevel();
+};
+for(var t in PLOT_ART)BUILD_IMG[t]=PLOT_ART[t];
+for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
+setInterval(function(){if(panel.style.display=="block"&&document.activeElement.tagName!="INPUT"&&(left("car")||left("siege")||left("mag")))renderCity();showLevel();},1000);
+window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
+initQuests();
+initWaiting();
+save();draw();
+/* polnoc w trakcie gry, uspienie telefonu, powrot do karty */
+refreshQuests();
+setInterval(refreshQuests,1000);
+["visibilitychange","pageshow","focus"].forEach(function(n){(n=="visibilitychange"?document:window).addEventListener(n,function(){refreshQuests();});});
+})();
+</script>
+<div id="p5" style="position:fixed;left:6px;right:6px;bottom:6px;z-index:100000;background:#0d1119;color:#fff;border:2px solid #7dff9a;border-radius:14px;padding:10px;font:14px/1.4 Arial,sans-serif;max-height:55vh;overflow-y:auto"></div>
+<script>
+(function(){
+/* wyniki oczekiwane: [XP+poziom, drewno, kamien, zboze, diamenty] */
+var WANT={lvl:12,xp:108,wood:1087,stone:1087,food:1107,gems:104};
+var box=document.getElementById("p5"),open=true;
+function mem(){try{return JSON.parse(localStorage.getItem("panel"))||{};}catch(e){return {};}}
+function keep(m){localStorage.setItem("panel",JSON.stringify(m));}
+function snap(){return {lvl:s.lvl,xp:s.xp,wood:s.wood,stone:s.stone,food:s.food,gems:s.gems};}
+function same(a,b){return Object.keys(a).every(function(k){return a[k]===b[k];});}
+function text(x){return "poz. "+x.lvl+", XP "+x.xp+" · 🪵"+x.wood+" 🪨"+x.stone+" 🌾"+x.food+" 💎"+x.gems;}
+function zero(){return s.qDone.join()=="0,0,0"&&!s.qStone&&!s.qTiles&&!s.qArmy;}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return d.toDateString();}
+/* zegar telefonu bez zmian: caly zapis "starzeje sie" o dzien, razem z dniem licznika XP */
+function nextDay(){var y=yesterday();if(s.best&&s.best.day===s.qDate)s.best.day=y;s.qDate=y;refreshQuests();}
+function hide(){["modal","lvlModal"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none";});}
+function result(m,n,ok,info){m.res=m.res||{};m.res[n]={ok:ok,info:info};keep(m);render();}
+
+function prepare(){
+ var now=Date.now(),d={saveVersion:1,stone:1000,wood:1000,food:1000,energy:10,wall:0,mine:1,mill:1,farm:1,army:10,gems:100,barracks:0,tower:0,
+  plots:[],owned:["7,7"],grid:1,lvl:10,xp:0,wip:{},bubbleAt:{},pending:{food:0,wood:0,stone:0,mins:0},nextAtk:now+1e10,lastSeen:now,
+  qDate:new Date().toDateString(),qStone:30,qTiles:1,qArmy:5,qDone:[0,0,0],nick:"TEST",color:"#2471a3"};
+ for(var i=0;i<105;i++)d.plots.push(0);
+ var real=P5.realSave();
+ P5.wipe();
+ localStorage.setItem("stonetown3",JSON.stringify(d));
+ keep({step:1,real:real===null?"":real});
+ location.reload();
+}
+function step2(){
+ var m=mem(),before=snap();
+ nextDay();hide();
+ var after=snap();m.step=2;m.after=after;
+ result(m,2,same(after,WANT)&&zero(),"przed: "+text(before)+"<br>po: "+text(after)+"<br>oczekiwane: "+text(WANT));
+}
+function step3(){var m=mem();m.step=3;keep(m);location.reload();}
+function checkAfterStart(){
+ var m=mem();
+ if(!m.after)return;
+ var now=snap(),ok=same(now,m.after)&&zero();
+ var n=m.step===3?3:5;
+ if(m.step===3)m.step=4;
+ result(m,n,ok,"teraz: "+text(now));
+}
+function step4(){
+ var m=mem(),a=snap();
+ s.qStone=30;s.qTiles=1;s.qArmy=5;draw();
+ [1,2,3].forEach(function(i){document.getElementById("q"+i).click();});
+ var b=snap();
+ [1,2,3].forEach(function(i){document.getElementById("q"+i).click();});
+ var c=snap();
+ nextDay();hide();
+ var d=snap();
+ m.step=5;m.after=d;
+ var got=b.wood>a.wood&&b.stone>a.stone&&b.food>a.food;
+ result(m,4,got&&same(b,c)&&same(c,d)&&zero(),"po ręcznym odbiorze: "+text(b)+"<br>po drugim kliknięciu i nowym dniu: "+text(d));
+}
+function button(label,fn){
+ var b=document.createElement("button");b.textContent=label;
+ b.style.cssText="display:block;width:100%;margin-top:6px;padding:11px;border:0;border-radius:10px;background:#ffd968;color:#222;font-weight:bold;font-size:15px";
+ b.addEventListener("click",fn);box.appendChild(b);
+}
+function render(){
+ var m=mem();box.innerHTML="";
+ var h=document.createElement("div");
+ var names={2:"2. Nowy dzień: XP i surowce",3:"3. Po restarcie tylko raz",4:"4. Ręcznie odebrane nie wraca",5:"5. Po zamknięciu i otwarciu bez zmian"};
+ var html="<b>🧪 TEST punktu 5</b> (osobny zapis)";
+ if(open){
+  Object.keys(names).forEach(function(n){var r=m.res&&m.res[n];if(r)html+="<div style='margin-top:6px'>"+(r.ok?"✅ ":"❌ ")+"<b>"+names[n]+"</b><br><small>"+r.info+"</small></div>";});
+  if(m.step){var real=P5.realSave();real=real===null?"":real;
+   html+="<div style='margin-top:6px'><small>Twój zapis pod tym adresem: "+(!m.real?"brak":real===m.real?"nietknięty ✅":"zmienił się od startu testu ⚠️")+"</small></div>";}
+ }
+ h.innerHTML=html;box.appendChild(h);
+ if(open){
+  if(m.step===1)button("2. Następny dzień",step2);
+  if(m.step===2)button("3. Uruchom ponownie",step3);
+  if(m.step===4)button("4. Zwykłe zadanie",step4);
+  button(m.step?"↺ Zacznij test od nowa":"1. Przygotuj test",prepare);
+  if(m.step)button("🗑️ Usuń dane testu",function(){P5.wipe();location.replace("about:blank");});
+ }
+ button(open?"▼ Zwiń panel":"▲ Pokaż panel",function(){open=!open;render();});
+}
+var st=mem().step;
+if(st===1||st===2||st===3)setTimeout(hide,50);
+checkAfterStart();
+render();
+})();
+</script>
+
+</body>
+</html>
