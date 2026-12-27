@@ -11,15 +11,15 @@ var BUILDINGS=[
 ["🪓 Tartak","klikasz i zbierasz drewno, +5🪵 co minutę",20,20,0],
 ["🌾 Farma","klikasz i zbierasz zboże, +5🌾 co minutę",20,20,0],
 ["🧱 Mur","obrona +5",60,60,0],
-["🏪 Targowisko","handel nadwyżkami w przyszłości (jeszcze niedostępny)",50,50,0],
-["🗄️ Schowek","przyszłe powiększenie magazynu (jeszcze bez efektu)",60,60,0],
+["🏪 Targowisko","handel nadwyżkami w przyszłości (jeszcze niedostępny)",100,100,100],
+["🗄️ Schowek","przyszłe powiększenie magazynu (jeszcze bez efektu)",100,100,0],
 ["🏕️ Koszary","przyszły rozwój armii (jeszcze bez efektu), osobne od Koszar w Zamku",80,80,100]
 ];
 /* Domu (indeks 0) nie mozna juz budowac: zastapilo go Targowisko. Stare Domy dzialaja dalej. */
 var BUILD_ORDER=[6,7,8,10,1,11,4,2,5,3,12,9];
 /* ulepszenie budynku z poziomu L: [drewno, kamien, zboze] razy L, potem mnoznik krolestwa.
    Dom (typ 1) i Targowisko (typ 11) nie maja ulepszen. */
-var UPGRADE_COST={2:[30,30,0],3:[40,40,25],4:[40,40,50],5:[35,35,0],6:[50,50,50],7:[15,0,0],8:[0,15,0],9:[15,15,0],10:[30,30,0],12:[30,30,0],13:[40,40,50]};
+var UPGRADE_COST={2:[30,30,0],3:[40,40,25],4:[40,40,50],5:[35,35,0],6:[50,50,50],7:[15,0,0],8:[0,15,0],9:[15,15,0],10:[30,30,0],12:[35,35,0],13:[40,40,50]};
 var BUILD_IMG={
 7:"kopalnia.png",
 8:"tartak.png",
