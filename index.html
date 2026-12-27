@@ -166,7 +166,7 @@ body{font-family:Arial,sans-serif;margin:0;color:#fff;overflow:hidden;background
 <script src="js/levels.js?v=4"></script>
 <script src="js/data.js?v=85"></script>
 <script src="js/economy.js?v=85"></script>
-<script src="js/storage.js?v=1"></script>
+<script src="js/storage.js?v=2"></script>
 <script src="js/progress.js?v=82"></script>
 <script src="js/map.js?v=73"></script>
 <script src="js/citymap.js?v=73"></script>
@@ -618,7 +618,7 @@ else if(!countBuilding(7)&&!countBuilding(8)&&!countBuilding(9))el("msg").textCo
 .top{top:42px}
 #msg{top:112px}
 #sideInfo{top:146px}
-#infoPop{top:402px}
+#infoPop{top:446px}
 .plot img.bimg[src^="data:image/svg"]{width:108%;transform:translate(-50%,-70%)}
 #cityPanel img.scene{width:100%;border-radius:14px;border:1px solid #ffd968;display:block}
 #cityPanel .lk,#questPanel .lk{opacity:.5}
@@ -798,6 +798,7 @@ for(var j=0;j<s.plots.length;j++)el("plot"+j).dataset.sig="";
 setInterval(function(){if(panel.style.display=="block"&&document.activeElement.tagName!="INPUT"&&(left("car")||left("siege")||left("mag")))renderCity();showLevel();},1000);
 window.CityArt={scene:landmarkSrc,small:smallSrc,plot:PLOT_ART,full:sceneFull};
 initQuests();
+initWaiting();
 save();draw();
 })();
 </script>

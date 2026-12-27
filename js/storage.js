@@ -73,14 +73,65 @@ function claimWaiting(){
  el("msg").textContent=(got.length?"📦 Odebrano "+got.join(" "):"📦 Magazyny pełne")+(left.length?" · czeka jeszcze "+left.join(" "):"");
  save();draw();
 }
-/* przycisk widoczny tylko, gdy cos czeka */
+/* krotka liczba na waski przycisk; dokladne wartosci sa w oknie kolejki */
+function shortNum(n){
+ if(n<10000)return String(Math.floor(n));
+ var mln=n>=1e6,v=Math.floor(n/(mln?1e5:100))/10;
+ return String(v).replace(".",",")+(mln?" mln":" tys.");
+}
+/* przycisk "Czeka" jest zawsze widoczny; okno kolejki odswieza sie razem z gra */
 function drawWaiting(){
  var b=el("waitBtn");
- if(!b){
-  b=document.createElement("button");b.id="waitBtn";el("sideInfo").appendChild(b);
-  b.textContent="📦 Czeka!";b.addEventListener("click",claimWaiting);
- }
- b.style.display=STORE_RES.some(function(r){return waiting(r)>0;})?"":"none";
+ if(!b)return;
+ var total=0;STORE_RES.forEach(function(r){total+=waiting(r);});
+ b.textContent="📦 Czeka: "+shortNum(total);
+ renderWaiting();
+}
+var waitShown="";
+function renderWaiting(){
+ var panel=el("waitPanel");
+ if(!panel||panel.style.display!="block"){waitShown="";return;}
+ var any=false,fits=false;
+ var lines=STORE_RES.map(function(r){
+  var w=waiting(r);
+  if(w>0){any=true;if(freeSpace(r)>0)fits=true;}
+  return RES_ICON[r]+" "+w.toLocaleString("pl-PL");
+ });
+ var sig=lines+"|"+any+"|"+fits;
+ if(sig==waitShown)return;
+ waitShown=sig;
+ el("waitList").textContent=lines.join("\n");
+ el("waitNote").textContent=!any?"Kolejka jest pusta.":fits?"Jest wolne miejsce, możesz odebrać.":"Magazyn i Schowek są pełne. Surowce wejdą same, gdy zwolni się miejsce.";
+ var claim=el("waitClaim");
+ claim.disabled=!fits;claim.style.opacity=fits?"1":".5";
+}
+/* wywolywane przez index.html po initQuests(), zeby przycisk stal pod "Zadania / Odbierz!" */
+function initWaiting(){
+ var b=document.createElement("button");b.id="waitBtn";
+ el("questBtn").insertAdjacentElement("afterend",b);
+ var panel=document.createElement("div");panel.className="panel";panel.id="waitPanel";el("map").appendChild(panel);
+ ["pointerdown","pointermove","pointerup"].forEach(function(n){panel.addEventListener(n,function(e){e.stopPropagation();});});
+ function add(tag,id,text){var e=document.createElement(tag);e.id=id;e.textContent=text;panel.appendChild(e);return e;}
+ add("h3","waitTitle","📦 Oczekujące surowce");
+ add("p","waitList","").style.cssText="white-space:pre-line;text-align:center;line-height:1.7;margin:6px 0";
+ add("p","waitNote","").style.cssText="text-align:center;font-size:13px;margin:6px 0";
+ add("button","waitClaim","🎁 Odbierz").addEventListener("click",claimWaiting);
+ function close(){panel.style.display="none";}
+ add("button","waitClose","❌ Zamknij").addEventListener("click",close);
+ b.addEventListener("click",function(){
+  ["panel","buildPanel","cityPanel","questPanel"].forEach(function(id){el(id).style.display="none";});
+  panel.style.display="block";waitShown="";renderWaiting();
+ });
+ /* otwarcie innego okna zamyka kolejke */
+ ["bCastle","bWorld","tCastle","tWall","gemsBtn","cityBtn","xpBar","questBtn"].forEach(function(id){
+  var other=el(id);if(other)other.addEventListener("click",close,true);
+ });
+ document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#bBattle"))close();},true);
+ var baseBuild=openBuild;
+ openBuild=function(i){close();baseBuild(i);};
+ var baseDraw=draw;
+ draw=function(){baseDraw();drawWaiting();};
+ drawWaiting();
 }
 /* ile nowej produkcji sie jeszcze zmiesci (nieodebrane zbiory offline maja zarezerwowane miejsce) */
 function freeSpace(r){
